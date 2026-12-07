@@ -1,0 +1,4 @@
+# Production deployment (config.settings.prod)
+-r base.txt
+psycopg[binary]>=3.2
+gunicorn>=23.0

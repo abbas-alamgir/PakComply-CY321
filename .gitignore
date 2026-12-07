@@ -75,3 +75,6 @@ db.sqlite3
 # Uploaded media (evidence files)
 backend/media/
 media/
+
+# Django collected static files
+backend/staticfiles/

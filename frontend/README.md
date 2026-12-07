@@ -1,16 +1,30 @@
-# React + Vite
+# PakComply frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 + TypeScript + Vite single-page app for the PakComply dashboard. See the [root README](../README.md) for the full project layout.
 
-Currently, two official plugins are available:
+## Scripts
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the Vite dev server on http://localhost:5173 |
+| `npm run build` | Type-check and build to `dist/` |
+| `npm test` | Run Vitest, React Testing Library and axe-core accessibility tests |
+| `npm run lint` | Run Oxlint |
+| `npm run preview` | Serve the production build locally |
 
-## React Compiler
+## Source layout
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Folder | Contents |
+|---|---|
+| `src/api/` | Axios client (base URL `/api`) and React Query hooks |
+| `src/components/` | Shared UI components, each with a `.module.css` file |
+| `src/views/` | Page-level screens |
+| `src/i18n/` | `react-i18next` config and `en` / `ur` locale files |
+| `src/mocks/` | Mock Service Worker handlers and fixture data |
+| `src/styles/` | Design tokens (`tokens.css`) |
+| `src/test/` | Test setup and the accessibility suite |
+| `src/types/` | Shared TypeScript types |
 
-## Expanding the Oxlint configuration
+Tests sit next to the code they cover, in `__tests__/` folders.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+The API contract lives at [`docs/api/openapi.yaml`](../docs/api/openapi.yaml).
