@@ -71,3 +71,7 @@ desktop.ini
 *.sqlite3
 db.sqlite3
 
+
+# Uploaded media (evidence files)
+backend/media/
+media/

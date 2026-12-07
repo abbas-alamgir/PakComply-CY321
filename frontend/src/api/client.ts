@@ -9,6 +9,12 @@ import {
   Evidence,
   ProcessingActivity,
   Report,
+  Integration,
+  Resource,
+  Device,
+  DataStore,
+  TestResult,
+  ScanSummary,
 } from '../types';
 
 const api = axios.create({
@@ -62,6 +68,38 @@ export const apiClient = {
 
   getReports: async (): Promise<Report[]> => {
     const res = await api.get<Report[]>('/reports');
+    return res.data;
+  },
+
+  // Layer 1 - 4 Endpoints
+  getIntegrations: async (): Promise<Integration[]> => {
+    const res = await api.get<Integration[]>('/integrations');
+    return res.data;
+  },
+
+  getResources: async (type?: string): Promise<Resource[]> => {
+    const params = type && type !== 'all' ? { type } : {};
+    const res = await api.get<Resource[]>('/resources', { params });
+    return res.data;
+  },
+
+  getDevices: async (): Promise<Device[]> => {
+    const res = await api.get<Device[]>('/devices');
+    return res.data;
+  },
+
+  getDataStores: async (): Promise<DataStore[]> => {
+    const res = await api.get<DataStore[]>('/data-stores');
+    return res.data;
+  },
+
+  getTestResults: async (): Promise<TestResult[]> => {
+    const res = await api.get<TestResult[]>('/test-results');
+    return res.data;
+  },
+
+  runComplianceScan: async (): Promise<ScanSummary> => {
+    const res = await api.post<ScanSummary>('/checks/run');
     return res.data;
   },
 };

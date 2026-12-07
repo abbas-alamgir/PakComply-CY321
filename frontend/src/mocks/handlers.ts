@@ -8,6 +8,12 @@ import {
   mockProcessingActivities,
   mockReports,
   mockAssessment,
+  mockIntegrations,
+  mockResources,
+  mockDevices,
+  mockDataStores,
+  mockTestResults,
+  mockScanSummary,
 } from './data';
 import { Requirement, Answer } from '../types';
 
@@ -103,5 +109,44 @@ export const handlers = [
   // Reports
   http.get('/api/reports', () => {
     return HttpResponse.json(mockReports);
+  }),
+
+  // ---------------------------------------------------------------------------
+  // Layers 1 to 4: Connectors, Resources, Devices & Test Engine Handlers
+  // ---------------------------------------------------------------------------
+
+  // Integrations (Layer 1 Connectors)
+  http.get('/api/integrations', () => {
+    return HttpResponse.json(mockIntegrations);
+  }),
+
+  // Resources (Layer 3 Canonical Store)
+  http.get('/api/resources', ({ request }) => {
+    const url = new URL(request.url);
+    const type = url.searchParams.get('type');
+    if (type && type !== 'all') {
+      return HttpResponse.json(mockResources.filter((r) => r.type === type));
+    }
+    return HttpResponse.json(mockResources);
+  }),
+
+  // Devices (Endpoint fleet)
+  http.get('/api/devices', () => {
+    return HttpResponse.json(mockDevices);
+  }),
+
+  // Data Stores
+  http.get('/api/data-stores', () => {
+    return HttpResponse.json(mockDataStores);
+  }),
+
+  // Test Results (Layer 4 Test Engine)
+  http.get('/api/test-results', () => {
+    return HttpResponse.json(mockTestResults);
+  }),
+
+  // Trigger Compliance Pipeline Scan
+  http.post('/api/checks/run', () => {
+    return HttpResponse.json(mockScanSummary);
   }),
 ];
