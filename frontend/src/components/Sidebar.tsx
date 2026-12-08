@@ -41,6 +41,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </NavLink>
 
         <NavLink
+          to="/integrations"
+          className={({ isActive }) =>
+            `${styles.navLink} ${isActive ? styles.active : ''}`
+          }
+        >
+          {t('nav.integrations', 'Connectors & Assets')}
+        </NavLink>
+
+        <NavLink
           to="/gaps"
           className={({ isActive }) =>
             `${styles.navLink} ${isActive ? styles.active : ''}`
@@ -79,9 +88,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
             value={currentRole}
             onChange={(e) => onRoleChange(e.target.value as Role)}
           >
-            <option value="admin">Compliance Lead (Admin)</option>
-            <option value="reviewer">Auditor (Reviewer - Read only)</option>
-            <option value="viewer">IT Staff (Viewer)</option>
+            <option value="admin">{t('role.admin', 'Compliance Lead (Admin)')}</option>
+            <option value="dpo">{t('role.dpo', 'Data Protection Officer (DPO)')}</option>
+            <option value="engineer">{t('role.engineer', 'IT Staff (Engineer / Viewer)')}</option>
+            <option value="employee">{t('role.employee', 'Employee (Staff)')}</option>
+            <option value="auditor">{t('role.auditor', 'Auditor (Reviewer - Read Only)')}</option>
           </select>
         </div>
 

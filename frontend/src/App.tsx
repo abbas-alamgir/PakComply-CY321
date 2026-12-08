@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Role } from './types';
 import { Sidebar } from './components/Sidebar';
 import { AssessmentView } from './views/AssessmentView';
+import { IntegrationsView } from './views/IntegrationsView';
 import { GapsView } from './views/GapsView';
 import { EvidenceView } from './views/EvidenceView';
 import { ReportsView } from './views/ReportsView';
@@ -59,6 +60,7 @@ export const App: React.FC = () => {
 
             <Routes>
               <Route path="/" element={<AssessmentView currentRole={currentRole} />} />
+              <Route path="/integrations" element={<IntegrationsView currentRole={currentRole} />} />
               <Route path="/gaps" element={<GapsView />} />
               <Route path="/evidence" element={<EvidenceView currentRole={currentRole} />} />
               <Route path="/reports" element={<ReportsView currentRole={currentRole} />} />

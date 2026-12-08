@@ -1,0 +1,8 @@
+"""Shared tenancy helpers and platform health endpoints."""
+from django.apps import AppConfig
+
+
+class CoreConfig(AppConfig):
+    name = 'apps.core'
+    label = 'core'
+    verbose_name = 'Core'
