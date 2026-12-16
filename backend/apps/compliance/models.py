@@ -4,13 +4,18 @@ Layers 4-5: compliance rulebooks and their evaluation.
 Framework -> Requirement (statutory obligation) <-> Control (what the company does)
 TestDefinition -> TestResult (automated evaluation) -> Task (remediation)
 """
+import logging
 import uuid
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 
+from apps.core.conditions import ConditionError, evaluate_condition, scoping_context, validate_condition
 from apps.core.managers import TenantManager
+
+logger = logging.getLogger(__name__)
 
 
 # -----------------------------------------------------------------------------
@@ -125,29 +130,36 @@ class Requirement(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    def clean(self):
+        super().clean()
+        try:
+            validate_condition(self.condition_expr)
+        except ConditionError as exc:
+            raise ValidationError({'condition_expr': str(exc)}) from exc
+
+    def save(self, *args, **kwargs):
+        # A rule with an invalid condition is rejected when it is saved or
+        # loaded, never discovered at run time (BUILD_SPEC Section 8.1).
+        try:
+            validate_condition(self.condition_expr)
+        except ConditionError as exc:
+            raise ValidationError({'condition_expr': str(exc)}) from exc
+        super().save(*args, **kwargs)
+
     def is_applicable_to_tenant(self, tenant) -> bool:
-        """Evaluates whether this requirement is in scope for the given tenant."""
+        """
+        Whether this requirement is in scope for ``tenant``, using the safe
+        condition evaluator (never ``eval()``). If a stored condition is
+        somehow invalid, the rule is treated as applicable and the error is
+        logged: an obligation is never hidden because of a bad condition.
+        """
         if self.applies_to != 'both':
             if tenant.role != 'both' and self.applies_to != tenant.role:
                 return False
-
-        if not self.condition_expr:
-            return True
-
-        allowed_context = {
-            'role': tenant.role,
-            'significant_flag': tenant.significant_flag,
-            'handles_children': tenant.handles_children,
-            'handles_sensitive': tenant.handles_sensitive,
-            'handles_critical': tenant.handles_critical,
-            'sends_data_abroad': tenant.sends_data_abroad,
-            'uses_automated_decisions': tenant.uses_automated_decisions,
-            'processes_biometric_data': tenant.processes_biometric_data,
-            'hosting_region': tenant.hosting_region,
-        }
         try:
-            return bool(eval(self.condition_expr, {"__builtins__": {}}, allowed_context))
-        except Exception:
+            return evaluate_condition(self.condition_expr, scoping_context(tenant))
+        except ConditionError:
+            logger.error('Requirement %s has an invalid condition; treating it as applicable.', self.id)
             return True
 
     def __str__(self):
@@ -243,12 +255,12 @@ class TestDefinition(models.Model):
 class TestResult(models.Model):
     """
     Result of evaluating an automated test definition for a tenant resource.
-    Five result states: pass, fail, needs_data, not_applicable, snoozed.
+    Result states: pass, fail, needs_evidence, not_applicable, snoozed.
     """
     STATUS_CHOICES = [
         ('pass', 'Pass'),
         ('fail', 'Fail'),
-        ('needs_data', 'Needs Data'),
+        ('needs_evidence', 'Needs Evidence'),
         ('not_applicable', 'Not Applicable'),
         ('snoozed', 'Snoozed'),
     ]
@@ -257,7 +269,7 @@ class TestResult(models.Model):
     tenant = models.ForeignKey('tenancy.Tenant', on_delete=models.CASCADE, related_name='test_results')
     test = models.ForeignKey(TestDefinition, on_delete=models.CASCADE, related_name='results')
     resource_id = models.CharField(max_length=100, null=True, blank=True)
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='needs_data')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='needs_evidence')
     evaluated_at = models.DateTimeField(default=timezone.now)
     detail_json = models.JSONField(default=dict, blank=True)
     snapshot_id = models.CharField(max_length=100, null=True, blank=True)
@@ -278,7 +290,7 @@ class Task(models.Model):
     Remediation action item created automatically upon test failure or compliance gap.
     """
     STATUS_CHOICES = [
-        ('todo', 'To Do'),
+        ('open', 'Open'),
         ('in_progress', 'In Progress'),
         ('done', 'Done'),
     ]
@@ -303,7 +315,7 @@ class Task(models.Model):
         related_name='assigned_tasks'
     )
     due_at = models.DateTimeField(null=True, blank=True)
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='todo')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='open')
     priority = models.CharField(max_length=20, choices=PRIORITY_CHOICES, default='medium')
     external_ticket_ref = models.CharField(max_length=100, blank=True, default='')
     created_at = models.DateTimeField(auto_now_add=True)

@@ -1,4 +1,5 @@
-from typing import Any, Dict, List
+from typing import Any
+
 from .base import BaseConnector
 
 
@@ -9,7 +10,7 @@ class CloudProviderConnector(BaseConnector):
     Satisfies PDPB s.9(2)(a) (storage locations) and s.31(2) (Pakistan data residency).
     """
 
-    def collect(self) -> List[Dict[str, Any]]:
+    def collect(self) -> list[dict[str, Any]]:
         # In production, uses boto3 / google-cloud / azure-mgmt with read-only scoped credentials.
         # Here we provide a robust collector that uses provider API responses or configured infrastructure.
         region = self.tenant.hosting_region or 'pk'

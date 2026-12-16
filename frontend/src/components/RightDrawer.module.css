@@ -1,7 +1,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(23, 36, 44, 0.4);
+  background-color: rgba(39, 13, 69, 0.32);
   z-index: 50;
   animation: overlayFadeIn 0.2s ease-out;
 }
@@ -11,18 +11,17 @@
   top: 0;
   inset-inline-end: 0;
   width: 100%;
-  max-width: 480px;
+  max-width: 500px;
   height: 100vh;
-  background-color: var(--color-paper);
-  border-inline-start: 1px solid var(--color-line);
-  padding: 1.5rem;
+  background-color: var(--color-surface);
+  border-start-start-radius: var(--radius-card);
+  border-end-start-radius: var(--radius-card);
+  padding: var(--space-8);
   z-index: 51;
   display: flex;
   flex-direction: column;
-  box-shadow: -4px 0 16px rgba(23, 36, 44, 0.08);
   overflow-y: auto;
   animation: drawerSlideIn 0.25s ease-out;
-  border-radius: 0; /* Strictly no border radius on panels or drawers */
 }
 
 @keyframes overlayFadeIn {
@@ -35,7 +34,7 @@
   to { transform: translateX(0); }
 }
 
-[dir="rtl"] .content {
+[dir='rtl'] .content {
   animation: drawerSlideInRtl 0.25s ease-out;
 }
 
@@ -55,43 +54,45 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 1rem;
-  padding-block-end: 1rem;
-  border-block-end: 1px solid var(--color-line);
-  margin-block-end: 1.25rem;
+  gap: var(--space-4);
+  padding-block-end: var(--space-5);
+  border-block-end: 1px solid var(--color-border-soft);
+  margin-block-end: var(--space-6);
 }
 
 .title {
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--color-ink);
-  margin: 0;
+  font-size: var(--text-card);
+  line-height: 1.15;
 }
 
 .closeButton {
-  background: transparent;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-control);
-  color: var(--color-ink);
-  cursor: pointer;
-  padding: 0.375rem 0.625rem;
-  font-size: 0.8125rem;
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 16px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-button);
+  border-radius: var(--radius-pill);
+  color: var(--color-heading);
+  font-size: var(--text-small);
   font-weight: 500;
-  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
 }
 
 .closeButton:hover {
-  background-color: var(--color-stone);
-}
-
-.closeButton:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+  background-color: var(--color-subtle);
 }
 
 .body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: var(--space-6);
+}
+
+@media (max-width: 640px) {
+  .content {
+    padding: var(--space-6) var(--space-5);
+    border-radius: 0;
+  }
 }

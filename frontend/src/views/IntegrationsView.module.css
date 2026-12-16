@@ -1,204 +1,185 @@
-.viewContainer {
-  padding: var(--space-6);
-  max-width: 1400px;
-  margin: 0 auto;
-}
+/* ------------------------------------------- Connectors (feature cards) */
 
-.pageHeader {
+.connectors {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: var(--space-4);
-  flex-wrap: wrap;
-  gap: var(--space-4);
+  flex-direction: column;
+  gap: var(--space-6);
+  padding-block-start: var(--space-4);
 }
 
-.pageTitle {
-  font-size: var(--text-2xl);
-  font-weight: 700;
-  color: var(--color-slate-900);
-  margin-bottom: var(--space-1);
-}
-
-.pageDescription {
-  color: var(--color-slate-600);
-  font-size: var(--text-sm);
-  max-width: 800px;
-}
-
-.headerActions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.scanBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  background-color: var(--color-primary-600);
-  color: white;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.scanBtn:hover:not(:disabled) {
-  background-color: var(--color-primary-700);
-}
-
-.scanBtn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.auditorBadge {
-  display: inline-block;
-  padding: var(--space-1) var(--space-3);
-  background-color: var(--color-slate-100);
-  color: var(--color-slate-600);
-  border: 1px solid var(--color-slate-300);
-  border-radius: var(--radius-sm);
-  font-size: var(--text-xs);
-  font-weight: 500;
-}
-
-.scanAlert {
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  margin-bottom: var(--space-4);
-  background-color: #ecfdf5;
-  border: 1px solid #10b981;
-  color: #065f46;
-  font-size: var(--text-sm);
-  font-weight: 500;
+.sectionHead {
+  max-width: 62ch;
 }
 
 .connectorsGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: var(--space-4);
-  margin-bottom: var(--space-6);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
 }
 
 .connectorCard {
-  background: white;
-  border: 1px solid var(--color-slate-200);
-  border-radius: var(--radius-lg);
-  padding: var(--space-4);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
-.connectorHeader {
+/* Grey preview area: what the connector is allowed to read */
+.connectorPreview {
   display: flex;
+  flex-direction: column;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: var(--space-2);
+  gap: var(--space-6);
+  min-height: 190px;
+  padding: var(--space-5);
+  background-color: var(--color-card);
+  border-radius: var(--radius-card);
+}
+
+.statusChip {
+  align-self: flex-start;
+  padding: 7px 12px;
+  background-color: var(--color-surface);
+  border-radius: var(--radius-pill);
+}
+
+.scopes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.scopesLabel {
+  font-size: var(--text-small);
+  color: var(--color-body);
+}
+
+.scopeList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scope {
+  padding: 4px 10px;
+  background-color: var(--color-surface);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-heading);
 }
 
 .connectorTitle {
-  font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--color-slate-900);
+  font-size: var(--text-card);
 }
 
 .connectorMeta {
-  font-size: var(--text-xs);
-  color: var(--color-slate-600);
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 6px;
+  margin: 0;
+  font-size: var(--text-small);
 }
 
-.tabsContainer {
-  margin-top: var(--space-6);
-  background: white;
-  border: 1px solid var(--color-slate-200);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-}
-
-.tabList {
+.connectorMeta > div {
   display: flex;
-  border-bottom: 1px solid var(--color-slate-200);
-  background-color: var(--color-slate-50);
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.connectorMeta dt {
+  color: var(--color-body);
+}
+
+.connectorMeta dd {
+  margin: 0;
+  color: var(--color-heading);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+/* ------------------------------------------------------- Telemetry tabs */
+
+.telemetry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding-block-start: var(--space-8);
+}
+
+/* Segmented pill control */
+.tabList {
+  align-self: flex-start;
+  display: flex;
+  gap: var(--space-1);
+  max-width: 100%;
+  padding: var(--space-1);
+  background-color: var(--color-card);
+  border-radius: var(--radius-pill);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .tabButton {
-  padding: var(--space-3) var(--space-5);
-  font-size: var(--text-sm);
-  font-weight: 600;
+  min-height: 40px;
+  padding: 0 18px;
   background: transparent;
   border: none;
-  border-bottom: 2px solid transparent;
-  color: var(--color-slate-600);
+  border-radius: var(--radius-pill);
+  color: var(--color-heading);
+  font-size: var(--text-ui);
+  font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .tabButton:hover {
-  color: var(--color-slate-900);
+  background-color: rgba(255, 255, 255, 0.6);
 }
 
-.activeTab {
-  color: var(--color-primary-600);
-  border-bottom-color: var(--color-primary-600);
-  background: white;
+.tabButton.activeTab {
+  background-color: var(--color-heading);
+  color: var(--color-surface);
 }
 
-.tabContent {
-  padding: var(--space-4);
+.safeguardCell {
+  min-width: 230px;
 }
 
-.tableWrapper {
-  overflow-x: auto;
+.findingCell {
+  min-width: 280px;
+  max-width: 420px;
 }
 
-.dataTable {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--text-sm);
+.remediation {
+  margin-block-start: var(--space-1);
+  color: var(--color-gap);
+  font-size: var(--text-small);
 }
 
-.dataTable th {
-  background-color: var(--color-slate-50);
-  padding: var(--space-3) var(--space-4);
-  text-align: left;
-  font-weight: 600;
-  color: var(--color-slate-700);
-  border-bottom: 1px solid var(--color-slate-200);
-}
-
-.dataTable td {
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--color-slate-100);
-  color: var(--color-slate-800);
-  vertical-align: top;
-}
-
-.mono {
-  font-family: monospace;
-  font-size: var(--text-xs);
-  background-color: var(--color-slate-100);
-  padding: 2px 6px;
-  border-radius: 4px;
+.metaCell {
+  font-size: var(--text-small);
+  color: var(--color-body);
 }
 
 .filterBar {
   display: flex;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
   align-items: center;
+  gap: var(--space-3);
 }
 
-.selectInput {
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-slate-300);
-  border-radius: var(--radius-md);
-  font-size: var(--text-sm);
-  background: white;
+@media (max-width: 1024px) {
+  .connectorsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .connectorsGrid {
+    grid-template-columns: 1fr;
+  }
 }

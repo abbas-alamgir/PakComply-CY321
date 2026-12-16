@@ -8,6 +8,8 @@ import { TableSkeleton } from '../components/Skeleton';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { RightDrawer } from '../components/RightDrawer';
+import { PageHeader } from '../components/PageHeader';
+import ui from '../styles/ui.module.css';
 import styles from './EvidenceView.module.css';
 
 interface EvidenceViewProps {
@@ -21,7 +23,7 @@ export const EvidenceView: React.FC<EvidenceViewProps> = ({ currentRole }) => {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [successNotice, setSuccessNotice] = useState<string | null>(null);
 
-  const isReviewer = currentRole === 'reviewer';
+  const isAuditor = currentRole === 'auditor';
 
   const {
     data: evidenceList = [],
@@ -92,28 +94,25 @@ export const EvidenceView: React.FC<EvidenceViewProps> = ({ currentRole }) => {
   };
 
   return (
-    <div className={styles.viewContainer}>
-      <header className={styles.pageHeader}>
-        <div>
-          <h1 className={styles.pageTitle}>{t('evidence.title', 'Evidence vault')}</h1>
-          <p className={styles.pageDescription}>
-            {t(
-              'evidence.description',
-              'Maintain verifiable compliance documentation, encryption policies, and consent records.'
-            )}
-          </p>
-        </div>
-
-        {!isReviewer && (
-          <button
-            type="button"
-            className={styles.uploadBtn}
-            onClick={() => setDrawerOpen(true)}
-          >
-            {t('evidence.uploadButton', 'Upload evidence')}
-          </button>
+    <div className={ui.page}>
+      <PageHeader
+        title={t('evidence.title', 'Evidence vault')}
+        description={t(
+          'evidence.description',
+          'Maintain verifiable compliance documentation, encryption policies, and consent records.'
         )}
-      </header>
+        actions={
+          !isAuditor && (
+            <button
+              type="button"
+              className={ui.primaryButton}
+              onClick={() => setDrawerOpen(true)}
+            >
+              {t('evidence.uploadButton', 'Upload evidence')}
+            </button>
+          )
+        }
+      />
 
       <DisclaimerNotice />
 
@@ -132,14 +131,14 @@ export const EvidenceView: React.FC<EvidenceViewProps> = ({ currentRole }) => {
             'evidence.emptyDesc',
             'Upload policies, architecture diagrams, or audit proofs to support assessment claims.'
           )}
-          actionLabel={!isReviewer ? t('evidence.uploadButton', 'Upload evidence') : undefined}
+          actionLabel={!isAuditor ? t('evidence.uploadButton', 'Upload evidence') : undefined}
           onAction={() => setDrawerOpen(true)}
         />
       )}
 
       {!isLoading && !isError && evidenceList.length > 0 && (
-        <div className={styles.tableContainer}>
-          <table className={styles.table} aria-label={t('evidence.title', 'Evidence vault')}>
+        <div className={ui.tableCard}>
+          <table className={ui.table} aria-label={t('evidence.title', 'Evidence vault')}>
             <thead>
               <tr>
                 <th scope="col">{t('evidence.fileName', 'File name')}</th>
@@ -153,21 +152,23 @@ export const EvidenceView: React.FC<EvidenceViewProps> = ({ currentRole }) => {
             <tbody>
               {evidenceList.map((item: Evidence) => (
                 <tr key={item.id}>
-                  <td className={styles.fileName}>{item.fileName}</td>
-                  <td style={{ textAlign: 'end' }} className={styles.numCell}>
+                  <td className={ui.cellTitle}>{item.fileName}</td>
+                  <td style={{ textAlign: 'end' }} className={ui.numCell}>
                     {formatFileSize(item.fileSize)}
                   </td>
                   <td>{item.version}</td>
                   <td>
-                    {item.linkedRequirementIds.map((id) => (
-                      <span key={id} className={styles.linkedBadge}>
-                        {id}
-                      </span>
-                    ))}
+                    <div className={styles.linkedList}>
+                      {(item.linkedRequirementIds ?? []).map((id) => (
+                        <span key={id} className={ui.tag}>
+                          {id}
+                        </span>
+                      ))}
+                    </div>
                   </td>
                   <td>{item.uploadedBy}</td>
-                  <td style={{ textAlign: 'end' }} className={styles.numCell}>
-                    {formatDate(item.uploadedAt)}
+                  <td style={{ textAlign: 'end' }} className={ui.numCell}>
+                    {item.uploadedAt ? formatDate(item.uploadedAt) : '—'}
                   </td>
                 </tr>
               ))}
@@ -184,7 +185,7 @@ export const EvidenceView: React.FC<EvidenceViewProps> = ({ currentRole }) => {
       >
         <form className={styles.form} onSubmit={handleUploadSubmit}>
           <div className={styles.formGroup}>
-            <label htmlFor="evidence-file" className={styles.label}>
+            <label htmlFor="evidence-file" className={ui.fieldLabel}>
               Document File (PDF, DOCX, PNG, max 10MB)
             </label>
             <input
@@ -198,20 +199,20 @@ export const EvidenceView: React.FC<EvidenceViewProps> = ({ currentRole }) => {
           </div>
 
           {selectedFile && (
-            <div style={{ fontSize: '0.8125rem', color: 'var(--color-ink)' }}>
+            <div className={styles.selectedFile}>
               Selected: <strong>{selectedFile.name}</strong> ({formatFileSize(selectedFile.size)})
             </div>
           )}
 
           {successNotice && (
-            <div role="status" style={{ color: 'var(--color-met)', fontSize: '0.875rem', fontWeight: 600 }}>
+            <div role="status" className={ui.successNotice}>
               {successNotice}
             </div>
           )}
 
           <button
             type="submit"
-            className={styles.uploadBtn}
+            className={`${ui.primaryButton} ${styles.submitBtn}`}
             disabled={!selectedFile || Boolean(uploadError)}
           >
             {t('evidence.uploadButton', 'Upload evidence')}

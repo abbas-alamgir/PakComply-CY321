@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import ResourceSnapshot, Resource, Person, Device, DataStore
+from .models import DataStore, Device, Person, Resource, ResourceSnapshot
 
 
 class ResourceSnapshotSerializer(serializers.ModelSerializer):

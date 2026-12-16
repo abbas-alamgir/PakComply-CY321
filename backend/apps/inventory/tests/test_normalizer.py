@@ -16,9 +16,7 @@ class NormalizerTests(TestCase):
             processes_biometric_data=False,
         )
         self.integration_aws, _, _ = make_default_integrations(self.tenant)
-        self.raw_cloud = CloudProviderConnector(
-            self.tenant, self.integration_aws.credential_ref
-        ).collect()
+        self.raw_cloud = CloudProviderConnector(self.integration_aws).collect()
 
     def test_normalizer_and_canonical_mapping(self):
         """Normalizer produces canonical Resource records and syncs domain tables."""

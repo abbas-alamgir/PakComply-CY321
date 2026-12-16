@@ -13,60 +13,63 @@ It connects read-only to cloud, identity and device systems, runs automated secu
 
 ## Project status
 
+The full plan is in [docs/BUILD_SPEC.md](docs/BUILD_SPEC.md) (phases 0–9). Phase 0 progress is tracked in [docs/PHASE0_HANDOFF.md](docs/PHASE0_HANDOFF.md).
+
 | Phase | Scope | Status |
 |---|---|---|
-| 0. Foundation | Tenants, users, audit log, frameworks, requirements, controls, scoping flags | Models done. Rulebook loader not started. |
-| 1. Security safeguards (s.9) | Connectors, normalizer, resource store, automated checks, auto-created tasks | In progress. 8 checks done (target 15–20). Connectors return sample data, not live provider APIs yet. |
-| 2. Privacy operations | ROPA, notices, consent ledger, DSR deadlines, 72-hour breach clock | Not started |
+| 0. Foundation and repairs | Auth + MFA, roles, tenancy, PostgreSQL row-level security, audit log, safe condition evaluator, Vite proxy, CI | Built. Waiting for the first green CI run, which is the first time the row-level security tests run on PostgreSQL. |
+| 1. Rulebook, scoping, questionnaire | YAML rulebook loader, onboarding, bilingual questionnaire | Not started |
+| 2–9 | Rule engine, privacy operations, reports, agent, connectors, auditor portal, hardening | Not started |
 
-The dashboard UI (assessment, gaps, evidence, reports, integrations) exists but still uses mock data. The REST API endpoints for these screens are not built yet.
+Sign-in, registration, MFA, invites and password reset use the real Django API. The dashboard screens (assessment, gaps, evidence, reports, integrations) still show mock data in development until their endpoints are built in Phases 1–2.
 
 ## Tech stack
 
 | Area | Tools |
 |---|---|
-| Backend | Python 3.14, Django 6.1, Django REST Framework 3.18 |
-| Database | SQLite in development. PostgreSQL with row-level security planned for production. |
+| Backend | Python 3.14, Django 6.1, Django REST Framework 3.18, drf-spectacular |
+| Database | SQLite for quick local work; PostgreSQL 17 with row-level security for CI and production |
+| Security | Session cookies + CSRF, Argon2 passwords, TOTP MFA (`pyotp`), MultiFernet-encrypted secrets, Django CSP |
 | Frontend | React 19, TypeScript, Vite 8, TanStack Query, React Hook Form, Zod, Radix UI, Recharts |
 | Languages | English and Urdu (right-to-left) via `react-i18next` |
-| Testing | Django test runner; Vitest, React Testing Library and axe-core |
-| Planned | Celery + Redis for scheduled jobs; write-once object storage for evidence |
+| Testing | pytest + pytest-django, time-machine; Vitest, React Testing Library, MSW, axe-core |
+| Quality | ruff, bandit, pip-audit, oxlint, npm audit, gitleaks (GitHub Actions) |
+| Planned | Celery + Redis for scheduled jobs; S3-compatible write-once storage (MinIO) for evidence |
 
 ## Repository layout
 
 ```
 .
 ├── backend/                  Django + Django REST Framework API
-│   ├── config/               Project configuration
-│   │   ├── settings/         base.py · dev.py · prod.py
-│   │   ├── urls.py
-│   │   └── wsgi.py / asgi.py
+│   ├── config/settings/      base.py · dev.py · test.py · prod.py
 │   ├── apps/
-│   │   ├── core/             Tenant-scoped managers, health endpoints, test fixtures
-│   │   ├── tenancy/          Tenant, User, AuditLog                     (Phase 0)
+│   │   ├── core/             Security plumbing: RLS, crypto, middleware, permissions,
+│   │   │                     audit helper, safe condition evaluator, health endpoints
+│   │   ├── tenancy/          Tenant, User, Invite, AuditLog; auth and account API
 │   │   ├── integrations/     Integration model + read-only connectors   (Layer 1)
 │   │   ├── inventory/        Resources, snapshots, devices, data stores (Layers 2–3)
 │   │   ├── compliance/       Frameworks, requirements, controls, tests, tasks,
 │   │   │                     check engine and run_checks command       (Layers 4–5)
 │   │   └── evidence/         Write-once SHA-256 evidence vault          (Layer 7)
-│   ├── requirements/         base.txt · dev.txt · prod.txt
-│   └── manage.py
+│   ├── requirements/         base.txt · dev.txt · prod.txt (pinned)
+│   └── pyproject.toml        pytest, coverage, ruff and bandit settings
 ├── frontend/                 React 19 + TypeScript + Vite
 │   └── src/
-│       ├── api/              Axios client and React Query hooks
+│       ├── api/              Axios client for /api/v1 (CSRF), auth API
+│       ├── auth/             Signed-in user hook, form helpers
 │       ├── components/       Shared UI components (+ __tests__)
-│       ├── views/            Page-level screens (+ __tests__)
+│       ├── views/            Screens; views/auth holds the sign-in pages (+ __tests__)
 │       ├── i18n/             English / Urdu translations
-│       ├── mocks/            MSW handlers and fixture data
-│       ├── styles/           Design tokens
-│       ├── test/             Vitest setup and accessibility suite
-│       └── types/            Shared TypeScript types
+│       ├── mocks/            MSW handlers (tests, and legacy screens in development)
+│       └── styles/           Design tokens and shared primitives
+├── deploy/postgres/          Creates the non-superuser database role the app uses
+├── docker-compose.yml        PostgreSQL, Redis and MinIO for development
+├── .github/workflows/ci.yml  Backend, frontend and secret-scan jobs
 ├── docs/
-│   └── api/openapi.yaml      API contract
+│   ├── BUILD_SPEC.md         Product specification and build phases
+│   └── api/openapi.yaml      API contract (generated; CI checks it is current)
 └── AGENTS.md                 Architecture and engineering rules
 ```
-
-Each backend app keeps the same shape: `models.py`, `serializers.py`, `admin.py`, `migrations/` and a `tests/` package.
 
 ## Getting started
 
@@ -81,19 +84,28 @@ python -m venv .venv
 pip install -r requirements/dev.txt
 cp .env.example .env              # then set DJANGO_SECRET_KEY
 python manage.py migrate
-python manage.py createsuperuser
 python manage.py runserver        # http://localhost:8000
 ```
 
-`manage.py` uses `config.settings.dev` by default. Production uses `config.settings.prod`, which needs the variables listed in `backend/.env.example` and the packages in `requirements/prod.txt`.
+This uses SQLite and an in-process cache. To work against PostgreSQL and Redis instead (needed to exercise row-level security):
 
-Run the automated check pipeline (connectors → normalizer → test engine):
+```bash
+docker compose up -d              # from the repository root
+# in backend/.env:
+#   DATABASE_URL=postgres://pakcomply:pakcomply-dev@localhost:5432/pakcomply
+#   REDIS_URL=redis://localhost:6379/0
+python manage.py migrate
+```
+
+The app connects as the `pakcomply` role, which is not a superuser and has no `BYPASSRLS`. PostgreSQL skips row-level security for superusers, so never point `DATABASE_URL` at the `postgres` user. `manage.py check --deploy` warns (`pakcomply.W001`) if it does.
+
+`manage.py` uses `config.settings.dev` by default. Production uses `config.settings.prod`, which refuses to start without the variables marked required in `backend/.env.example`.
+
+Run the automated check pipeline (connectors → normalizer → test engine). Connectors still return sample data; live provider APIs come in Phase 7.
 
 ```bash
 python manage.py run_checks --tenant "Tenant name"
 ```
-
-It runs these checks against every collected resource. A failed check creates a remediation task; a passed check stores a SHA-256 fingerprinted evidence record.
 
 | Code | Check | PDPB clause |
 |---|---|---|
@@ -106,19 +118,22 @@ It runs these checks against every collected resource. A failed check creates a 
 | `T-DEV-SCREEN-LOCK` | Laptop screen lock configured | s.9(2)(b) |
 | `T-XB-01` | Critical personal data stored inside Pakistan | s.31(2) |
 
-API endpoints available now (login required):
+### API
 
-| Endpoint | Returns |
+Everything is under `/api/v1/`. Interactive docs: http://localhost:8000/api/v1/docs/ (schema at `/api/v1/schema/`, committed as [docs/api/openapi.yaml](docs/api/openapi.yaml)).
+
+| Area | Endpoints |
 |---|---|
-| `GET /api/status/` | Backend health check |
-| `GET /api/categories/` | The compliance areas assessed |
-| `/admin/` | Django admin for all models |
+| Health | `GET /healthz`, `GET /readyz` (database and cache) |
+| Auth | `auth/csrf`, `auth/register-org`, `auth/login`, `auth/mfa/verify`, `auth/logout`, `auth/me`, `auth/mfa/setup`, `auth/mfa/confirm`, `auth/password/reset`, `auth/password/reset/confirm`, `auth/invite/accept` |
+| Organisation | `org`, `users` (+ `deactivate`), `invites` (+ `revoke`), `audit-log` |
+| Platform | `status/`, `categories/` |
 
-The planned API contract is in [docs/api/openapi.yaml](docs/api/openapi.yaml).
+Errors always have the shape `{"error": {"code", "message", "fields"}}`. Admins and DPOs must set up MFA before any other endpoint answers (`mfa_setup_required`).
 
 ### Frontend
 
-Requires Node.js 22+.
+Requires Node.js 20.19+ or 22.12+ (CI uses 24).
 
 ```bash
 cd frontend
@@ -126,27 +141,35 @@ npm install
 npm run dev                       # http://localhost:5173
 ```
 
+Start the backend first. Vite proxies `/api/v1` to Django on port 8000, so the browser sees one origin and the session and CSRF cookies work. Open http://localhost:5173, choose **Register your organisation**, and you become its first admin; the app then asks you to set up an authenticator app. Password-reset and invite emails print in the Django console during development.
+
+In development, MSW serves mock data for the older `/api/*` paths that have no Django endpoint yet. Set `VITE_MOCK_LEGACY_API=false` to turn that off. Production builds never include the mocks.
+
 ## Testing
 
 ```bash
-cd backend  && python manage.py test
+cd backend  && pytest             # SQLite; the row-level security tests are skipped
 cd frontend && npm test
 ```
 
+To run the row-level security tests locally, start `docker compose up -d` and run `pytest` with `DATABASE_URL` set as above. CI always runs the backend suite on both PostgreSQL and SQLite, plus ruff, bandit, pip-audit, migration and OpenAPI checks; the frontend job runs tsc, oxlint, Vitest, the build and `npm audit`.
+
 ## Known issues
 
-- 4 tests in `frontend/src/views/__tests__/IntegrationsView.test.tsx` fail. They look for content the Integrations page doesn't render yet.
-- `frontend/src/main.tsx` starts the MSW mock server every time the app loads, including production builds. It should start only in development or tests.
-- Deleting a tenant also deletes its evidence through a database cascade, which bypasses the evidence immutability rule.
+- The dashboard screens show mock data until their endpoints exist (Phases 1–2), and their TypeScript types do not match the backend models yet (spec Section 18).
+- Connectors return sample data (spec Section 18; real connectors in Phase 7).
+- Tenant deletion with evidence purge (spec Section 13.9) is not built. On PostgreSQL the append-only trigger blocks deleting a tenant that has evidence or audit-log rows; on SQLite there is no trigger, and the delete cascades.
 
 ## Contributing
 
 1. Read [AGENTS.md](AGENTS.md) first. Every change needs tests, no secrets in code, and permissions must be checked on the server.
 2. Create a branch from `main`, for example `feat/dsr-clock` or `fix/msw-dev-only`.
-3. Run the backend and frontend tests before you push.
+3. Run the backend and frontend tests, `ruff check .` and `npm run lint` before you push.
 4. Open a pull request into `main` and ask a teammate to review it.
 
 After pulling changes that add migrations, run `python manage.py migrate`. If migrations were regenerated, delete `backend/db.sqlite3` first.
+
+CI must be green before a pull request is merged.
 
 ## Team
 

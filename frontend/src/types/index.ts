@@ -8,9 +8,7 @@ export type Role =
   | 'dpo'         // Data Protection Officer
   | 'engineer'    // IT Staff (Engineer / Viewer)
   | 'employee'    // Employee / Staff
-  | 'auditor'     // External Auditor (Read-Only)
-  | 'reviewer'    // Legacy alias for auditor
-  | 'viewer';     // Legacy alias for engineer
+  | 'auditor';    // External Auditor (Read-Only). The backend uses exactly these five roles.
 
 export type ComplianceArea =
   | 'processing'

@@ -7,7 +7,7 @@ from apps.compliance.models import Framework
 from apps.integrations.models import Integration
 from apps.tenancy.models import Tenant, User
 
-TEST_PASSWORD = "securePassword123!"
+TEST_PASSWORD = "securePassword123!"  # nosec B105 - fixture password for tests only
 
 
 def make_full_scope_tenant(name="Indus Logistics Pvt Ltd", **overrides):
@@ -72,12 +72,36 @@ def make_pdpb_framework():
 def make_default_integrations(tenant):
     """Returns (aws, google_workspace, device_agent) integrations for a tenant."""
     aws = Integration.objects.create(
-        tenant=tenant, type="aws", credential_ref="AWS_SECRET_KEY", status="active",
+        tenant=tenant, type="aws", status="active",
     )
     idp = Integration.objects.create(
-        tenant=tenant, type="google_workspace", credential_ref="GOOGLE_ADMIN_KEY", status="active",
+        tenant=tenant, type="google_workspace", status="active",
     )
     dev = Integration.objects.create(
-        tenant=tenant, type="device_agent", credential_ref="OSQUERY_KEY", status="active",
+        tenant=tenant, type="device_agent", status="active",
     )
     return aws, idp, dev
+
+
+def enable_mfa(user):
+    """Turn MFA on for a user and return the TOTP secret (for tests that sign in with a code)."""
+    from apps.core.crypto import encrypt_str
+    from apps.tenancy import services
+
+    secret = services.new_mfa_secret()
+    user.mfa_secret_enc = encrypt_str(secret)
+    user.mfa_enabled = True
+    user.save(update_fields=['mfa_secret_enc', 'mfa_enabled'])
+    return secret
+
+
+def make_member(tenant, role, email=None, **overrides):
+    """A user who can use the API: admins and DPOs get MFA switched on."""
+    email = email or f"{role}.{tenant.pk.hex[:6]}@example.pk"
+    user = User.objects.create_user(
+        username=email, email=email, password=TEST_PASSWORD, tenant=tenant, role=role,
+        name=role.title(), **overrides,
+    )
+    if role in ("admin", "dpo"):
+        enable_mfa(user)
+    return user

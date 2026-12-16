@@ -16,6 +16,9 @@ import { TableSkeleton } from '../components/Skeleton';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { StatusBadge } from '../components/StatusBadge';
+import { PageHeader } from '../components/PageHeader';
+import { chartTheme } from '../styles/chartTheme';
+import ui from '../styles/ui.module.css';
 import styles from './ReportsView.module.css';
 
 interface ReportsViewProps {
@@ -26,7 +29,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ currentRole }) => {
   const { t, i18n } = useTranslation();
   const [successToast, setSuccessToast] = useState<string | null>(null);
 
-  const isReviewer = currentRole === 'reviewer';
+  const isAuditor = currentRole === 'auditor';
 
   const {
     data: reports = [],
@@ -65,74 +68,65 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ currentRole }) => {
   };
 
   return (
-    <div className={styles.viewContainer}>
-      <header className={styles.pageHeader}>
-        <div>
-          <h1 className={styles.pageTitle}>{t('reports.title', 'Compliance reports')}</h1>
-          <p className={styles.pageDescription}>
-            {t(
-              'reports.description',
-              'Generate auditable compliance evaluation summaries.'
-            )}
-          </p>
-        </div>
-
-        {!isReviewer && (
-          <button
-            type="button"
-            className={styles.generateBtn}
-            onClick={handleGenerateReport}
-          >
-            {t('reports.generateButton', 'Generate report')}
-          </button>
-        )}
-      </header>
+    <div className={ui.page}>
+      <PageHeader
+        title={t('reports.title', 'Compliance reports')}
+        description={t('reports.description', 'Generate auditable compliance evaluation summaries.')}
+        actions={
+          !isAuditor && (
+            <button type="button" className={ui.primaryButton} onClick={handleGenerateReport}>
+              {t('reports.generateButton', 'Generate report')}
+            </button>
+          )
+        }
+      />
 
       {/* Mandatory Statutory Disclaimer */}
       <DisclaimerNotice />
 
-      {successToast && <div className={styles.toast} role="status">{successToast}</div>}
+      {successToast && <div className={ui.successNotice} role="status">{successToast}</div>}
 
       {/* Compliance Score Trend Chart (Trend charts only) */}
-      <div className={styles.chartContainer}>
-        <h2 className={styles.chartTitle}>Compliance Score Progression Trend (%)</h2>
+      <section className={styles.chartCard}>
+        <h2 className={ui.sectionTitle}>Compliance Score Progression Trend (%)</h2>
         <div className={styles.chartWrapper}>
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={trendData} margin={{ top: 10, right: 20, left: -20, bottom: 0 }}>
+            <LineChart data={trendData} margin={{ top: 10, right: 36, left: -20, bottom: 0 }}>
               <XAxis
                 dataKey="date"
-                stroke="#536471"
-                fontSize={12}
+                stroke={chartTheme.axisText}
+                fontSize={chartTheme.fontSize}
                 tickLine={false}
-                axisLine={{ stroke: '#D5DBD8' }}
+                axisLine={{ stroke: chartTheme.axisLine }}
               />
               <YAxis
                 domain={[0, 100]}
-                stroke="#536471"
-                fontSize={12}
+                stroke={chartTheme.axisText}
+                fontSize={chartTheme.fontSize}
                 tickLine={false}
-                axisLine={{ stroke: '#D5DBD8' }}
+                axisLine={{ stroke: chartTheme.axisLine }}
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#FFFFFF',
-                  borderColor: '#D5DBD8',
-                  borderRadius: 0,
-                  fontSize: 12,
+                  backgroundColor: chartTheme.tooltipBg,
+                  borderColor: chartTheme.tooltipBorder,
+                  borderRadius: chartTheme.tooltipRadius,
+                  fontSize: chartTheme.fontSize,
                 }}
               />
               <Line
                 type="monotone"
                 dataKey="score"
-                stroke="#1F4E9C"
+                stroke={chartTheme.series}
                 strokeWidth={2}
-                dot={{ r: 4, fill: '#1F4E9C' }}
+                dot={{ r: 4, fill: chartTheme.series }}
                 activeDot={{ r: 6 }}
+                isAnimationActive={false}
               />
             </LineChart>
           </ResponsiveContainer>
         </div>
-      </div>
+      </section>
 
       {isLoading && <TableSkeleton rows={3} />}
       {isError && (
@@ -149,14 +143,14 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ currentRole }) => {
             'reports.emptyDesc',
             'Generate an assessment report for internal review or regulatory readiness audit.'
           )}
-          actionLabel={!isReviewer ? t('reports.generateButton', 'Generate report') : undefined}
+          actionLabel={!isAuditor ? t('reports.generateButton', 'Generate report') : undefined}
           onAction={handleGenerateReport}
         />
       )}
 
       {!isLoading && !isError && reports.length > 0 && (
-        <div className={styles.tableContainer}>
-          <table className={styles.table} aria-label={t('reports.title', 'Compliance reports')}>
+        <div className={ui.tableCard}>
+          <table className={ui.table} aria-label={t('reports.title', 'Compliance reports')}>
             <thead>
               <tr>
                 <th scope="col">Title</th>
@@ -169,7 +163,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ currentRole }) => {
             <tbody>
               {reports.map((report: Report) => (
                 <tr key={report.id}>
-                  <td className={styles.reportTitle}>{report.title}</td>
+                  <td className={ui.cellTitle}>{report.title}</td>
                   <td style={{ textAlign: 'end' }} className={styles.scoreCell}>
                     {report.scorePercentage}%
                   </td>
@@ -187,7 +181,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ currentRole }) => {
                     </div>
                   </td>
                   <td>{report.generatedBy}</td>
-                  <td style={{ textAlign: 'end' }} className={styles.numCell}>
+                  <td style={{ textAlign: 'end' }} className={ui.numCell}>
                     {formatDate(report.generatedAt)}
                   </td>
                 </tr>

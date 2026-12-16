@@ -38,7 +38,7 @@ class TestEnginePipelineTests(TestCase):
             (self.integration_idp, IdentityProviderConnector),
             (self.integration_dev, DeviceAgentConnector),
         ):
-            items = connector_cls(self.tenant, integration.credential_ref).collect()
+            items = connector_cls(integration).collect()
             CanonicalNormalizer.ingest_and_store(self.tenant, integration, items)
 
     def _failed(self, test_code):

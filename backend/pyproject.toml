@@ -1,0 +1,36 @@
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py", "tests.py"]
+addopts = "--strict-markers"
+filterwarnings = ["ignore::pytest.PytestCollectionWarning"]
+markers = [
+    "postgres: needs PostgreSQL (row-level security); skipped on SQLite",
+]
+
+[tool.coverage.run]
+source = ["apps"]
+omit = ["*/migrations/*", "*/tests/*", "apps/core/testing.py"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "S", "UP", "DJ"]
+ignore = [
+    "S101",   # assert is fine in tests
+    "S105",   # false positives on constants such as TEST_PASSWORD names
+    "S106",
+    "B904",
+    "DJ001",  # existing nullable string fields (resource_id, snapshot_id); revisit with Phase 2 models
+    "DJ012",  # model member ordering is a style preference
+]
+
+[tool.ruff.lint.per-file-ignores]
+"*/tests/*" = ["S", "B"]
+"config/settings/*" = ["F401", "F403", "F405", "E402"]
+
+[tool.bandit]
+exclude_dirs = [".venv", "tests", "migrations"]
+skips = ["B101"]

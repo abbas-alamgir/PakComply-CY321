@@ -1,2 +1,11 @@
 # Local development and testing
 -r base.txt
+pytest==9.2.0
+pytest-django==4.14.0
+pytest-cov==7.1.0
+time-machine==3.6.0
+ruff==0.17.7
+bandit==1.9.4
+pip-audit==2.10.1
+# PostgreSQL driver, for running the suite against PostgreSQL (row-level security tests)
+psycopg[binary]==3.3.10

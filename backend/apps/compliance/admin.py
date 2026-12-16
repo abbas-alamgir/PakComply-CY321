@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Framework, Requirement, Control, TestDefinition, TestResult, Task
+from .models import Control, Framework, Requirement, Task, TestDefinition, TestResult
 
 
 @admin.register(Framework)
@@ -12,7 +12,9 @@ class FrameworkAdmin(admin.ModelAdmin):
 
 @admin.register(Requirement)
 class RequirementAdmin(admin.ModelAdmin):
-    list_display = ('id', 'framework', 'ref', 'title', 'area', 'severity', 'applies_to', 'deadline_spec', 'commission_defined')
+    list_display = (
+        'id', 'framework', 'ref', 'title', 'area', 'severity', 'applies_to', 'deadline_spec', 'commission_defined',
+    )
     list_filter = ('framework', 'area', 'severity', 'applies_to', 'commission_defined')
     search_fields = ('id', 'ref', 'title', 'summary')
 

@@ -1,4 +1,5 @@
-from typing import Any, Dict, List
+from typing import Any
+
 from .base import BaseConnector
 
 
@@ -9,7 +10,7 @@ class IdentityProviderConnector(BaseConnector):
     Satisfies PDPB s.9(2)(c) (personnel security and access integrity).
     """
 
-    def collect(self) -> List[Dict[str, Any]]:
+    def collect(self) -> list[dict[str, Any]]:
         # In production, uses Google Admin SDK Directory API / Microsoft Graph API.
         domain = f"{self.tenant.name.lower().replace(' ', '')}.pk"
 

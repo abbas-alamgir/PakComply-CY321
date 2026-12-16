@@ -1,0 +1,268 @@
+/**
+ * Shared UI primitives. Import as `ui` and reuse these classes instead of
+ * re-declaring buttons, tables and fields in each view's module.
+ *
+ *   import ui from '../styles/ui.module.css';
+ *   <button className={ui.primaryButton}>Save answers</button>
+ */
+
+/* ---------------------------------------------------------------- Layout */
+
+.page {
+  width: 100%;
+  max-width: var(--container-width);
+  margin-inline: auto;
+  padding: var(--space-12) var(--gutter) var(--space-20);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.sectionTitle {
+  font-size: var(--text-card);
+}
+
+.sectionLead {
+  margin-block-start: var(--space-2);
+  color: var(--color-body);
+  font-size: var(--text-body);
+}
+
+/* --------------------------------------------------------------- Buttons */
+
+.primaryButton,
+.secondaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-ui);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.primaryButton {
+  background-color: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.primaryButton:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+}
+
+.secondaryButton {
+  background-color: var(--color-surface);
+  color: var(--color-heading);
+  border-color: var(--color-border-button);
+}
+
+.secondaryButton:hover:not(:disabled) {
+  background-color: var(--color-subtle);
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.compact {
+  min-height: 36px;
+  padding: 0 16px;
+  font-size: var(--text-small);
+}
+
+/* ---------------------------------------------------------------- Tables */
+
+.tableCard {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-ui);
+  text-align: start;
+}
+
+.table th {
+  padding: 14px 20px;
+  background-color: var(--color-subtle);
+  border-block-end: 1px solid var(--color-border);
+  color: var(--color-body);
+  font-size: var(--text-small);
+  font-weight: 500;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 16px 20px;
+  border-block-end: 1px solid var(--color-border-soft);
+  color: var(--color-heading);
+  vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+  border-block-end: none;
+}
+
+.cellTitle {
+  font-weight: 500;
+  color: var(--color-heading);
+}
+
+.cellMeta {
+  margin-block-start: var(--space-1);
+  font-size: var(--text-small);
+  color: var(--color-body);
+  line-height: 1.45;
+}
+
+.numCell {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- Fields */
+
+.input,
+.select {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  color: var(--color-heading);
+  font-size: var(--text-ui);
+}
+
+.input {
+  width: 100%;
+}
+
+.select {
+  cursor: pointer;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 12px 16px;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-field);
+  background-color: var(--color-surface);
+  color: var(--color-heading);
+  font-size: var(--text-ui);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.fieldLabel {
+  font-size: var(--text-small);
+  font-weight: 500;
+  color: var(--color-heading);
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+/* ------------------------------------------------------- Tags and codes */
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-subtle);
+  color: var(--color-heading);
+  font-size: var(--text-label);
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.code {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--color-heading);
+  background-color: var(--color-subtle);
+  padding: 2px 7px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------- Notices */
+
+.successNotice,
+.quietNotice {
+  padding: var(--space-3) var(--space-4);
+  border-radius: 12px;
+  font-size: var(--text-ui);
+}
+
+.successNotice {
+  background-color: var(--color-met-subtle);
+  color: var(--color-met);
+  font-weight: 500;
+}
+
+.quietNotice {
+  background-color: var(--color-subtle);
+  color: var(--color-body);
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding-block: var(--space-8) var(--space-16);
+    gap: var(--space-6);
+  }
+}
+
+/* ------------------------------------------------------------------ Forms */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Error text under a field: --color-gap on white is 6.0:1 */
+.fieldError {
+  font-size: var(--text-small);
+  color: var(--color-gap);
+}
+
+.fieldHint {
+  font-size: var(--text-small);
+  color: var(--color-body);
+}
+
+.errorNotice {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-field);
+  font-size: var(--text-ui);
+  background-color: var(--color-gap-subtle);
+  color: var(--color-gap);
+  font-weight: 500;
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--color-gap);
+}

@@ -2,454 +2,1035 @@ openapi: 3.0.3
 info:
   title: PakComply API
   version: 1.0.0
-  description: >
-    Data protection compliance assessment and management API for Pakistan Data Protection Bill (2023 Draft)
-    and PKCERT Data Protection Advisory (2025).
-servers:
-  - url: /api
-    description: Mock Service Worker / Django backend proxy
+  description: Readiness assessment against the draft Personal Data Protection Bill,
+    2023. Not legal advice. Not proof of legal compliance.
 paths:
-  /organizations/current:
+  /api/v1/audit-log:
     get:
-      summary: Get current organization profile
-      operationId: getCurrentOrganization
-      responses:
-        '200':
-          description: Organization retrieved
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Organization'
-  /frameworks:
-    get:
-      summary: List compliance frameworks (Draft Bill 2023, PKCERT 2025)
-      operationId: listFrameworks
-      responses:
-        '200':
-          description: List of frameworks
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Framework'
-  /requirements:
-    get:
-      summary: List all framework requirements
-      operationId: listRequirements
+      operationId: audit_log_list
+      description: The organisation's audit log, newest first. Admins and DPOs only.
       parameters:
-        - name: frameworkId
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: area
-          in: query
-          required: false
-          schema:
-            $ref: '#/components/schemas/ComplianceArea'
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - audit-log
+      security:
+      - sessionAuth: []
       responses:
         '200':
-          description: List of requirements
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Requirement'
-  /assessments/active:
+                $ref: '#/components/schemas/PaginatedAuditLogList'
+          description: ''
+  /api/v1/auth/csrf:
     get:
-      summary: Get current active assessment
-      operationId: getActiveAssessment
+      operationId: auth_csrf_retrieve
+      description: Sets the CSRF cookie the frontend sends back in the X-CSRFToken
+        header.
+      tags:
+      - auth
+      security:
+      - sessionAuth: []
+      - {}
       responses:
         '200':
-          description: Active assessment details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Assessment'
-  /answers:
+          description: No response body
+  /api/v1/auth/invite/accept:
     post:
-      summary: Save or update requirement answer
-      operationId: saveAnswer
+      operationId: auth_invite_accept_create
+      description: 'Base for sign-in endpoints: open to anonymous users, throttled,
+        CSRF-checked.'
+      tags:
+      - auth
       requestBody:
-        required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Answer'
-      responses:
-        '200':
-          description: Answer recorded
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Answer'
-  /gaps:
-    get:
-      summary: List identified compliance gaps
-      operationId: listGaps
-      responses:
-        '200':
-          description: List of gaps
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Gap'
-  /evidence:
-    get:
-      summary: List uploaded compliance evidence
-      operationId: listEvidence
-      responses:
-        '200':
-          description: List of evidence items
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Evidence'
-    post:
-      summary: Upload new compliance evidence
-      operationId: uploadEvidence
-      requestBody:
-        required: true
-        content:
+              $ref: '#/components/schemas/InviteAccept'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InviteAccept'
           multipart/form-data:
             schema:
-              type: object
-              properties:
-                file:
-                  type: string
-                  format: binary
-                linkedRequirementIds:
-                  type: array
-                  items:
-                    type: string
-      responses:
-        '201':
-          description: Evidence recorded
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Evidence'
-  /processing-activities:
-    get:
-      summary: List processing activities (Article 30 Record of Processing)
-      operationId: listProcessingActivities
+              $ref: '#/components/schemas/InviteAccept'
+        required: true
+      security:
+      - sessionAuth: []
+      - {}
       responses:
         '200':
-          description: Processing activities retrieved
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ProcessingActivity'
-  /reports:
-    get:
-      summary: List generated compliance reports
-      operationId: listReports
-      responses:
-        '200':
-          description: List of reports
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Report'
+                $ref: '#/components/schemas/InviteAccept'
+          description: ''
+  /api/v1/auth/login:
     post:
-      summary: Generate new compliance report
-      operationId: generateReport
-      responses:
-        '201':
-          description: Report generated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Report'
-  /audit-logs:
-    get:
-      summary: List compliance audit trail logs
-      operationId: listAuditLogs
+      operationId: auth_login_create
+      description: 'Base for sign-in endpoints: open to anonymous users, throttled,
+        CSRF-checked.'
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Login'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Login'
+        required: true
+      security:
+      - sessionAuth: []
+      - {}
       responses:
         '200':
-          description: Audit logs retrieved
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/AuditLogEntry'
-
+                $ref: '#/components/schemas/Login'
+          description: ''
+  /api/v1/auth/logout:
+    post:
+      operationId: auth_logout_create
+      tags:
+      - auth
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/me:
+    get:
+      operationId: auth_me_retrieve
+      description: The signed-in user. Allowed before MFA setup so the app can ask
+        for it.
+      tags:
+      - auth
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+  /api/v1/auth/mfa/confirm:
+    post:
+      operationId: auth_mfa_confirm_create
+      description: Finish MFA setup with a code from the app. Returns one-time recovery
+        codes once.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MfaCode'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MfaCode'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MfaCode'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MfaCode'
+          description: ''
+  /api/v1/auth/mfa/setup:
+    post:
+      operationId: auth_mfa_setup_create
+      description: 'Start MFA setup: returns a new secret and QR code. Not active
+        until confirmed.'
+      tags:
+      - auth
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/mfa/verify:
+    post:
+      operationId: auth_mfa_verify_create
+      description: Second step of sign-in for accounts with MFA.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MfaCode'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MfaCode'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MfaCode'
+      security:
+      - sessionAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MfaCode'
+          description: ''
+  /api/v1/auth/password/reset:
+    post:
+      operationId: auth_password_reset_create
+      description: 'Base for sign-in endpoints: open to anonymous users, throttled,
+        CSRF-checked.'
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasswordResetRequest'
+          description: ''
+  /api/v1/auth/password/reset/confirm:
+    post:
+      operationId: auth_password_reset_confirm_create
+      description: 'Base for sign-in endpoints: open to anonymous users, throttled,
+        CSRF-checked.'
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirm'
+        required: true
+      security:
+      - sessionAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasswordResetConfirm'
+          description: ''
+  /api/v1/auth/register-org:
+    post:
+      operationId: auth_register_org_create
+      description: 'Base for sign-in endpoints: open to anonymous users, throttled,
+        CSRF-checked.'
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterOrganisation'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RegisterOrganisation'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegisterOrganisation'
+        required: true
+      security:
+      - sessionAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterOrganisation'
+          description: ''
+  /api/v1/categories/:
+    get:
+      operationId: categories_retrieve
+      description: The compliance areas PakComply assesses, with their sections of
+        the draft Bill.
+      tags:
+      - categories
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/invites:
+    get:
+      operationId: invites_list
+      description: |-
+        For viewsets over tenant-owned models: the queryset is always filtered to
+        the signed-in user's tenant, and new objects are created in it. Another
+        tenant's object ID therefore returns 404, never the object.
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - invites
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedInviteList'
+          description: ''
+    post:
+      operationId: invites_create
+      description: |-
+        For viewsets over tenant-owned models: the queryset is always filtered to
+        the signed-in user's tenant, and new objects are created in it. Another
+        tenant's object ID therefore returns 404, never the object.
+      tags:
+      - invites
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Invite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Invite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Invite'
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invite'
+          description: ''
+  /api/v1/invites/{id}/revoke:
+    post:
+      operationId: invites_revoke_create
+      description: |-
+        For viewsets over tenant-owned models: the queryset is always filtered to
+        the signed-in user's tenant, and new objects are created in it. Another
+        tenant's object ID therefore returns 404, never the object.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this invite.
+        required: true
+      tags:
+      - invites
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Invite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Invite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Invite'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invite'
+          description: ''
+  /api/v1/org:
+    get:
+      operationId: org_retrieve
+      description: GET for every member; PATCH for admins.
+      tags:
+      - org
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organisation'
+          description: ''
+    patch:
+      operationId: org_partial_update
+      description: GET for every member; PATCH for admins.
+      tags:
+      - org
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganisation'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganisation'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganisation'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organisation'
+          description: ''
+  /api/v1/status/:
+    get:
+      operationId: status_retrieve
+      description: 'Signed-in status endpoint: confirms the frontend reaches the backend.'
+      tags:
+      - status
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/users:
+    get:
+      operationId: users_list
+      description: Admins manage users; DPOs can see them.
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - users
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUserList'
+          description: ''
+  /api/v1/users/{id}:
+    get:
+      operationId: users_retrieve
+      description: Admins manage users; DPOs can see them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this user.
+        required: true
+      tags:
+      - users
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    patch:
+      operationId: users_partial_update
+      description: Admins manage users; DPOs can see them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this user.
+        required: true
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/users/{id}/deactivate:
+    post:
+      operationId: users_deactivate_create
+      description: Admins manage users; DPOs can see them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this user.
+        required: true
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/User'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/User'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
 components:
   schemas:
-    Role:
+    ApproxDataSubjectsEnum:
+      enum:
+      - <1k
+      - 1k-10k
+      - 10k-100k
+      - '>100k'
       type: string
-      enum: [admin, reviewer, viewer]
-    ComplianceArea:
-      type: string
-      enum: [processing, policy, consent, retention, security]
-    Severity:
-      type: string
-      enum: [high, medium, low]
-    RequirementStatus:
-      type: string
-      enum: [met, partial, gap, not_assessed]
-    AnswerValue:
-      type: string
-      enum: [yes, partial, no, na]
-
-    Organization:
+      description: |-
+        * `<1k` - Fewer than 1,000 people
+        * `1k-10k` - 1,000 to 10,000 people
+        * `10k-100k` - 10,000 to 100,000 people
+        * `>100k` - More than 100,000 people
+    AuditLog:
       type: object
-      required: [id, name, sector, registrationNumber]
       properties:
         id:
           type: string
-        name:
+          format: uuid
+          readOnly: true
+        actor:
           type: string
-        sector:
+          format: uuid
+          readOnly: true
+          nullable: true
+        actor_email:
           type: string
-        registrationNumber:
-          type: string
-        dataProtectionOfficer:
-          type: string
-
-    User:
-      type: object
-      required: [id, name, email, role]
-      properties:
-        id:
-          type: string
-        name:
-          type: string
-        email:
-          type: string
-        role:
-          $ref: '#/components/schemas/Role'
-
-    Framework:
-      type: object
-      required: [id, name, version, status, updatedAt]
-      properties:
-        id:
-          type: string
-        name:
-          type: string
-        version:
-          type: string
-        status:
-          type: string
-          enum: [draft, advisory]
-        updatedAt:
-          type: string
-          format: date-time
-
-    Requirement:
-      type: object
-      required: [id, frameworkId, clause, title, text, severity, area, status]
-      properties:
-        id:
-          type: string
-        frameworkId:
-          type: string
-        clause:
-          type: string
-        title:
-          type: string
-        text:
-          type: string
-        severity:
-          $ref: '#/components/schemas/Severity'
-        area:
-          $ref: '#/components/schemas/ComplianceArea'
-        status:
-          $ref: '#/components/schemas/RequirementStatus'
-        legalReference:
-          type: string
-
-    Answer:
-      type: object
-      required: [requirementId, value]
-      properties:
-        id:
-          type: string
-        assessmentId:
-          type: string
-        requirementId:
-          type: string
-        value:
-          $ref: '#/components/schemas/AnswerValue'
-        note:
-          type: string
-        updatedAt:
-          type: string
-          format: date-time
-
-    Assessment:
-      type: object
-      required: [id, organizationId, frameworkId, status, updatedAt]
-      properties:
-        id:
-          type: string
-        organizationId:
-          type: string
-        frameworkId:
-          type: string
-        status:
-          type: string
-          enum: [in_progress, completed]
-        updatedAt:
-          type: string
-          format: date-time
-        disclaimer:
-          type: string
-          example: "Assessed against the 2023 draft bill. Not legal advice or certification."
-        answersCount:
-          type: integer
-        totalRequirements:
-          type: integer
-        scorePercentage:
-          type: number
-
-    Gap:
-      type: object
-      required: [id, requirementId, severity, status, recommendation, ownerId, dueDate]
-      properties:
-        id:
-          type: string
-        requirementId:
-          type: string
-        severity:
-          $ref: '#/components/schemas/Severity'
-        status:
-          type: string
-          enum: [open, in_progress, resolved]
-        recommendation:
-          type: string
-        ownerId:
-          type: string
-        ownerName:
-          type: string
-        dueDate:
-          type: string
-          format: date
-
-    Task:
-      type: object
-      required: [id, title, status, priority, dueDate]
-      properties:
-        id:
-          type: string
-        gapId:
-          type: string
-        title:
-          type: string
-        status:
-          type: string
-          enum: [todo, in_progress, done]
-        priority:
-          $ref: '#/components/schemas/Severity'
-        dueDate:
-          type: string
-          format: date
-
-    Evidence:
-      type: object
-      required: [id, fileName, fileSize, mimeType, linkedRequirementIds, uploadedBy, uploadedAt, version]
-      properties:
-        id:
-          type: string
-        fileName:
-          type: string
-        fileSize:
-          type: integer
-        mimeType:
-          type: string
-        linkedRequirementIds:
-          type: array
-          items:
-            type: string
-        expiresAt:
-          type: string
-          format: date
-        version:
-          type: string
-        uploadedBy:
-          type: string
-        uploadedAt:
-          type: string
-          format: date-time
-
-    ProcessingActivity:
-      type: object
-      required: [id, dataType, purpose, consentBasis, retentionPeriod, storageLocation, vendors]
-      properties:
-        id:
-          type: string
-        dataType:
-          type: string
-        purpose:
-          type: string
-        consentBasis:
-          type: string
-        retentionPeriod:
-          type: string
-        storageLocation:
-          type: string
-        vendors:
-          type: array
-          items:
-            type: string
-
-    Report:
-      type: object
-      required: [id, title, generatedAt, generatedBy, disclaimer, scorePercentage]
-      properties:
-        id:
-          type: string
-        title:
-          type: string
-        generatedAt:
-          type: string
-          format: date-time
-        generatedBy:
-          type: string
-        disclaimer:
-          type: string
-          example: "Assessed against the 2023 draft bill. Not legal advice or certification."
-        scorePercentage:
-          type: number
-        metCount:
-          type: integer
-        partialCount:
-          type: integer
-        gapCount:
-          type: integer
-        notAssessedCount:
-          type: integer
-
-    AuditLogEntry:
-      type: object
-      required: [id, timestamp, actorId, actorName, action, targetType, targetId, details]
-      properties:
-        id:
-          type: string
-        timestamp:
-          type: string
-          format: date-time
-        actorId:
-          type: string
-        actorName:
-          type: string
+          format: email
+          title: Email address
+          readOnly: true
         action:
           type: string
-        targetType:
+          readOnly: true
+        object_type:
           type: string
-        targetId:
+          readOnly: true
+        object_id:
           type: string
+          readOnly: true
+        at:
+          type: string
+          format: date-time
+          readOnly: true
+        ip:
+          type: string
+          readOnly: true
+          nullable: true
+        request_id:
+          type: string
+          readOnly: true
         details:
+          readOnly: true
+      required:
+      - action
+      - actor
+      - actor_email
+      - at
+      - details
+      - id
+      - ip
+      - object_id
+      - object_type
+      - request_id
+    BlankEnum:
+      enum:
+      - ''
+    Invite:
+      type: object
+      properties:
+        id:
           type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+        status:
+          type: string
+          readOnly: true
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+        accepted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        invited_by_email:
+          type: string
+          format: email
+          title: Email address
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - accepted_at
+      - created_at
+      - email
+      - expires_at
+      - id
+      - invited_by_email
+      - role
+      - status
+    InviteAccept:
+      type: object
+      properties:
+        token:
+          type: string
+          maxLength: 128
+        name:
+          type: string
+          maxLength: 255
+        password:
+          type: string
+          writeOnly: true
+          maxLength: 256
+      required:
+      - name
+      - password
+      - token
+    Login:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          writeOnly: true
+          maxLength: 256
+      required:
+      - email
+      - password
+    Me:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        name:
+          type: string
+          maxLength: 255
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        organisation:
+          allOf:
+          - $ref: '#/components/schemas/Organisation'
+          readOnly: true
+        mfa_enabled:
+          type: boolean
+        mfa_required:
+          type: boolean
+          readOnly: true
+        mfa_setup_required:
+          type: boolean
+          readOnly: true
+      required:
+      - id
+      - mfa_required
+      - mfa_setup_required
+      - organisation
+    MfaCode:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 12
+        recovery_code:
+          type: string
+          maxLength: 32
+    Organisation:
+      type: object
+      description: The organisation's basic details. Scoping flags are edited in Phase
+        1 (/org/scope).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 255
+        sector:
+          type: string
+          maxLength: 100
+        size:
+          oneOf:
+          - $ref: '#/components/schemas/SizeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        approx_data_subjects:
+          oneOf:
+          - $ref: '#/components/schemas/ApproxDataSubjectsEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - name
+    PaginatedAuditLogList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditLog'
+    PaginatedInviteList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Invite'
+    PaginatedUserList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+    PasswordResetConfirm:
+      type: object
+      properties:
+        uid:
+          type: string
+          maxLength: 64
+        token:
+          type: string
+          maxLength: 128
+        password:
+          type: string
+          writeOnly: true
+          maxLength: 256
+      required:
+      - password
+      - token
+      - uid
+    PasswordResetRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+      required:
+      - email
+    PatchedOrganisation:
+      type: object
+      description: The organisation's basic details. Scoping flags are edited in Phase
+        1 (/org/scope).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 255
+        sector:
+          type: string
+          maxLength: 100
+        size:
+          oneOf:
+          - $ref: '#/components/schemas/SizeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        approx_data_subjects:
+          oneOf:
+          - $ref: '#/components/schemas/ApproxDataSubjectsEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedUser:
+      type: object
+      description: Users as shown to an organisation's admins. Never includes secrets.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: Email address
+        name:
+          type: string
+          maxLength: 255
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        mfa_enabled:
+          type: boolean
+          readOnly: true
+        last_login:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+    RegisterOrganisation:
+      type: object
+      properties:
+        organisation_name:
+          type: string
+          maxLength: 255
+        name:
+          type: string
+          maxLength: 255
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          writeOnly: true
+          maxLength: 256
+      required:
+      - email
+      - name
+      - organisation_name
+      - password
+    RoleEnum:
+      enum:
+      - admin
+      - dpo
+      - engineer
+      - employee
+      - auditor
+      type: string
+      description: |-
+        * `admin` - Compliance Lead (Admin)
+        * `dpo` - Data Protection Officer (DPO)
+        * `engineer` - IT Staff (Engineer/Viewer)
+        * `employee` - Employee
+        * `auditor` - Auditor (Reviewer - Read-Only)
+    SizeEnum:
+      enum:
+      - 1-10
+      - 11-50
+      - 51-250
+      - 251-1000
+      - 1000+
+      type: string
+      description: |-
+        * `1-10` - 1-10 staff
+        * `11-50` - 11-50 staff
+        * `51-250` - 51-250 staff
+        * `251-1000` - 251-1000 staff
+        * `1000+` - More than 1000 staff
+    StatusEnum:
+      enum:
+      - active
+      - inactive
+      - suspended
+      type: string
+      description: |-
+        * `active` - Active
+        * `inactive` - Inactive
+        * `suspended` - Suspended
+    User:
+      type: object
+      description: Users as shown to an organisation's admins. Never includes secrets.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: Email address
+        name:
+          type: string
+          maxLength: 255
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        mfa_enabled:
+          type: boolean
+          readOnly: true
+        last_login:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - date_joined
+      - email
+      - id
+      - last_login
+      - mfa_enabled
+  securitySchemes:
+    sessionAuth:
+      type: apiKey
+      in: cookie
+      name: pakcomply_session
+      description: Session cookie from /api/v1/auth/login. Unsafe methods also need
+        the X-CSRFToken header.

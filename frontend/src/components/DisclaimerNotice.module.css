@@ -1,14 +1,14 @@
 .notice {
+  align-self: flex-start;
   display: flex;
   align-items: flex-start;
-  gap: 0.5rem;
-  padding: 0.625rem 0.875rem;
-  background-color: var(--color-paper);
-  border: 1px solid var(--color-line);
-  color: var(--color-ink-muted);
-  font-size: 0.8125rem;
-  line-height: 1.4;
-  margin-block-end: 1rem;
+  gap: var(--space-2);
+  padding: 10px 18px;
+  background-color: var(--color-subtle);
+  border-radius: var(--radius-pill);
+  color: var(--color-body);
+  font-size: var(--text-small);
+  line-height: 1.45;
 }
 
 .noticeText {
@@ -17,6 +17,12 @@
 }
 
 .noticeText strong {
-  color: var(--color-ink);
+  color: var(--color-heading);
   font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .notice {
+    border-radius: 12px;
+  }
 }

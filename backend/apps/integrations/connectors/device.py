@@ -1,4 +1,5 @@
-from typing import Any, Dict, List
+from typing import Any
+
 from .base import BaseConnector
 
 
@@ -9,7 +10,7 @@ class DeviceAgentConnector(BaseConnector):
     Satisfies PDPB s.9(2)(b) (equipment security).
     """
 
-    def collect(self) -> List[Dict[str, Any]]:
+    def collect(self) -> list[dict[str, Any]]:
         # In production, queries Kolide Fleet / osquery TLS endpoint.
         prefix = self.tenant.name[:3].upper()
 

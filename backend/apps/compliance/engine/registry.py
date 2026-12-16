@@ -1,28 +1,31 @@
 import hashlib
 import json
 import logging
-from typing import Callable, Dict, List, Tuple, Any
+from collections.abc import Callable
+from typing import Any
+
 from django.utils import timezone
+
 from apps.compliance.models import Task, TestDefinition, TestResult
 from apps.evidence.models import Evidence
 from apps.inventory.models import Resource
 from apps.tenancy.models import Tenant
 
 from .checks.s9_security import (
-    check_storage_encryption,
-    check_storage_no_public,
+    check_critical_data_residency,
     check_database_encryption,
-    check_mfa_enforcement,
-    check_offboarding,
     check_laptop_disk_encryption,
     check_laptop_screen_lock,
-    check_critical_data_residency,
+    check_mfa_enforcement,
+    check_offboarding,
+    check_storage_encryption,
+    check_storage_no_public,
 )
 
 logger = logging.getLogger(__name__)
 
 # Registry of built-in automated check evaluators
-CHECK_REGISTRY: Dict[str, Callable[[Tenant, Resource], Tuple[str, Dict[str, Any]]]] = {
+CHECK_REGISTRY: dict[str, Callable[[Tenant, Resource], tuple[str, dict[str, Any]]]] = {
     "T-SEC-STORAGE-ENCRYPT": check_storage_encryption,
     "T-SEC-STORAGE-NO-PUBLIC": check_storage_no_public,
     "T-SEC-DB-ENCRYPT": check_database_encryption,
@@ -144,7 +147,7 @@ class TestEngine:
         tenant: Tenant,
         resource: Resource,
         test_def: TestDefinition,
-    ) -> Tuple[TestResult, bool]:
+    ) -> tuple[TestResult, bool]:
         """
         Runs one test against one resource.
         Returns (test_result, task_created_bool).
@@ -152,17 +155,9 @@ class TestEngine:
         checker_fn = CHECK_REGISTRY.get(test_def.code)
         if not checker_fn:
             logger.warning(f"No evaluator registered for test code: {test_def.code}")
-            status, detail = "needs_data", {"reason": f"No check implementation for {test_def.code}"}
+            status, detail = "needs_evidence", {"reason": f"No check implementation for {test_def.code}"}
         else:
             status, detail = checker_fn(tenant, resource)
-
-        # Get the previous result for change detection
-        previous_result = (
-            TestResult.objects.for_tenant(tenant)
-            .filter(test=test_def, resource_id=resource.external_id)
-            .first()
-        )
-        prev_status = previous_result.status if previous_result else None
 
         # Write or update TestResult
         test_result = TestResult.objects.create(
@@ -182,7 +177,7 @@ class TestEngine:
             existing_task = Task.objects.for_tenant(tenant).filter(
                 source_type="test_result",
                 source_id=f"{test_def.code}:{resource.external_id}",
-                status__in=["todo", "in_progress"],
+                status__in=["open", "in_progress"],
             ).first()
 
             if not existing_task:
@@ -192,7 +187,7 @@ class TestEngine:
                     source_id=f"{test_def.code}:{resource.external_id}",
                     title=f"Fix {test_def.name} on {resource.name or resource.external_id}",
                     description=detail.get("remediation", test_def.remediation_text),
-                    status="todo",
+                    status="open",
                     priority=test_def.severity,
                 )
                 task_created = True
@@ -218,7 +213,7 @@ class TestEngine:
         return test_result, task_created
 
     @classmethod
-    def run_all_checks(cls, tenant: Tenant) -> Dict[str, Any]:
+    def run_all_checks(cls, tenant: Tenant) -> dict[str, Any]:
         """
         Executes all applicable test definitions across all tenant canonical resources.
         """
@@ -228,9 +223,9 @@ class TestEngine:
 
         summary = {
             "evaluated": 0,
-            "pass": 0,
+            "pass": 0,  # nosec B105 - a test-result count, not a password
             "fail": 0,
-            "needs_data": 0,
+            "needs_evidence": 0,
             "not_applicable": 0,
             "tasks_created": 0,
         }

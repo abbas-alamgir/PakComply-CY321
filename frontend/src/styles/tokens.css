@@ -1,68 +1,146 @@
 /**
- * PakComply Design System Tokens
- * Strict implementation of color, typography, and motion specifications.
+ * PakComply design tokens.
+ *
+ * Language: minimalist enterprise SaaS, soft purple identity, editorial type.
+ * Rules for using these tokens live in AGENTS.md section 6 (Frontend Design
+ * System). Never hard-code a colour, font or radius in a component: add or
+ * reuse a token here.
  */
 
 :root {
-  /* Colors */
-  --color-stone: #F4F6F5;       /* Page background */
-  --color-paper: #FFFFFF;       /* Tables, panels, drawers */
-  --color-ink: #17242C;         /* Primary text */
-  --color-ink-muted: #536471;   /* Secondary/meta text */
-  --color-cobalt: #1F4E9C;      /* Primary actions, active links, focus ring */
-  --color-cobalt-hover: #173B75;
-  --color-cobalt-subtle: #EBF1FA;
-  --color-line: #D5DBD8;        /* Dividers, borders */
+  /* Brand: use sparingly (logo, primary actions, the hero, selected states) */
+  --color-primary: #5B00C9;        /* Primary buttons, focus ring, links */
+  --color-primary-hover: #270D45;  /* Primary button hover */
+  --color-brand-deep: #270D45;     /* Logo, text on lavender */
+  --color-lavender: #9392F3;       /* Hero background only */
+  --color-lavender-light: #BDBBFA; /* Secondary accents */
+  --color-lavender-tint: #EEEDFD;  /* Selected rows, active nav, quotes */
 
-  /* Status Colors */
+  /* Neutrals: most of the interface */
+  --color-background: #FCFCFA;     /* Page background */
+  --color-surface: #FFFFFF;        /* Nav, tables, drawers, panels */
+  --color-card: #E8E8E4;           /* Feature-card preview areas */
+  --color-subtle: #F4F4F1;         /* Table headers, hovers, quiet notes */
+  --color-tile: #F7F7F4;           /* Requirement map tiles */
+  --color-heading: #25232A;        /* Headings and data text */
+  --color-body: #66666B;           /* Descriptions and secondary text */
+  --color-border: #E8E8E4;         /* Decorative dividers and card edges */
+  --color-border-soft: #EFEFEB;    /* Table row dividers */
+  --color-border-button: #DCDCD6;  /* Secondary button outline */
+  --color-border-control: #8A8990; /* Form-field outlines (3.4:1 on white) */
+
+  /* Status (compliance semantics; never use purple for status) */
   --color-met: #2A7A4B;
   --color-met-subtle: #EDF7F1;
   --color-partial: #94590A;
   --color-partial-subtle: #FDF6EC;
   --color-gap: #B42F2B;
   --color-gap-subtle: #FDEDEC;
-  --color-not-assessed: #66757D;
+  --color-not-assessed: #5E6A71;
   --color-not-assessed-subtle: #F0F2F4;
 
   /* Typography */
-  --font-ui: 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
-  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-heading: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-body: 'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, monospace;
   --font-urdu: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Urdu Typesetting', Tahoma, sans-serif;
 
-  /* Border Radius: ONLY permitted on buttons and inputs! */
-  --radius-control: 4px;
+  --text-hero: clamp(2.75rem, 5.5vw, 4.5rem);   /* 44–72px, hero h1 */
+  --text-page: clamp(2.25rem, 4vw, 3.25rem);    /* 36–52px, page h1 */
+  --text-card: 1.625rem;                        /* 26px, card and section titles */
+  --text-lead: 1.0625rem;                       /* 17px, intro paragraphs */
+  --text-body: 0.9375rem;                       /* 15px */
+  --text-ui: 0.875rem;                          /* 14px, nav, buttons, tables */
+  --text-small: 0.8125rem;                      /* 13px */
+  --text-label: 0.75rem;                        /* 12px */
 
-  /* Focus ring */
-  --focus-ring: 2px solid var(--color-cobalt);
+  /* Spacing: 4px base */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  /* Layout */
+  --container-width: 1340px;
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+  --nav-height: 76px;
+
+  /* Radius */
+  --radius-pill: 30px;    /* Buttons, single-line inputs, tags, tabs */
+  --radius-card: 16px;    /* Cards, tables, panels */
+  --radius-window: 22px;  /* Browser-window illustration */
+  --radius-hero: 20px;    /* Hero bottom corners */
+  --radius-field: 14px;   /* Textareas, file drop zones */
+  --radius-tile: 10px;    /* Requirement map tiles */
+
+  /* Focus */
+  --focus-ring: 2px solid var(--color-primary);
   --focus-offset: 2px;
+
+  /* Elevation: almost none. Separate with background colour, not shadow. */
+  --shadow-raised: 0 1px 2px rgba(37, 35, 42, 0.06);
 }
 
-/* Base Document Reset & Setup */
+/* Urdu: the Latin display faces have no Urdu glyphs, so swap the families */
+[dir='rtl'] {
+  --font-heading: var(--font-urdu);
+  --font-body: var(--font-urdu);
+}
+
+/* Base document */
 *, *::before, *::after {
   box-sizing: border-box;
 }
 
 html {
   font-size: 16px;
-  background-color: var(--color-stone);
-  color: var(--color-ink);
-  font-family: var(--font-ui);
-  line-height: 1.5;
+  background-color: var(--color-background);
+  color: var(--color-heading);
+  font-family: var(--font-body);
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
-  padding: 0;
-  background-color: var(--color-stone);
-  color: var(--color-ink);
   min-height: 100vh;
+  background-color: var(--color-background);
+  font-size: var(--text-body);
 }
 
-/* RTL Urdu Support */
-[dir="rtl"] {
-  font-family: var(--font-urdu), var(--font-ui);
-  line-height: 2.0; /* Urdu requires larger line height */
+[dir='rtl'] {
+  line-height: 2; /* Nastaliq needs a taller line */
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  color: var(--color-heading);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+/* Readable line length */
+.prose, p, .text-block {
+  max-width: 75ch;
 }
 
 /* Tabular numerals for numbers */
@@ -71,12 +149,20 @@ body {
   text-align: end;
 }
 
-/* Text block line length limit (<80 characters) */
-.prose, p, .text-block {
-  max-width: 75ch;
+/* Visually hidden, still announced by screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
-/* Accessible Focus States */
+/* Accessible focus states */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
@@ -87,8 +173,12 @@ textarea:focus-visible,
   outline-offset: var(--focus-offset);
 }
 
-/* Motion Rules: NONE on load. Only responsive to user actions. */
+/* Motion: none on page load. Transitions only answer a user action. */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

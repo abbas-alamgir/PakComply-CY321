@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Framework, Requirement, Control, TestDefinition, TestResult, Task
+from .models import Control, Framework, Requirement, Task, TestDefinition, TestResult
 
 
 class FrameworkSerializer(serializers.ModelSerializer):

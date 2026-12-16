@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import ResourceSnapshot, Resource, Person, Device, DataStore
+from .models import DataStore, Device, Person, Resource, ResourceSnapshot
 
 
 @admin.register(Resource)

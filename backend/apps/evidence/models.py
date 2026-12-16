@@ -24,9 +24,11 @@ class Evidence(models.Model):
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     tenant = models.ForeignKey('tenancy.Tenant', on_delete=models.CASCADE, related_name='evidence_records')
+    # RESTRICT, not CASCADE / SET_NULL: deleting a control or test result must
+    # never delete or rewrite evidence. Deleting a whole tenant still works.
     control = models.ForeignKey(
         'compliance.Control',
-        on_delete=models.CASCADE,
+        on_delete=models.RESTRICT,
         related_name='evidence_records',
         null=True,
         blank=True
@@ -34,7 +36,7 @@ class Evidence(models.Model):
     source = models.CharField(max_length=20, choices=SOURCE_CHOICES, default='upload')
     test_result = models.ForeignKey(
         'compliance.TestResult',
-        on_delete=models.SET_NULL,
+        on_delete=models.RESTRICT,
         null=True,
         blank=True,
         related_name='evidence_items'

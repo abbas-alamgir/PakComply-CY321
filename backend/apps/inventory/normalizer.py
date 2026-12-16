@@ -1,6 +1,8 @@
 import logging
-from typing import Any, Dict, List, Tuple
+from typing import Any
+
 from django.utils import timezone
+
 from apps.integrations.models import Integration
 from apps.tenancy.models import Tenant
 
@@ -17,7 +19,7 @@ class CanonicalNormalizer:
     """
 
     @staticmethod
-    def normalize(raw_item: Dict[str, Any]) -> Dict[str, Any]:
+    def normalize(raw_item: dict[str, Any]) -> dict[str, Any]:
         raw_type = raw_item.get("raw_type")
 
         if raw_type == "storage_bucket":
@@ -98,8 +100,8 @@ class CanonicalNormalizer:
         cls,
         tenant: Tenant,
         integration: Integration,
-        raw_items: List[Dict[str, Any]]
-    ) -> Tuple[List[Resource], int, int]:
+        raw_items: list[dict[str, Any]]
+    ) -> tuple[list[Resource], int, int]:
         """
         Normalizes raw connector payloads, updates or creates canonical Resources,
         and saves diff-based snapshots only when configuration state has changed.
@@ -147,7 +149,8 @@ class CanonicalNormalizer:
             # 2. DataStore model synchronization (for databases and storage)
             if norm["type"] in ("database", "storage"):
                 is_in_pk = norm["region"].lower() in ("pk", "pakistan", "ap-south-pk")
-                is_enc = norm["state_json"].get("encrypted", False) or norm["state_json"].get("storage_encrypted", False)
+                state = norm["state_json"]
+                is_enc = state.get("encrypted", False) or state.get("storage_encrypted", False)
                 holds_crit = norm["state_json"].get("holds_critical", False)
 
                 DataStore.objects.update_or_create(

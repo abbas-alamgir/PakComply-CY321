@@ -3,10 +3,18 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { apiClient } from '../api/client';
 import { DisclaimerNotice } from '../components/DisclaimerNotice';
+import { PageHeader } from '../components/PageHeader';
 import { TableSkeleton } from '../components/Skeleton';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
+import ui from '../styles/ui.module.css';
 import styles from './GapsView.module.css';
+
+const STATUS_CLASS = {
+  open: styles.statusOpen,
+  in_progress: styles.statusInProgress,
+  resolved: styles.statusResolved,
+} as const;
 
 export const GapsView: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -34,16 +42,14 @@ export const GapsView: React.FC = () => {
   };
 
   return (
-    <div className={styles.viewContainer}>
-      <header className={styles.pageHeader}>
-        <h1 className={styles.pageTitle}>{t('gaps.title', 'Compliance gaps')}</h1>
-        <p className={styles.pageDescription}>
-          {t(
-            'gaps.description',
-            'Deficiencies identified during assessment requiring remediation under the 2023 draft bill.'
-          )}
-        </p>
-      </header>
+    <div className={ui.page}>
+      <PageHeader
+        title={t('gaps.title', 'Compliance gaps')}
+        description={t(
+          'gaps.description',
+          'Deficiencies identified during assessment requiring remediation under the 2023 draft bill.'
+        )}
+      />
 
       <DisclaimerNotice />
 
@@ -66,8 +72,8 @@ export const GapsView: React.FC = () => {
       )}
 
       {!isLoading && !isError && gaps.length > 0 && (
-        <div className={styles.tableContainer}>
-          <table className={styles.table} aria-label={t('gaps.title', 'Compliance gaps')}>
+        <div className={ui.tableCard}>
+          <table className={ui.table} aria-label={t('gaps.title', 'Compliance gaps')}>
             <thead>
               <tr>
                 <th scope="col">{t('assessment.clause', 'Clause')}</th>
@@ -83,34 +89,20 @@ export const GapsView: React.FC = () => {
                 <tr key={gap.id}>
                   <td className={styles.clauseCell}>{gap.clause}</td>
                   <td className={styles.titleCell}>
-                    <div className={styles.gapTitle}>{gap.title}</div>
-                    <div className={styles.recommendation}>{gap.recommendation}</div>
+                    <div className={ui.cellTitle}>{gap.title}</div>
+                    <div className={ui.cellMeta}>{gap.recommendation}</div>
                   </td>
                   <td>
-                    <span
-                      className={
-                        gap.severity === 'high'
-                          ? styles.severityHigh
-                          : styles.severityMedium
-                      }
-                    >
+                    <span className={gap.severity === 'high' ? styles.severityHigh : styles.severityMedium}>
                       {t(`severity.${gap.severity}`, gap.severity)}
                     </span>
                   </td>
                   <td>{gap.ownerName}</td>
-                  <td style={{ textAlign: 'end' }} className={styles.dateCell}>
+                  <td style={{ textAlign: 'end' }} className={ui.numCell}>
                     {formatDate(gap.dueDate)}
                   </td>
                   <td style={{ textAlign: 'end' }}>
-                    <span
-                      className={`${styles.statusPill} ${
-                        gap.status === 'open'
-                          ? styles.statusOpen
-                          : gap.status === 'in_progress'
-                          ? styles.statusInProgress
-                          : styles.statusResolved
-                      }`}
-                    >
+                    <span className={`${styles.statusPill} ${STATUS_CLASS[gap.status]}`}>
                       {gap.status.replace('_', ' ')}
                     </span>
                   </td>

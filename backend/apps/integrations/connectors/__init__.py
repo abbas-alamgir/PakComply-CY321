@@ -1,7 +1,7 @@
 from .base import BaseConnector
 from .cloud import CloudProviderConnector
-from .identity import IdentityProviderConnector
 from .device import DeviceAgentConnector
+from .identity import IdentityProviderConnector
 
 __all__ = [
     'BaseConnector',

@@ -1,12 +1,15 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
-from .models import Tenant, User, AuditLog
+from .models import AuditLog, Tenant, User
 
 
 @admin.register(Tenant)
 class TenantAdmin(admin.ModelAdmin):
-    list_display = ('name', 'role', 'significant_flag', 'handles_children', 'handles_sensitive', 'handles_critical', 'hosting_region')
+    list_display = (
+        'name', 'role', 'significant_flag', 'handles_children', 'handles_sensitive', 'handles_critical',
+        'hosting_region',
+    )
     list_filter = ('role', 'significant_flag', 'handles_children', 'handles_sensitive', 'handles_critical')
     search_fields = ('name',)
 

@@ -1,12 +1,25 @@
 """
 Root URL configuration.
 
-Each app exposes its own urls.py; mount new API routes under ``api/`` here.
+All API routes live under /api/v1/ (BUILD_SPEC Section 12). Health checks are
+at /healthz and /readyz for load balancers.
 """
 from django.contrib import admin
 from django.urls import include, path
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerSplitView
+
+from apps.core.views import healthz, readyz
+
+api_v1 = [
+    path('', include('apps.core.urls')),
+    path('', include('apps.tenancy.urls')),
+    path('schema/', SpectacularAPIView.as_view(), name='api-schema'),
+    path('docs/', SpectacularSwaggerSplitView.as_view(url_name='api-schema'), name='api-docs'),
+]
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/', include('apps.core.urls')),
+    path('healthz', healthz, name='healthz'),
+    path('readyz', readyz, name='readyz'),
+    path('api/v1/', include(api_v1)),
 ]

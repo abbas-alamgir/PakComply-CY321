@@ -7,7 +7,6 @@ from django.test import TestCase, override_settings
 from apps.core.testing import make_full_scope_tenant
 from apps.evidence.models import Evidence
 
-
 # Keep uploaded test files in memory so tests never write into backend/media/.
 IN_MEMORY_STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.InMemoryStorage"},

@@ -44,8 +44,8 @@ describe('IntegrationsView', () => {
     fireEvent.click(scanBtn);
 
     await waitFor(() => {
-      expect(screen.getByRole('status')).toBeInTheDocument();
-      expect(screen.getByText(/compliance scan complete/i)).toBeInTheDocument();
+      // The confirmation is announced in a live status region (badges also use role="status").
+      expect(screen.getByText(/compliance scan complete/i).closest('[role="status"]')).not.toBeNull();
     });
   });
 
@@ -65,7 +65,7 @@ describe('IntegrationsView', () => {
 
     // Initial tab: Automated Security Checks (Layer 4)
     expect(await screen.findByRole('table', { name: /automated security checks/i })).toBeInTheDocument();
-    expect(screen.getByText('T-SEC-STORAGE-ENCRYPT')).toBeInTheDocument();
+    expect(screen.getAllByText('T-SEC-STORAGE-ENCRYPT').length).toBeGreaterThan(0);
 
     // Switch to Canonical Assets tab (Layer 3)
     const assetsTab = screen.getByRole('tab', { name: /canonical asset store/i });

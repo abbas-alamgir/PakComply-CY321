@@ -1,9 +1,10 @@
-from typing import Tuple, Dict, Any
+from typing import Any
+
 from apps.inventory.models import Resource
 from apps.tenancy.models import Tenant
 
 
-def check_storage_encryption(tenant: Tenant, resource: Resource) -> Tuple[str, Dict[str, Any]]:
+def check_storage_encryption(tenant: Tenant, resource: Resource) -> tuple[str, dict[str, Any]]:
     """
     T-SEC-STORAGE-ENCRYPT (PDPB s.9(2)(a)):
     Verifies storage buckets (e.g. S3) have server-side encryption enabled at rest.
@@ -26,7 +27,7 @@ def check_storage_encryption(tenant: Tenant, resource: Resource) -> Tuple[str, D
     }
 
 
-def check_storage_no_public(tenant: Tenant, resource: Resource) -> Tuple[str, Dict[str, Any]]:
+def check_storage_no_public(tenant: Tenant, resource: Resource) -> tuple[str, dict[str, Any]]:
     """
     T-SEC-STORAGE-NO-PUBLIC (PDPB s.9(2)(a)):
     Verifies storage buckets strictly block public read and write access.
@@ -47,7 +48,7 @@ def check_storage_no_public(tenant: Tenant, resource: Resource) -> Tuple[str, Di
     }
 
 
-def check_database_encryption(tenant: Tenant, resource: Resource) -> Tuple[str, Dict[str, Any]]:
+def check_database_encryption(tenant: Tenant, resource: Resource) -> tuple[str, dict[str, Any]]:
     """
     T-SEC-DB-ENCRYPT (PDPB s.9(2)(a)):
     Verifies database storage volume and backups are encrypted at rest.
@@ -69,7 +70,7 @@ def check_database_encryption(tenant: Tenant, resource: Resource) -> Tuple[str, 
     }
 
 
-def check_mfa_enforcement(tenant: Tenant, resource: Resource) -> Tuple[str, Dict[str, Any]]:
+def check_mfa_enforcement(tenant: Tenant, resource: Resource) -> tuple[str, dict[str, Any]]:
     """
     T-ID-MFA-ENFORCED (PDPB s.9(2)(c)):
     Ensures employee identity accounts enforce Multi-Factor Authentication.
@@ -90,7 +91,7 @@ def check_mfa_enforcement(tenant: Tenant, resource: Resource) -> Tuple[str, Dict
     }
 
 
-def check_offboarding(tenant: Tenant, resource: Resource) -> Tuple[str, Dict[str, Any]]:
+def check_offboarding(tenant: Tenant, resource: Resource) -> tuple[str, dict[str, Any]]:
     """
     T-ID-OFFBOARDING (PDPB s.9(2)(c)):
     Verifies that inactive user accounts (> 90 days without login) are deactivated.
@@ -107,13 +108,16 @@ def check_offboarding(tenant: Tenant, resource: Resource) -> Tuple[str, Dict[str
 
     if days_inactive > 90:
         return "fail", {
-            "message": f"User '{resource.owner_user_id}' has been inactive for {days_inactive} days without deprovisioning.",
+            "message": (
+                f"User '{resource.owner_user_id}' has been inactive for {days_inactive} days "
+                "without deprovisioning."
+            ),
             "remediation": "Suspend or remove dormant employee account.",
         }
     return "pass", {"message": f"User '{resource.owner_user_id}' logged in within the last 90 days."}
 
 
-def check_laptop_disk_encryption(tenant: Tenant, resource: Resource) -> Tuple[str, Dict[str, Any]]:
+def check_laptop_disk_encryption(tenant: Tenant, resource: Resource) -> tuple[str, dict[str, Any]]:
     """
     T-DEV-DISK-ENCRYPT (PDPB s.9(2)(b)):
     Ensures employee laptops/workstations have full disk encryption enabled (FileVault/BitLocker).
@@ -134,7 +138,7 @@ def check_laptop_disk_encryption(tenant: Tenant, resource: Resource) -> Tuple[st
     }
 
 
-def check_laptop_screen_lock(tenant: Tenant, resource: Resource) -> Tuple[str, Dict[str, Any]]:
+def check_laptop_screen_lock(tenant: Tenant, resource: Resource) -> tuple[str, dict[str, Any]]:
     """
     T-DEV-SCREEN-LOCK (PDPB s.9(2)(b)):
     Ensures workstations lock screen automatically after inactivity.
@@ -155,13 +159,19 @@ def check_laptop_screen_lock(tenant: Tenant, resource: Resource) -> Tuple[str, D
     }
 
 
-def check_critical_data_residency(tenant: Tenant, resource: Resource) -> Tuple[str, Dict[str, Any]]:
+# Resource types that can hold personal data (BUILD_SPEC Section 18: T-XB-01
+# previously checked only databases and storage).
+DATA_HOLDING_TYPES = ("database", "storage", "vm", "vendor_app")
+
+
+def check_critical_data_residency(tenant: Tenant, resource: Resource) -> tuple[str, dict[str, Any]]:
     """
     T-XB-01 (PDPB s.31(2)):
     Critical personal data shall only be processed in servers/infrastructure located in Pakistan.
     """
-    if resource.type not in ("database", "storage"):
-        return "not_applicable", {"reason": "Residency applies only to data stores"}
+    # Every resource kind that can hold personal data, not only databases.
+    if resource.type not in DATA_HOLDING_TYPES:
+        return "not_applicable", {"reason": "Residency applies only to resources that store data"}
 
     state = resource.state_json or {}
     holds_critical = state.get("holds_critical", False)
@@ -171,7 +181,7 @@ def check_critical_data_residency(tenant: Tenant, resource: Resource) -> Tuple[s
 
     region = (resource.region or "").lower()
     if not region:
-        return "needs_data", {"message": "Resource region is unknown."}
+        return "needs_evidence", {"message": "Resource region is unknown."}
 
     in_pakistan = region in ("pk", "pakistan", "ap-south-pk")
     if in_pakistan:

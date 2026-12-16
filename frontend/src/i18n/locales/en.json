@@ -34,9 +34,9 @@
   "role": {
     "admin": "Compliance Lead (Admin)",
     "dpo": "Data Protection Officer (DPO)",
-    "engineer": "IT Staff (Engineer / Viewer)",
+    "engineer": "IT staff (engineer)",
     "employee": "Employee (Staff)",
-    "auditor": "Auditor (Reviewer - Read Only)"
+    "auditor": "Auditor (read-only)"
   },
   "disclaimer": {
     "prefix": "Draft Notice:",
@@ -93,7 +93,14 @@
     "tabChecks": "Automated Security Checks (Layer 4)",
     "tabResources": "Canonical Asset Store (Layer 3)",
     "tabDevices": "Workstation Endpoints (s.9(2)(b))",
-    "filterByType": "Filter Asset Type:"
+    "filterByType": "Filter Asset Type:",
+    "connectorsTitle": "Connected systems",
+    "connectorsLead": "Each connector reads configuration metadata only, never personal data.",
+    "scopesLabel": "Read-only access",
+    "assetsMapped": "Assets mapped",
+    "lastSync": "Last sync",
+    "credentialRef": "Credential reference",
+    "loadFailedMessage": "Connector data could not be loaded. Check that the API is running, then retry."
   },
   "gaps": {
     "title": "Compliance gaps",
@@ -130,5 +137,91 @@
     "loadFailed": "Failed to load telemetry",
     "offlineTitle": "No network connection",
     "offlineMessage": "You are currently offline. Check your internet connection and retry."
+  },
+  "auth": {
+    "signOut": "Sign out",
+    "passwordHint": "At least 12 characters. Avoid common passwords and your name.",
+    "fields": {
+      "email": "Work email",
+      "password": "Password",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm new password",
+      "name": "Your full name",
+      "organisation": "Organisation name",
+      "totp": "Authentication code",
+      "recoveryCode": "Recovery code"
+    },
+    "errors": {
+      "email": "Enter a valid email address.",
+      "passwordRequired": "Enter your password.",
+      "passwordLength": "Use at least 12 characters.",
+      "passwordMax": "Use 128 characters or fewer.",
+      "passwordMatch": "The two passwords do not match.",
+      "name": "Enter your full name.",
+      "organisation": "Enter your organisation’s legal name.",
+      "totp": "Enter the 6-digit code from your authenticator app.",
+      "recoveryCode": "Enter one of your recovery codes."
+    },
+    "login": {
+      "title": "Sign in to PakComply",
+      "description": "Use the email address your organisation registered with.",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "forgot": "Forgot your password?",
+      "noAccount": "New to PakComply?",
+      "register": "Register your organisation"
+    },
+    "mfa": {
+      "title": "Confirm it’s you",
+      "description": "Open your authenticator app and enter the current code for PakComply.",
+      "verify": "Verify and sign in",
+      "useApp": "Use my authenticator app instead",
+      "useRecovery": "Use a recovery code instead",
+      "back": "Back to sign in"
+    },
+    "register": {
+      "title": "Register your organisation",
+      "description": "You will be the first administrator. You can invite your DPO, IT staff and auditors once you are in.",
+      "haveAccount": "Already registered?",
+      "submit": "Create account",
+      "submitting": "Creating account…"
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "description": "Enter your work email. If it has a PakComply account, we will send a reset link.",
+      "sent": "If {{email}} has an account, a reset link is on its way. The link works for one hour.",
+      "submit": "Send reset link"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "badLink": "This reset link is incomplete. Open the link from your email again, or request a new one.",
+      "requestNew": "Request a new reset link",
+      "done": "Your password has been changed. Sign in with your new password.",
+      "submit": "Change password"
+    },
+    "invite": {
+      "title": "Join your organisation on PakComply",
+      "description": "Set your name and a password to accept the invitation.",
+      "haveAccount": "Already have an account? Sign in",
+      "badLink": "This invitation link is incomplete. Open the link from your email again, or ask your administrator to send a new invitation.",
+      "submit": "Accept invitation"
+    },
+    "mfaSetup": {
+      "title": "Set up two-step sign-in",
+      "requiredDescription": "Administrators and Data Protection Officers must use an authenticator app. You can use Google Authenticator, Microsoft Authenticator or any TOTP app.",
+      "description": "Add an authenticator app so a stolen password is not enough to sign in.",
+      "start": "Set up authenticator app",
+      "step1": "Open your authenticator app and scan this QR code.",
+      "step2": "Enter the 6-digit code the app shows for PakComply.",
+      "qrAlt": "QR code for your authenticator app",
+      "manual": "Cannot scan? Enter this key instead:",
+      "confirm": "Turn on two-step sign-in",
+      "codesTitle": "Save your recovery codes",
+      "codesDescription": "If you lose your phone, each code lets you sign in once. This is the only time PakComply shows them.",
+      "codesLabel": "Recovery codes",
+      "copy": "Copy codes",
+      "copied": "Codes copied",
+      "continue": "I have saved my codes"
+    }
   }
 }

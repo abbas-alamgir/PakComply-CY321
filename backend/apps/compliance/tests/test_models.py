@@ -92,7 +92,7 @@ class ControlAndTaskTests(TestCase):
             severity="high",
         )
 
-        statuses = ["pass", "fail", "needs_data", "not_applicable", "snoozed"]
+        statuses = ["pass", "fail", "needs_evidence", "not_applicable", "snoozed"]
         for status in statuses:
             res = TestResult.objects.create(
                 tenant=self.tenant,
@@ -113,8 +113,8 @@ class ControlAndTaskTests(TestCase):
             title="Remediate DB Location to Pakistan",
             description="Move DB instance from us-east-1 to local infrastructure",
             assignee=self.user_engineer,
-            status="todo",
+            status="open",
             priority="high",
         )
-        self.assertEqual(task.status, "todo")
+        self.assertEqual(task.status, "open")
         self.assertEqual(task.assignee, self.user_engineer)
