@@ -1,0 +1,14 @@
+Privacy Notice of Indus Logistics
+
+We collect the following personal data: your name, email address, phone number and CNIC.
+We process your data on the legal basis of your consent and our contract with you. We keep your personal data for 3 years after the contract ends.
+We obtain this data directly from you when you register.
+We transfer some data outside Pakistan to our cloud provider Amazon Web Services in Singapore.
+You have the right to access, correct and erase your data. Contact our Data Protection Officer at dpo@indus.example.
+We share your personal data with Amazon Web Services and Zendesk, who act as our processors.
+You may restrict the processing of your data or opt out of marketing at any time.
+Giving your CNIC is mandatory; your phone number is voluntary.
+If you do not provide your CNIC, we cannot open an account for you.
+You can withdraw your consent at any time from your account settings.
+To make a complaint, write to grievance@indus.example.
+We do not knowingly collect data from children under the age of 18.

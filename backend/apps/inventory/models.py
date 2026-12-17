@@ -210,10 +210,22 @@ class DataStore(models.Model):
         null=True,
         blank=True
     )
+    KIND_CHOICES = [
+        ('database', 'Database'), ('bucket', 'Bucket'), ('file_share', 'File share'),
+        ('saas', 'SaaS'), ('paper', 'Paper'), ('other', 'Other'),
+    ]
     name = models.CharField(max_length=255)
+    kind = models.CharField(max_length=20, choices=KIND_CHOICES, default='other')
+    provider = models.CharField(max_length=50, blank=True, default='')
     region = models.CharField(max_length=50, default='pk')
-    in_pakistan = models.BooleanField(default=True)
-    encrypted_at_rest = models.BooleanField(default=False)
+    country = models.CharField(max_length=2, blank=True, default='')  # ISO 3166-1 alpha-2
+    # Unknown is allowed (BUILD_SPEC 6.5).
+    in_pakistan = models.BooleanField(null=True, default=None)
+    encrypted_at_rest = models.BooleanField(null=True, default=None)
+    location_attested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+',
+    )
+    location_attested_at = models.DateTimeField(null=True, blank=True)
     classification_status = models.CharField(
         max_length=20,
         choices=CLASSIFICATION_CHOICES,
@@ -288,3 +300,173 @@ class ProviderRegion(models.Model):
 
     def __str__(self):
         return f"{self.provider}:{self.region} -> {self.country}"
+
+
+# --- Phase 3: ROPA, vendors, transfers, notice register (BUILD_SPEC 6.5) -------------
+
+LEGAL_BASIS_CHOICES = [
+    ('consent', 'Consent'), ('contract', 'Contract'), ('pre_contract', 'Steps before a contract'),
+    ('legal_obligation', 'Legal obligation'), ('medical_public_health', 'Medical or public health'),
+    ('vital_interests', 'Vital interests'), ('court_order', 'Court order'),
+    ('legitimate_interest', 'Legitimate interest'), ('statutory_function', 'Statutory function'),
+]
+
+
+class Vendor(models.Model):
+    ROLE_CHOICES = [('processor', 'Processor'), ('third_party', 'Third party'), ('recipient', 'Recipient')]
+    NOTICE_SOURCE_CHOICES = [('analyzer', 'Policy analyzer'), ('manual', 'Manual')]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    tenant = models.ForeignKey('tenancy.Tenant', on_delete=models.CASCADE, related_name='vendors')
+    name = models.CharField(max_length=255)
+    role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='processor')
+    country = models.CharField(max_length=2, blank=True, default='')
+    handles_personal_data = models.BooleanField(default=True)
+    contract_evidence = models.ForeignKey(
+        'evidence.Evidence', on_delete=models.SET_NULL, null=True, blank=True, related_name='+',
+    )
+    security_review_evidence = models.ForeignKey(
+        'evidence.Evidence', on_delete=models.SET_NULL, null=True, blank=True, related_name='+',
+    )
+    last_review_at = models.DateTimeField(null=True, blank=True)
+    listed_in_notice = models.BooleanField(null=True, default=None)
+    listed_in_notice_source = models.CharField(max_length=10, choices=NOTICE_SOURCE_CHOICES, blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    objects = TenantManager()
+    all_objects = models.Manager()
+
+    class Meta:
+        ordering = ['name']
+
+    def __str__(self):
+        return f"{self.name} ({self.role})"
+
+
+class ProcessingActivity(models.Model):
+    """One row of the record of processing activities (ROPA)."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    tenant = models.ForeignKey('tenancy.Tenant', on_delete=models.CASCADE, related_name='processing_activities')
+    name = models.CharField(max_length=255)
+    purpose = models.TextField(blank=True, default='')
+    legal_basis = models.CharField(max_length=30, choices=LEGAL_BASIS_CHOICES, blank=True, default='')
+    legal_basis_note = models.TextField(blank=True, default='')
+    categories = models.ManyToManyField(DataCategory, blank=True, related_name='activities')
+    data_stores = models.ManyToManyField(DataStore, blank=True, related_name='activities')
+    vendors = models.ManyToManyField(Vendor, blank=True, related_name='activities')
+    subject_types = models.JSONField(default=list, blank=True)
+    retention_period_days = models.PositiveIntegerField(null=True, blank=True)
+    retention_mechanism = models.CharField(max_length=255, blank=True, default='')
+    cross_border = models.BooleanField(default=False)
+    destination_countries = models.JSONField(default=list, blank=True)
+    children_data = models.BooleanField(default=False)
+    age_verification = models.BooleanField(default=False)
+    parental_consent = models.BooleanField(default=False)
+    automated_decisions = models.BooleanField(default=False)
+    explicit_consent_obtained = models.BooleanField(default=False)
+    sensitive_condition = models.CharField(max_length=100, blank=True, default='')
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    objects = TenantManager()
+    all_objects = models.Manager()
+
+    class Meta:
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def highest_data_class(self) -> str:
+        classes = {c.data_class for c in self.categories.all()}
+        for c in ('critical', 'sensitive'):
+            if c in classes:
+                return c
+        return 'ordinary'
+
+
+class CrossBorderTransfer(models.Model):
+    BASIS_CHOICES = [
+        ('adequacy', 'Adequate protection'), ('explicit_consent', 'Explicit consent'),
+        ('binding_contract', 'Binding contract'), ('commission_permission', 'Commission permission'),
+    ]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    tenant = models.ForeignKey('tenancy.Tenant', on_delete=models.CASCADE, related_name='transfers')
+    activity = models.ForeignKey(ProcessingActivity, on_delete=models.CASCADE, related_name='transfers')
+    vendor = models.ForeignKey(Vendor, on_delete=models.SET_NULL, null=True, blank=True, related_name='transfers')
+    destination_country = models.CharField(max_length=2)
+    data_class = models.CharField(max_length=20, choices=DataCategory.DATA_CLASS_CHOICES, default='ordinary')
+    basis = models.CharField(max_length=30, choices=BASIS_CHOICES, blank=True, default='')
+    evidence = models.ForeignKey('evidence.Evidence', on_delete=models.SET_NULL, null=True, blank=True,
+                                 related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = TenantManager()
+    all_objects = models.Manager()
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.activity_id} -> {self.destination_country} ({self.basis or 'no basis'})"
+
+
+class PolicyDocument(models.Model):
+    """One version of the published privacy notice: together they are the notice register."""
+
+    SOURCE_CHOICES = [('upload', 'Upload'), ('url', 'URL'), ('paste', 'Pasted text')]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    tenant = models.ForeignKey('tenancy.Tenant', on_delete=models.CASCADE, related_name='policy_documents')
+    source = models.CharField(max_length=10, choices=SOURCE_CHOICES)
+    url = models.URLField(max_length=500, blank=True, default='')
+    file_ref = models.CharField(max_length=255, blank=True, default='')
+    text = models.TextField()
+    text_hash = models.CharField(max_length=64)
+    language = models.CharField(max_length=20, blank=True, default='')
+    version = models.PositiveIntegerField(default=1)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+    uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                    related_name='+')
+
+    objects = TenantManager()
+    all_objects = models.Manager()
+
+    class Meta:
+        ordering = ['-version']
+
+    def save(self, *args, **kwargs):
+        self.text_hash = hashlib.sha256(self.text.encode('utf-8')).hexdigest()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"Privacy notice v{self.version} ({self.source})"
+
+
+class PolicyAnalysis(models.Model):
+    ANALYZER_CHOICES = [('llm', 'AI'), ('keyword', 'Keywords')]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    tenant = models.ForeignKey('tenancy.Tenant', on_delete=models.CASCADE, related_name='policy_analyses')
+    policy_document = models.ForeignKey(PolicyDocument, on_delete=models.CASCADE, related_name='analyses')
+    analyzer = models.CharField(max_length=10, choices=ANALYZER_CHOICES)
+    model_name = models.CharField(max_length=100, blank=True, default='')
+    result_json = models.JSONField(default=dict)
+    score = models.FloatField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = TenantManager()
+    all_objects = models.Manager()
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.analyzer} analysis of {self.policy_document_id}: {self.score:.2f}"

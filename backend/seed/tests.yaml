@@ -191,6 +191,21 @@ tests:
     freshness_hours: 720
     remediation: Publish the notice in English or an Article 251 language and make the language choice easy.
 
+  - code: T-POL-WITHDRAWAL
+    name: Privacy notice explains how to withdraw consent
+    kind: policy
+    target_type: policy_document
+    severity: medium
+    freshness_hours: 720
+    remediation: Tell people in the notice how they can withdraw their consent (s.6(4)).
+  - code: T-POL-GRIEVANCE
+    name: Privacy notice gives a complaint channel
+    kind: policy
+    target_type: policy_document
+    severity: medium
+    freshness_hours: 720
+    remediation: Name a written complaint or grievance channel in the notice (s.28).
+
   # --- Data tests (Phase 3 inventory) --------------------------------------------
   - code: T-INV-PURPOSE
     name: Every processing activity has a purpose and categories

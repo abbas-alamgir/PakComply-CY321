@@ -258,6 +258,7 @@ SPECTACULAR_SETTINGS = {
     'ENUM_NAME_OVERRIDES': {
         'OrgRoleEnum': 'apps.tenancy.models.Tenant.ROLE_CHOICES',
         'UserRoleEnum': 'apps.tenancy.models.User.ROLE_CHOICES',
+        'PolicySourceEnum': 'apps.inventory.models.PolicyDocument.SOURCE_CHOICES',
     },
 }
 
@@ -313,3 +314,8 @@ LOGGING = {
         'django.db.backends': {'level': 'WARNING'},
     },
 }
+
+# Policy analyzer Mode A (BUILD_SPEC 8.5). Empty means keyword mode only.
+# The API key is read from ANTHROPIC_API_KEY at call time, never stored here.
+LLM_PROVIDER = env('LLM_PROVIDER', '')
+LLM_MODEL = env('LLM_MODEL', '')

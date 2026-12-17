@@ -12,3 +12,9 @@ drf-spectacular==0.30.0
 drf-spectacular-sidecar==2026.10.1
 python-json-logger==4.2.0
 PyYAML==6.0.4
+# Phase 3 policy analyzer (BUILD_SPEC 8.5)
+pypdf==7.4.1
+python-docx==1.2.0
+httpx==0.29.0
+beautifulsoup4==4.15.0
+langdetect==1.0.9

@@ -5,6 +5,188 @@ info:
   description: Readiness assessment against the draft Personal Data Protection Bill,
     2023. Not legal advice. Not proof of legal compliance.
 paths:
+  /api/v1/activities:
+    get:
+      operationId: activities_list
+      tags:
+      - activities
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProcessingActivity'
+          description: ''
+    post:
+      operationId: activities_create
+      tags:
+      - activities
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProcessingActivity'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProcessingActivity'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProcessingActivity'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProcessingActivity'
+          description: ''
+  /api/v1/activities/{id}:
+    get:
+      operationId: activities_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - activities
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProcessingActivity'
+          description: ''
+    put:
+      operationId: activities_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - activities
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProcessingActivity'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProcessingActivity'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProcessingActivity'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProcessingActivity'
+          description: ''
+    patch:
+      operationId: activities_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - activities
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProcessingActivity'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProcessingActivity'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProcessingActivity'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProcessingActivity'
+          description: ''
+    delete:
+      operationId: activities_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - activities
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/activities/import-csv:
+    get:
+      operationId: activities_import_csv_retrieve
+      description: 'GET: the CSV template. POST: import; every row is checked before
+        anything is saved.'
+      tags:
+      - activities
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+          description: ''
+    post:
+      operationId: activities_import_csv_create
+      description: 'GET: the CSV template. POST: import; every row is checked before
+        anything is saved.'
+      tags:
+      - activities
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/assessments:
     get:
       operationId: assessments_list
@@ -548,6 +730,298 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/data-categories:
+    get:
+      operationId: data_categories_list
+      description: The global seed list plus the organisation's own categories.
+      tags:
+      - data-categories
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DataCategory'
+          description: ''
+    post:
+      operationId: data_categories_create
+      description: The global seed list plus the organisation's own categories.
+      tags:
+      - data-categories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DataCategory'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DataCategory'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DataCategory'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataCategory'
+          description: ''
+  /api/v1/data-categories/{id}:
+    get:
+      operationId: data_categories_retrieve
+      description: Only the organisation's own categories can change; the global list
+        is read-only.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - data-categories
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataCategory'
+          description: ''
+    put:
+      operationId: data_categories_update
+      description: Only the organisation's own categories can change; the global list
+        is read-only.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - data-categories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DataCategory'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DataCategory'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DataCategory'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataCategory'
+          description: ''
+    patch:
+      operationId: data_categories_partial_update
+      description: Only the organisation's own categories can change; the global list
+        is read-only.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - data-categories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDataCategory'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDataCategory'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDataCategory'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataCategory'
+          description: ''
+    delete:
+      operationId: data_categories_destroy
+      description: Only the organisation's own categories can change; the global list
+        is read-only.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - data-categories
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/data-stores:
+    get:
+      operationId: data_stores_list
+      tags:
+      - data-stores
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DataStoreWrite'
+          description: ''
+    post:
+      operationId: data_stores_create
+      tags:
+      - data-stores
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DataStoreWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DataStoreWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DataStoreWrite'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataStoreWrite'
+          description: ''
+  /api/v1/data-stores/{id}:
+    get:
+      operationId: data_stores_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - data-stores
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataStoreWrite'
+          description: ''
+    put:
+      operationId: data_stores_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - data-stores
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DataStoreWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DataStoreWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DataStoreWrite'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataStoreWrite'
+          description: ''
+    patch:
+      operationId: data_stores_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - data-stores
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDataStoreWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDataStoreWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDataStoreWrite'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataStoreWrite'
+          description: ''
+    delete:
+      operationId: data_stores_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - data-stores
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/documents:
     get:
       operationId: documents_list
@@ -1058,6 +1532,124 @@ paths:
               schema:
                 $ref: '#/components/schemas/Scope'
           description: ''
+  /api/v1/policies:
+    get:
+      operationId: policies_list
+      tags:
+      - policies
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PolicyDocument'
+          description: ''
+    post:
+      operationId: policies_create
+      tags:
+      - policies
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PolicyCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PolicyCreate'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PolicyCreate'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PolicyDocument'
+          description: ''
+  /api/v1/policies/{id}:
+    get:
+      operationId: policies_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - policies
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PolicyDocument'
+          description: ''
+  /api/v1/policies/{id}/analysis:
+    get:
+      operationId: policies_analysis_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - policies
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PolicyAnalysis'
+          description: ''
+  /api/v1/policies/{id}/analyze:
+    post:
+      operationId: policies_analyze_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - policies
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PolicyAnalysis'
+          description: ''
+  /api/v1/ropa/export:
+    get:
+      operationId: ropa_export_retrieve
+      tags:
+      - ropa
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+          description: ''
   /api/v1/rulebook:
     get:
       operationId: rulebook_retrieve
@@ -1230,6 +1822,147 @@ paths:
               schema:
                 $ref: '#/components/schemas/Task'
           description: ''
+  /api/v1/transfers:
+    get:
+      operationId: transfers_list
+      tags:
+      - transfers
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Transfer'
+          description: ''
+    post:
+      operationId: transfers_create
+      tags:
+      - transfers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Transfer'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Transfer'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Transfer'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transfer'
+          description: ''
+  /api/v1/transfers/{id}:
+    get:
+      operationId: transfers_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - transfers
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transfer'
+          description: ''
+    put:
+      operationId: transfers_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - transfers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Transfer'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Transfer'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Transfer'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transfer'
+          description: ''
+    patch:
+      operationId: transfers_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - transfers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTransfer'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTransfer'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTransfer'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transfer'
+          description: ''
+    delete:
+      operationId: transfers_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - transfers
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/users:
     get:
       operationId: users_list
@@ -1348,8 +2081,157 @@ paths:
               schema:
                 $ref: '#/components/schemas/User'
           description: ''
+  /api/v1/vendors:
+    get:
+      operationId: vendors_list
+      tags:
+      - vendors
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Vendor'
+          description: ''
+    post:
+      operationId: vendors_create
+      tags:
+      - vendors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Vendor'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Vendor'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Vendor'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vendor'
+          description: ''
+  /api/v1/vendors/{id}:
+    get:
+      operationId: vendors_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - vendors
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vendor'
+          description: ''
+    put:
+      operationId: vendors_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - vendors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Vendor'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Vendor'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Vendor'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vendor'
+          description: ''
+    patch:
+      operationId: vendors_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - vendors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedVendor'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedVendor'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedVendor'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vendor'
+          description: ''
+    delete:
+      operationId: vendors_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - vendors
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
 components:
   schemas:
+    AnalyzerEnum:
+      enum:
+      - llm
+      - keyword
+      type: string
+      description: |-
+        * `llm` - AI
+        * `keyword` - Keywords
     AnswerInput:
       type: object
       properties:
@@ -1522,9 +2404,127 @@ components:
       - object_id
       - object_type
       - request_id
+    BasisEnum:
+      enum:
+      - adequacy
+      - explicit_consent
+      - binding_contract
+      - commission_permission
+      type: string
+      description: |-
+        * `adequacy` - Adequate protection
+        * `explicit_consent` - Explicit consent
+        * `binding_contract` - Binding contract
+        * `commission_permission` - Commission permission
     BlankEnum:
       enum:
       - ''
+    ClassificationStatusEnum:
+      enum:
+      - unclassified
+      - ordinary
+      - sensitive
+      - critical
+      type: string
+      description: |-
+        * `unclassified` - Unclassified
+        * `ordinary` - Ordinary Personal Data
+        * `sensitive` - Sensitive (s.2(kk))
+        * `critical` - Critical Personal Data (s.2(g))
+    DataCategory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 50
+        name:
+          type: string
+          maxLength: 255
+        name_ur:
+          type: string
+          maxLength: 255
+        data_class:
+          $ref: '#/components/schemas/DataClassEnum'
+        sensitive_type:
+          type: string
+          maxLength: 50
+        concerns_children:
+          type: boolean
+        active:
+          type: boolean
+        is_global:
+          type: boolean
+          readOnly: true
+      required:
+      - code
+      - id
+      - is_global
+      - name
+    DataClassEnum:
+      enum:
+      - ordinary
+      - sensitive
+      - critical
+      type: string
+      description: |-
+        * `ordinary` - Ordinary personal data
+        * `sensitive` - Sensitive personal data (s.2(kk))
+        * `critical` - Critical personal data (s.2(g))
+    DataStoreWrite:
+      type: object
+      description: Limit every related-object field to the caller's organisation.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 255
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        provider:
+          type: string
+          maxLength: 50
+        region:
+          type: string
+          maxLength: 50
+        country:
+          type: string
+          maxLength: 2
+        in_pakistan:
+          type: boolean
+          nullable: true
+        encrypted_at_rest:
+          type: boolean
+          nullable: true
+        classification_status:
+          $ref: '#/components/schemas/ClassificationStatusEnum'
+        resource:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        location_attested_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        location_attested_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - id
+      - location_attested_at
+      - location_attested_by
+      - name
+      - resource
     Document:
       type: object
       properties:
@@ -1641,7 +2641,7 @@ components:
           nullable: true
         source:
           allOf:
-          - $ref: '#/components/schemas/SourceEnum'
+          - $ref: '#/components/schemas/EvidenceSourceEnum'
           readOnly: true
         control_code:
           type: string
@@ -1679,6 +2679,14 @@ components:
       - task
       - title
       - uploaded_by_name
+    EvidenceSourceEnum:
+      enum:
+      - auto
+      - upload
+      type: string
+      description: |-
+        * `auto` - Automated Collection
+        * `upload` - Manual Upload
     EvidenceUpload:
       type: object
       properties:
@@ -1849,6 +2857,52 @@ components:
       - name
       - password
       - token
+    KindEnum:
+      enum:
+      - database
+      - bucket
+      - file_share
+      - saas
+      - paper
+      - other
+      type: string
+      description: |-
+        * `database` - Database
+        * `bucket` - Bucket
+        * `file_share` - File share
+        * `saas` - SaaS
+        * `paper` - Paper
+        * `other` - Other
+    LegalBasisEnum:
+      enum:
+      - consent
+      - contract
+      - pre_contract
+      - legal_obligation
+      - medical_public_health
+      - vital_interests
+      - court_order
+      - legitimate_interest
+      - statutory_function
+      type: string
+      description: |-
+        * `consent` - Consent
+        * `contract` - Contract
+        * `pre_contract` - Steps before a contract
+        * `legal_obligation` - Legal obligation
+        * `medical_public_health` - Medical or public health
+        * `vital_interests` - Vital interests
+        * `court_order` - Court order
+        * `legitimate_interest` - Legitimate interest
+        * `statutory_function` - Statutory function
+    ListedInNoticeSourceEnum:
+      enum:
+      - analyzer
+      - manual
+      type: string
+      description: |-
+        * `analyzer` - Policy analyzer
+        * `manual` - Manual
     Login:
       type: object
       properties:
@@ -2076,6 +3130,79 @@ components:
           format: email
       required:
       - email
+    PatchedDataCategory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 50
+        name:
+          type: string
+          maxLength: 255
+        name_ur:
+          type: string
+          maxLength: 255
+        data_class:
+          $ref: '#/components/schemas/DataClassEnum'
+        sensitive_type:
+          type: string
+          maxLength: 50
+        concerns_children:
+          type: boolean
+        active:
+          type: boolean
+        is_global:
+          type: boolean
+          readOnly: true
+    PatchedDataStoreWrite:
+      type: object
+      description: Limit every related-object field to the caller's organisation.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 255
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        provider:
+          type: string
+          maxLength: 50
+        region:
+          type: string
+          maxLength: 50
+        country:
+          type: string
+          maxLength: 2
+        in_pakistan:
+          type: boolean
+          nullable: true
+        encrypted_at_rest:
+          type: boolean
+          nullable: true
+        classification_status:
+          $ref: '#/components/schemas/ClassificationStatusEnum'
+        resource:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        location_attested_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        location_attested_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
     PatchedDocument:
       type: object
       properties:
@@ -2168,6 +3295,82 @@ components:
           type: string
           format: date-time
           readOnly: true
+    PatchedProcessingActivity:
+      type: object
+      description: Limit every related-object field to the caller's organisation.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 255
+        purpose:
+          type: string
+        legal_basis:
+          oneOf:
+          - $ref: '#/components/schemas/LegalBasisEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        legal_basis_note:
+          type: string
+        categories:
+          type: array
+          items:
+            type: string
+            format: uuid
+        data_stores:
+          type: array
+          items:
+            type: string
+            format: uuid
+        vendors:
+          type: array
+          items:
+            type: string
+            format: uuid
+        subject_types: {}
+        retention_period_days:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        retention_mechanism:
+          type: string
+          maxLength: 255
+        cross_border:
+          type: boolean
+        destination_countries: {}
+        children_data:
+          type: boolean
+        age_verification:
+          type: boolean
+        parental_consent:
+          type: boolean
+        automated_decisions:
+          type: boolean
+        explicit_consent_obtained:
+          type: boolean
+        sensitive_condition:
+          type: string
+          maxLength: 100
+        owner:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        highest_data_class:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
     PatchedTask:
       type: object
       properties:
@@ -2216,6 +3419,38 @@ components:
           type: string
           format: date-time
           readOnly: true
+    PatchedTransfer:
+      type: object
+      description: Limit every related-object field to the caller's organisation.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        activity:
+          type: string
+          format: uuid
+        vendor:
+          type: string
+          format: uuid
+          nullable: true
+        destination_country:
+          type: string
+          maxLength: 2
+        data_class:
+          $ref: '#/components/schemas/DataClassEnum'
+        basis:
+          oneOf:
+          - $ref: '#/components/schemas/BasisEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        evidence:
+          type: string
+          format: uuid
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
     PatchedUser:
       type: object
       description: Users as shown to an organisation's admins. Never includes secrets.
@@ -2248,6 +3483,51 @@ components:
           type: string
           format: date-time
           readOnly: true
+    PatchedVendor:
+      type: object
+      description: Limit every related-object field to the caller's organisation.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 255
+        role:
+          $ref: '#/components/schemas/VendorRoleEnum'
+        country:
+          type: string
+          maxLength: 2
+        handles_personal_data:
+          type: boolean
+        contract_evidence:
+          type: string
+          format: uuid
+          nullable: true
+        security_review_evidence:
+          type: string
+          format: uuid
+          nullable: true
+        last_review_at:
+          type: string
+          format: date-time
+          nullable: true
+        listed_in_notice:
+          type: boolean
+          nullable: true
+        listed_in_notice_source:
+          allOf:
+          - $ref: '#/components/schemas/ListedInNoticeSourceEnum'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
     PenaltyTierEnum:
       enum:
       - T1
@@ -2262,6 +3542,127 @@ components:
         * `T3` - T3: unlawful processing (s.48(1))
         * `T4` - T4: sensitive data (s.48(2))
         * `T5` - T5: critical data (s.48(3))
+    PolicyAnalysis:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        policy_document:
+          type: string
+          format: uuid
+          readOnly: true
+        analyzer:
+          allOf:
+          - $ref: '#/components/schemas/AnalyzerEnum'
+          readOnly: true
+        model_name:
+          type: string
+          readOnly: true
+        result_json:
+          readOnly: true
+        score:
+          type: number
+          format: double
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - analyzer
+      - created_at
+      - id
+      - model_name
+      - policy_document
+      - result_json
+      - score
+    PolicyCreate:
+      type: object
+      properties:
+        source:
+          $ref: '#/components/schemas/PolicySourceEnum'
+        url:
+          oneOf:
+          - type: string
+            format: uri
+          - type: string
+            maxLength: 0
+        text:
+          type: string
+        file:
+          type: string
+          format: uri
+          nullable: true
+      required:
+      - source
+    PolicyDocument:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        source:
+          allOf:
+          - $ref: '#/components/schemas/PolicySourceEnum'
+          readOnly: true
+        url:
+          type: string
+          format: uri
+          readOnly: true
+        file_ref:
+          type: string
+          readOnly: true
+        text:
+          type: string
+          readOnly: true
+        text_hash:
+          type: string
+          readOnly: true
+        language:
+          type: string
+          readOnly: true
+        version:
+          type: integer
+          readOnly: true
+        uploaded_at:
+          type: string
+          format: date-time
+          readOnly: true
+        uploaded_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        latest_score:
+          type: number
+          format: double
+          nullable: true
+          readOnly: true
+      required:
+      - file_ref
+      - id
+      - language
+      - latest_score
+      - source
+      - text
+      - text_hash
+      - uploaded_at
+      - uploaded_by
+      - url
+      - version
+    PolicySourceEnum:
+      enum:
+      - upload
+      - url
+      - paste
+      type: string
+      description: |-
+        * `upload` - Upload
+        * `url` - URL
+        * `paste` - Pasted text
     PriorityEnum:
       enum:
       - high
@@ -2272,6 +3673,89 @@ components:
         * `high` - High
         * `medium` - Medium
         * `low` - Low
+    ProcessingActivity:
+      type: object
+      description: Limit every related-object field to the caller's organisation.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 255
+        purpose:
+          type: string
+        legal_basis:
+          oneOf:
+          - $ref: '#/components/schemas/LegalBasisEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        legal_basis_note:
+          type: string
+        categories:
+          type: array
+          items:
+            type: string
+            format: uuid
+        data_stores:
+          type: array
+          items:
+            type: string
+            format: uuid
+        vendors:
+          type: array
+          items:
+            type: string
+            format: uuid
+        subject_types: {}
+        retention_period_days:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        retention_mechanism:
+          type: string
+          maxLength: 255
+        cross_border:
+          type: boolean
+        destination_countries: {}
+        children_data:
+          type: boolean
+        age_verification:
+          type: boolean
+        parental_consent:
+          type: boolean
+        automated_decisions:
+          type: boolean
+        explicit_consent_obtained:
+          type: boolean
+        sensitive_condition:
+          type: string
+          maxLength: 100
+        owner:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        highest_data_class:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - highest_data_class
+      - id
+      - name
+      - owner
+      - updated_at
     RegisterOrganisation:
       type: object
       properties:
@@ -2456,14 +3940,6 @@ components:
         * `51-250` - 51-250 staff
         * `251-1000` - 251-1000 staff
         * `1000+` - More than 1000 staff
-    SourceEnum:
-      enum:
-      - auto
-      - upload
-      type: string
-      description: |-
-        * `auto` - Automated Collection
-        * `upload` - Manual Upload
     Task:
       type: object
       properties:
@@ -2580,6 +4056,43 @@ components:
       - reason
       - requested_by
       - test_code
+    Transfer:
+      type: object
+      description: Limit every related-object field to the caller's organisation.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        activity:
+          type: string
+          format: uuid
+        vendor:
+          type: string
+          format: uuid
+          nullable: true
+        destination_country:
+          type: string
+          maxLength: 2
+        data_class:
+          $ref: '#/components/schemas/DataClassEnum'
+        basis:
+          oneOf:
+          - $ref: '#/components/schemas/BasisEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        evidence:
+          type: string
+          format: uuid
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - activity
+      - created_at
+      - destination_country
+      - id
     TypeEnum:
       enum:
       - policy
@@ -2658,6 +4171,67 @@ components:
         * `active` - Active
         * `inactive` - Inactive
         * `suspended` - Suspended
+    Vendor:
+      type: object
+      description: Limit every related-object field to the caller's organisation.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 255
+        role:
+          $ref: '#/components/schemas/VendorRoleEnum'
+        country:
+          type: string
+          maxLength: 2
+        handles_personal_data:
+          type: boolean
+        contract_evidence:
+          type: string
+          format: uuid
+          nullable: true
+        security_review_evidence:
+          type: string
+          format: uuid
+          nullable: true
+        last_review_at:
+          type: string
+          format: date-time
+          nullable: true
+        listed_in_notice:
+          type: boolean
+          nullable: true
+        listed_in_notice_source:
+          allOf:
+          - $ref: '#/components/schemas/ListedInNoticeSourceEnum'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - listed_in_notice_source
+      - name
+      - updated_at
+    VendorRoleEnum:
+      enum:
+      - processor
+      - third_party
+      - recipient
+      type: string
+      description: |-
+        * `processor` - Processor
+        * `third_party` - Third party
+        * `recipient` - Recipient
   securitySchemes:
     sessionAuth:
       type: apiKey

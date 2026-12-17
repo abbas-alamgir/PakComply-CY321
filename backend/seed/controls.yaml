@@ -42,6 +42,7 @@ controls:
     type: process
     description: People can withdraw consent easily, and processing stops, including at processors.
     requirements: [R-6.4, R-6.5, R-23.1]
+    tests: [T-POL-WITHDRAWAL]
   - code: C-CON-DISCLOSURE
     name: Disclosure control
     type: process
@@ -142,7 +143,7 @@ controls:
     type: process
     description: Portability, nomination and a written grievance channel.
     requirements: [R-27, R-28.1, R-29.1]
-    tests: [T-WEB-CONTACT]
+    tests: [T-WEB-CONTACT, T-POL-GRIEVANCE]
   - code: C-RIG-AUTOMATED
     name: Automated decisions
     type: process
