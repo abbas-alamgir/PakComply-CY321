@@ -13,15 +13,15 @@ It connects read-only to cloud, identity and device systems, runs automated secu
 
 ## Project status
 
-The full plan is in [docs/BUILD_SPEC.md](docs/BUILD_SPEC.md) (phases 0–9). Phase 0 progress is tracked in [docs/PHASE0_HANDOFF.md](docs/PHASE0_HANDOFF.md).
+The full plan is in [docs/BUILD_SPEC.md](docs/BUILD_SPEC.md) (phases 0–9). Progress is tracked in [docs/PHASE0_HANDOFF.md](docs/PHASE0_HANDOFF.md) and [docs/PHASE1_HANDOFF.md](docs/PHASE1_HANDOFF.md).
 
 | Phase | Scope | Status |
 |---|---|---|
 | 0. Foundation and repairs | Auth + MFA, roles, tenancy, PostgreSQL row-level security, audit log, safe condition evaluator, Vite proxy, CI | Built. Waiting for the first green CI run, which is the first time the row-level security tests run on PostgreSQL. |
-| 1. Rulebook, scoping, questionnaire | YAML rulebook loader, onboarding, bilingual questionnaire | Not started |
+| 1. Rulebook, scoping, questionnaire | YAML rulebook loader, onboarding, bilingual questionnaire, assessments, Rulebook page | Built. Waiting for green CI. |
 | 2–9 | Rule engine, privacy operations, reports, agent, connectors, auditor portal, hardening | Not started |
 
-Sign-in, registration, MFA, invites and password reset use the real Django API. The dashboard screens (assessment, gaps, evidence, reports, integrations) still show mock data in development until their endpoints are built in Phases 1–2.
+Sign-in, registration, MFA, invites, password reset, onboarding (scope), the questionnaire and the Rulebook page use the real Django API. The older dashboard screens (assessment checklist, gaps, evidence, reports, integrations) still show mock data in development until their endpoints are built in Phase 2.
 
 ## Tech stack
 
@@ -84,8 +84,11 @@ python -m venv .venv
 pip install -r requirements/dev.txt
 cp .env.example .env              # then set DJANGO_SECRET_KEY
 python manage.py migrate
+python manage.py load_rulebook    # rules, questions, controls, tests from backend/seed/*.yaml
 python manage.py runserver        # http://localhost:8000
 ```
+
+`load_rulebook` upserts by ID, so running it again changes nothing unless the YAML changed (then it bumps the framework revision). Items removed from the YAML are deactivated, never deleted. `--check` validates the files and reports what would change, without saving.
 
 This uses SQLite and an in-process cache. To work against PostgreSQL and Redis instead (needed to exercise row-level security):
 
@@ -109,13 +112,13 @@ python manage.py run_checks --tenant "Tenant name"
 
 | Code | Check | PDPB clause |
 |---|---|---|
-| `T-SEC-STORAGE-ENCRYPT` | Cloud storage buckets encrypted at rest | s.9(2)(a) |
-| `T-SEC-STORAGE-NO-PUBLIC` | Cloud storage public access blocked | s.9(2)(a) |
-| `T-SEC-DB-ENCRYPT` | Database volumes encrypted | s.9(2)(a) |
-| `T-ID-MFA-ENFORCED` | MFA enabled on every account | s.9(2)(c) |
-| `T-ID-OFFBOARDING` | Accounts inactive for 90+ days removed | s.9(2)(c) |
-| `T-DEV-DISK-ENCRYPT` | Laptop disk encryption on | s.9(2)(b) |
-| `T-DEV-SCREEN-LOCK` | Laptop screen lock configured | s.9(2)(b) |
+| `T-CLD-S3-ENC` | Cloud storage buckets encrypted at rest | s.9(2)(a) |
+| `T-CLD-S3-PUBLIC` | Cloud storage public access blocked | s.9(2)(a) |
+| `T-CLD-RDS-ENC` | Database volumes encrypted | s.9(2)(a) |
+| `T-IDP-MFA-ALL` | MFA enabled on every account | s.9(2)(c) |
+| `T-IDP-INACTIVE-90` | Accounts inactive for 90+ days removed | s.9(2)(c) |
+| `T-DEV-DISK-ENC` | Laptop disk encryption on | s.9(2)(b) |
+| `T-DEV-SCREENLOCK` | Laptop screen lock configured | s.9(2)(b) |
 | `T-XB-01` | Critical personal data stored inside Pakistan | s.31(2) |
 
 ### API
@@ -127,6 +130,9 @@ Everything is under `/api/v1/`. Interactive docs: http://localhost:8000/api/v1/d
 | Health | `GET /healthz`, `GET /readyz` (database and cache) |
 | Auth | `auth/csrf`, `auth/register-org`, `auth/login`, `auth/mfa/verify`, `auth/logout`, `auth/me`, `auth/mfa/setup`, `auth/mfa/confirm`, `auth/password/reset`, `auth/password/reset/confirm`, `auth/invite/accept` |
 | Organisation | `org`, `users` (+ `deactivate`), `invites` (+ `revoke`), `audit-log` |
+| Scoping | `GET`/`PUT org/scope`, `GET org/applicable-rules` |
+| Rules | `GET rulebook` (definitions, drafting notes), `GET rules` (`?area=`, `?applicable=true`), `GET rules/{rule_id}` |
+| Assessments | `GET`/`POST assessments`, `GET assessments/{id}`, `POST assessments/{id}/complete`, `GET assessments/{id}/questions`, `PUT assessments/{id}/answers/{question_code}` |
 | Platform | `status/`, `categories/` |
 
 Errors always have the shape `{"error": {"code", "message", "fields"}}`. Admins and DPOs must set up MFA before any other endpoint answers (`mfa_setup_required`).
@@ -156,7 +162,8 @@ To run the row-level security tests locally, start `docker compose up -d` and ru
 
 ## Known issues
 
-- The dashboard screens show mock data until their endpoints exist (Phases 1–2), and their TypeScript types do not match the backend models yet (spec Section 18).
+- The older dashboard screens show mock data until their endpoints exist (Phase 2), and their TypeScript types do not match the backend models yet (spec Section 18).
+- Every rule is marked "Unverified" until someone checks it against the Bill text in `docs/legal/` (spec Section 7.1). The Urdu questionnaire text needs review by a native speaker.
 - Connectors return sample data (spec Section 18; real connectors in Phase 7).
 - Tenant deletion with evidence purge (spec Section 13.9) is not built. On PostgreSQL the append-only trigger blocks deleting a tenant that has evidence or audit-log rows; on SQLite there is no trigger, and the delete cascades.
 

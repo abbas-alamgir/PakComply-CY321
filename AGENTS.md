@@ -138,11 +138,12 @@ Every frontend change must follow this section. If a change needs something this
 | File | Purpose |
 |---|---|
 | `frontend/src/styles/tokens.css` | Every colour, font, size, spacing, radius and focus value, as CSS custom properties. Also holds the base element styles and the global `.sr-only` class. |
-| `frontend/src/styles/ui.module.css` | Shared primitives: `page`, `primaryButton`, `secondaryButton`, `compact`, `tableCard`, `table`, `cellTitle`, `cellMeta`, `numCell`, `input`, `select`, `textarea`, `field`, `fieldLabel`, `fieldHint`, `fieldError`, `toolbar`, `tag`, `code`, `successNotice`, `errorNotice`, `quietNotice`, `sectionTitle`, `sectionLead`. |
+| `frontend/src/styles/ui.module.css` | Shared primitives: `page`, `primaryButton`, `secondaryButton`, `compact`, `tableCard`, `table`, `cellTitle`, `cellMeta`, `numCell`, `input`, `select`, `textarea`, `field`, `fieldLabel`, `fieldHint`, `fieldError`, `toolbar`, `tag`, `code`, `successNotice`, `errorNotice`, `quietNotice`, `sectionTitle`, `sectionLead`; radio groups `fieldset`, `legend`, `choices`, `choicesStacked`, `choice`, `choiceInput`, `choiceText`, `choiceHint`; segmented tabs `tabList`, `tabButton`, `activeTab` (or Radix `data-state='active'`); `progressTrack`, `progressFill`. |
 | `frontend/src/styles/chartTheme.ts` | Recharts colours. They mirror `tokens.css` because Recharts needs literal values. Keep the two files in sync. |
 | `frontend/src/components/PageHeader.tsx` | Standard page header: serif title, description, optional actions. |
 | `frontend/src/components/TopNav.tsx` | The top navigation bar. |
 | `frontend/src/components/AuthLayout.tsx` | Frame for every signed-out screen (sign in, register, reset, invite, MFA setup): wordmark, one white card, the disclaimer. |
+| `frontend/src/components/ResultBadge.tsx` | A test-result status (pass, fail, partial, needs evidence, not applicable, pending Commission) drawn with the `StatusBadge` colour and shape. |
 | `frontend/src/auth/forms.tsx` | `TextField` (label, hint and error wired with `aria-describedby`) and `FormError`. Use them for every form field. |
 
 Rules:

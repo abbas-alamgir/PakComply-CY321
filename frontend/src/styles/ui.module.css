@@ -266,3 +266,161 @@
 .input[aria-invalid='true'] {
   border-color: var(--color-gap);
 }
+
+/* ---------------------------------------------------------------- Choices */
+
+/* A group of related choices: a fieldset whose legend asks the question */
+.fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.legend {
+  padding: 0;
+  margin-block-end: var(--space-1);
+  font-size: var(--text-body);
+  font-weight: 550;
+  color: var(--color-heading);
+  line-height: 1.45;
+}
+
+/* Answer pills in a row (yes / partial / no / not applicable) */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Larger options, one per line, each with a short explanation */
+.choicesStacked {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  color: var(--color-heading);
+  font-size: var(--text-ui);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.choicesStacked .choice {
+  align-items: flex-start;
+  border-radius: var(--radius-field);
+  padding: 12px 16px;
+}
+
+.choice:hover {
+  background-color: var(--color-subtle);
+}
+
+.choice:has(input:checked) {
+  background-color: var(--color-lavender-tint);
+  border-color: var(--color-primary);
+  color: var(--color-brand-deep);
+}
+
+.choice:has(input:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.choice:has(input:disabled) {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.choiceInput {
+  margin: 0;
+  margin-block-start: 2px;
+  accent-color: var(--color-primary);
+  cursor: inherit;
+  flex-shrink: 0;
+}
+
+.choiceText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.choiceHint {
+  font-size: var(--text-small);
+  color: var(--color-body);
+}
+
+/* ------------------------------------------------------------------- Tabs */
+
+/* Segmented pill control on a grey track (AGENTS.md 6.5). Works with plain
+   buttons (add `activeTab`) and with Radix Tabs (`data-state='active'`). */
+.tabList {
+  align-self: flex-start;
+  display: flex;
+  gap: var(--space-1);
+  max-width: 100%;
+  padding: var(--space-1);
+  background-color: var(--color-card);
+  border-radius: var(--radius-pill);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabButton {
+  min-height: 40px;
+  padding: 0 18px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-pill);
+  color: var(--color-heading);
+  font-size: var(--text-ui);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tabButton:hover {
+  background-color: var(--color-subtle);
+}
+
+.tabButton.activeTab,
+.tabButton[data-state='active'] {
+  background-color: var(--color-heading);
+  color: var(--color-surface);
+}
+
+.tabButton:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* -------------------------------------------------------------- Progress */
+
+.progressTrack {
+  inline-size: 100%;
+  block-size: 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-card);
+  overflow: hidden;
+}
+
+.progressFill {
+  block-size: 100%;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-heading);
+  transition: inline-size 0.2s ease;
+}

@@ -5,6 +5,146 @@ info:
   description: Readiness assessment against the draft Personal Data Protection Bill,
     2023. Not legal advice. Not proof of legal compliance.
 paths:
+  /api/v1/assessments:
+    get:
+      operationId: assessments_list
+      description: 'GET: the organisation''s assessments, newest first. POST: start
+        a new one.'
+      tags:
+      - assessments
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Assessment'
+          description: ''
+    post:
+      operationId: assessments_create
+      description: 'GET: the organisation''s assessments, newest first. POST: start
+        a new one.'
+      tags:
+      - assessments
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assessment'
+          description: ''
+  /api/v1/assessments/{id}:
+    get:
+      operationId: assessments_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - assessments
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/assessments/{id}/answers/{question_code}:
+    put:
+      operationId: assessments_answers_update
+      description: Save one answer. Answers save as the user goes.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: question_code
+        schema:
+          type: string
+        required: true
+      tags:
+      - assessments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnswerInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AnswerInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AnswerInput'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/assessments/{id}/complete:
+    post:
+      operationId: assessments_complete_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - assessments
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assessment'
+          description: ''
+  /api/v1/assessments/{id}/questions:
+    get:
+      operationId: assessments_questions_retrieve
+      description: The questions that apply to the organisation, grouped, with saved
+        answers and progress.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - assessments
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/audit-log:
     get:
       operationId: audit_log_list
@@ -436,6 +576,128 @@ paths:
               schema:
                 $ref: '#/components/schemas/Organisation'
           description: ''
+  /api/v1/org/applicable-rules:
+    get:
+      operationId: org_applicable_rules_retrieve
+      description: The rules that apply to the organisation, from its scoping answers.
+      tags:
+      - org
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/org/scope:
+    get:
+      operationId: org_scope_retrieve
+      description: The organisation's scoping answers. Saving them re-runs scoping
+        and is audited.
+      tags:
+      - org
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Scope'
+          description: ''
+    put:
+      operationId: org_scope_update
+      description: The organisation's scoping answers. Saving them re-runs scoping
+        and is audited.
+      tags:
+      - org
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Scope'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Scope'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Scope'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Scope'
+          description: ''
+  /api/v1/rulebook:
+    get:
+      operationId: rulebook_retrieve
+      description: Framework version, definitions and drafting notes.
+      tags:
+      - rulebook
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/rules:
+    get:
+      operationId: rules_list
+      parameters:
+      - in: query
+        name: applicable
+        schema:
+          type: boolean
+        description: 'true: only rules that apply to your organisation.'
+      - in: query
+        name: area
+        schema:
+          type: string
+        description: Only rules in this area.
+      tags:
+      - rules
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Rule'
+          description: ''
+  /api/v1/rules/{rule_id}:
+    get:
+      operationId: rules_retrieve
+      parameters:
+      - in: path
+        name: rule_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - rules
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rule'
+          description: ''
   /api/v1/status/:
     get:
       operationId: status_retrieve
@@ -572,6 +834,28 @@ paths:
           description: ''
 components:
   schemas:
+    AnswerInput:
+      type: object
+      properties:
+        value:
+          type: string
+          maxLength: 2000
+        comment:
+          type: string
+          default: ''
+          maxLength: 2000
+      required:
+      - value
+    AppliesToEnum:
+      enum:
+      - controller
+      - processor
+      - both
+      type: string
+      description: |-
+        * `controller` - Controller Only
+        * `processor` - Processor Only
+        * `both` - Both Controller & Processor
     ApproxDataSubjectsEnum:
       enum:
       - <1k
@@ -584,6 +868,94 @@ components:
         * `1k-10k` - 1,000 to 10,000 people
         * `10k-100k` - 10,000 to 100,000 people
         * `>100k` - More than 100,000 people
+    AreaEnum:
+      enum:
+      - scope
+      - processing
+      - policy
+      - consent
+      - retention
+      - security
+      - rights
+      - breach
+      - transfer
+      - children
+      - sensitive
+      - exemptions
+      - governance
+      type: string
+      description: |-
+        * `scope` - Scope
+        * `processing` - Data Processing & Lawfulness
+        * `policy` - Privacy Policy & Notice
+        * `consent` - Consent Management
+        * `retention` - Data Retention & Disposal
+        * `security` - Security Safeguards
+        * `rights` - Data Subject Rights
+        * `breach` - Breach Management
+        * `transfer` - Cross-Border Transfer
+        * `children` - Children Data Protection
+        * `sensitive` - Sensitive & Critical Data
+        * `exemptions` - Exemptions
+        * `governance` - Governance & Registration
+    Assessment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        framework_version:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/AssessmentStatusEnum'
+          readOnly: true
+        started_at:
+          type: string
+          format: date-time
+          readOnly: true
+        completed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        readiness_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+        weighted_score:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+        scope_snapshot_json:
+          readOnly: true
+        created_by_name:
+          type: string
+          readOnly: true
+      required:
+      - completed_at
+      - created_by_name
+      - framework_version
+      - id
+      - readiness_pct
+      - scope_snapshot_json
+      - started_at
+      - status
+      - weighted_score
+    AssessmentStatusEnum:
+      enum:
+      - in_progress
+      - completed
+      type: string
+      description: |-
+        * `in_progress` - In progress
+        * `completed` - Completed
     AuditLog:
       type: object
       properties:
@@ -650,7 +1022,7 @@ components:
           readOnly: true
         role:
           allOf:
-          - $ref: '#/components/schemas/RoleEnum'
+          - $ref: '#/components/schemas/UserRoleEnum'
           readOnly: true
         status:
           type: string
@@ -731,7 +1103,7 @@ components:
           type: string
           maxLength: 255
         role:
-          $ref: '#/components/schemas/RoleEnum'
+          $ref: '#/components/schemas/UserRoleEnum'
         organisation:
           allOf:
           - $ref: '#/components/schemas/Organisation'
@@ -758,10 +1130,20 @@ components:
         recovery_code:
           type: string
           maxLength: 32
+    OrgRoleEnum:
+      enum:
+      - controller
+      - processor
+      - both
+      type: string
+      description: |-
+        * `controller` - Data Controller
+        * `processor` - Data Processor
+        * `both` - Both Controller and Processor
     Organisation:
       type: object
-      description: The organisation's basic details. Scoping flags are edited in Phase
-        1 (/org/scope).
+      description: The organisation's basic details. Scoping flags are edited through
+        /org/scope.
       properties:
         id:
           type: string
@@ -781,6 +1163,11 @@ components:
           oneOf:
           - $ref: '#/components/schemas/ApproxDataSubjectsEnum'
           - $ref: '#/components/schemas/BlankEnum'
+        onboarded_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
         created_at:
           type: string
           format: date-time
@@ -789,6 +1176,7 @@ components:
       - created_at
       - id
       - name
+      - onboarded_at
     PaginatedAuditLogList:
       type: object
       required:
@@ -846,6 +1234,16 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/User'
+    PakistanPresenceEnum:
+      enum:
+      - established
+      - foreign_targeting
+      - none
+      type: string
+      description: |-
+        * `established` - Established, registered or operating in Pakistan (s.3(1))
+        * `foreign_targeting` - Foreign, but serving or profiling people in Pakistan (s.3(2))
+        * `none` - Neither
     PasswordResetConfirm:
       type: object
       properties:
@@ -873,8 +1271,8 @@ components:
       - email
     PatchedOrganisation:
       type: object
-      description: The organisation's basic details. Scoping flags are edited in Phase
-        1 (/org/scope).
+      description: The organisation's basic details. Scoping flags are edited through
+        /org/scope.
       properties:
         id:
           type: string
@@ -894,6 +1292,11 @@ components:
           oneOf:
           - $ref: '#/components/schemas/ApproxDataSubjectsEnum'
           - $ref: '#/components/schemas/BlankEnum'
+        onboarded_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
         created_at:
           type: string
           format: date-time
@@ -915,9 +1318,9 @@ components:
           type: string
           maxLength: 255
         role:
-          $ref: '#/components/schemas/RoleEnum'
+          $ref: '#/components/schemas/UserRoleEnum'
         status:
-          $ref: '#/components/schemas/StatusEnum'
+          $ref: '#/components/schemas/UserStatusEnum'
         mfa_enabled:
           type: boolean
           readOnly: true
@@ -930,6 +1333,20 @@ components:
           type: string
           format: date-time
           readOnly: true
+    PenaltyTierEnum:
+      enum:
+      - T1
+      - T2
+      - T3
+      - T4
+      - T5
+      type: string
+      description: |-
+        * `T1` - T1: no stated fine
+        * `T2` - T2: security (s.49, s.23(4), s.50(1))
+        * `T3` - T3: unlawful processing (s.48(1))
+        * `T4` - T4: sensitive data (s.48(2))
+        * `T5` - T5: critical data (s.48(3))
     RegisterOrganisation:
       type: object
       properties:
@@ -951,20 +1368,143 @@ components:
       - name
       - organisation_name
       - password
-    RoleEnum:
-      enum:
-      - admin
-      - dpo
-      - engineer
-      - employee
-      - auditor
-      type: string
-      description: |-
-        * `admin` - Compliance Lead (Admin)
-        * `dpo` - Data Protection Officer (DPO)
-        * `engineer` - IT Staff (Engineer/Viewer)
-        * `employee` - Employee
-        * `auditor` - Auditor (Reviewer - Read-Only)
+    Rule:
+      type: object
+      properties:
+        id:
+          type: string
+          maxLength: 50
+        ref:
+          type: string
+          maxLength: 50
+        section:
+          type: string
+          maxLength: 50
+        title:
+          type: string
+          maxLength: 255
+        plain_text:
+          type: string
+        applies_to:
+          $ref: '#/components/schemas/AppliesToEnum'
+        condition_expr:
+          type: string
+          description: Python expression evaluated against Tenant scoping flags (e.g.
+            handles_children)
+          maxLength: 255
+        check_types: {}
+        deadline_spec:
+          type: string
+          description: Statutory deadline (e.g. '72h', '30d+14d', '14d', '21d')
+          maxLength: 100
+        penalty_tier:
+          oneOf:
+          - $ref: '#/components/schemas/PenaltyTierEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        penalty_amount_usd:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        commission_defined:
+          type: boolean
+          description: True if specific standards are left for NCPDP Commission regulations
+        area:
+          $ref: '#/components/schemas/AreaEnum'
+        order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        verified:
+          type: boolean
+        verified_by:
+          type: string
+          maxLength: 255
+        verified_at:
+          type: string
+          format: date-time
+          nullable: true
+        legal_review_note:
+          type: string
+        applicable:
+          type: boolean
+          nullable: true
+          readOnly: true
+        question_codes:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        control_codes:
+          type: array
+          items:
+            type: string
+          readOnly: true
+      required:
+      - applicable
+      - control_codes
+      - id
+      - plain_text
+      - question_codes
+      - ref
+      - section
+      - title
+    Scope:
+      type: object
+      description: The onboarding answers (BUILD_SPEC 8.1). ``in_scope`` is derived,
+        never set directly.
+      properties:
+        pakistan_presence:
+          $ref: '#/components/schemas/PakistanPresenceEnum'
+        personal_use_only:
+          type: boolean
+          description: Processes data only for personal or household purposes (exempt
+            under s.34)
+        role:
+          $ref: '#/components/schemas/OrgRoleEnum'
+        handles_children:
+          type: boolean
+          description: Processes personal data relating to children under 18 (s.14)
+        handles_sensitive:
+          type: boolean
+          description: Processes sensitive personal data under s.2(kk)
+        handles_critical:
+          type: boolean
+          description: Processes critical personal data under s.2(g)
+        sends_data_abroad:
+          type: boolean
+          description: Transfers personal data outside Pakistan (s.30-32)
+        uses_automated_decisions:
+          type: boolean
+          description: Applies automated decision-making or profiling (s.29(4)-(5))
+        processes_biometric_data:
+          type: boolean
+          description: Processes biometric data requiring special Commission permission
+            (s.40(2)(c)(xii))
+        significant_flag:
+          type: boolean
+          description: Classed as significant data controller/processor by the Commission
+            (s.5(4))
+        approx_data_subjects:
+          $ref: '#/components/schemas/ApproxDataSubjectsEnum'
+        in_scope:
+          type: boolean
+          readOnly: true
+          description: False when the Bill does not apply (no Pakistan link, or purely
+            household use)
+        onboarded_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - approx_data_subjects
+      - in_scope
+      - onboarded_at
+      - pakistan_presence
+      - role
     SizeEnum:
       enum:
       - 1-10
@@ -979,16 +1519,6 @@ components:
         * `51-250` - 51-250 staff
         * `251-1000` - 251-1000 staff
         * `1000+` - More than 1000 staff
-    StatusEnum:
-      enum:
-      - active
-      - inactive
-      - suspended
-      type: string
-      description: |-
-        * `active` - Active
-        * `inactive` - Inactive
-        * `suspended` - Suspended
     User:
       type: object
       description: Users as shown to an organisation's admins. Never includes secrets.
@@ -1006,9 +1536,9 @@ components:
           type: string
           maxLength: 255
         role:
-          $ref: '#/components/schemas/RoleEnum'
+          $ref: '#/components/schemas/UserRoleEnum'
         status:
-          $ref: '#/components/schemas/StatusEnum'
+          $ref: '#/components/schemas/UserStatusEnum'
         mfa_enabled:
           type: boolean
           readOnly: true
@@ -1027,6 +1557,30 @@ components:
       - id
       - last_login
       - mfa_enabled
+    UserRoleEnum:
+      enum:
+      - admin
+      - dpo
+      - engineer
+      - employee
+      - auditor
+      type: string
+      description: |-
+        * `admin` - Compliance Lead (Admin)
+        * `dpo` - Data Protection Officer (DPO)
+        * `engineer` - IT Staff (Engineer/Viewer)
+        * `employee` - Employee
+        * `auditor` - Auditor (Reviewer - Read-Only)
+    UserStatusEnum:
+      enum:
+      - active
+      - inactive
+      - suspended
+      type: string
+      description: |-
+        * `active` - Active
+        * `inactive` - Inactive
+        * `suspended` - Suspended
   securitySchemes:
     sessionAuth:
       type: apiKey

@@ -190,14 +190,14 @@ export const IntegrationsView: React.FC<IntegrationsViewProps> = ({ currentRole 
 
       {/* Layer 4 checks, Layer 3 assets and devices */}
       <section className={styles.telemetry}>
-        <div className={styles.tabList} role="tablist">
+        <div className={ui.tabList} role="tablist">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
               role="tab"
               aria-selected={activeTab === tab.id}
-              className={`${styles.tabButton} ${activeTab === tab.id ? styles.activeTab : ''}`.trim()}
+              className={`${ui.tabButton} ${activeTab === tab.id ? ui.activeTab : ''}`.trim()}
               onClick={() => setActiveTab(tab.id)}
             >
               {tab.label}

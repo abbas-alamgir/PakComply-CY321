@@ -12,7 +12,10 @@
     "evidence": "Evidence vault",
     "processing": "Processing activities",
     "reports": "Reports",
-    "audit": "Audit log"
+    "audit": "Audit log",
+    "onboarding": "Scope",
+    "questionnaire": "Questionnaire",
+    "rulebook": "Rulebook"
   },
   "common": {
     "close": "Close",
@@ -54,11 +57,19 @@
     "low": "Low"
   },
   "area": {
-    "processing": "Data Processing",
-    "policy": "Privacy Policy",
-    "consent": "Consent Management",
-    "retention": "Data Retention",
-    "security": "Security Controls"
+    "processing": "Data processing and lawfulness",
+    "policy": "Privacy policy and notice",
+    "consent": "Consent management",
+    "retention": "Data retention and disposal",
+    "security": "Security safeguards",
+    "scope": "Scope",
+    "rights": "Data subject rights",
+    "breach": "Breach management",
+    "transfer": "Cross-border transfer",
+    "children": "Children's data",
+    "sensitive": "Sensitive and critical data",
+    "exemptions": "Exemptions",
+    "governance": "Governance and registration"
   },
   "map": {
     "title": "Requirement map",
@@ -222,6 +233,186 @@
       "copy": "Copy codes",
       "copied": "Codes copied",
       "continue": "I have saved my codes"
+    }
+  },
+  "result": {
+    "pass": "Pass",
+    "partial": "Partial",
+    "needs_evidence": "Needs evidence",
+    "fail": "Fail",
+    "not_applicable": "Not applicable",
+    "pending_commission": "Pending Commission"
+  },
+  "onboarding": {
+    "title": "Scope your organisation",
+    "description": "Your answers decide which rules of the draft Bill apply to you, and which questionnaire questions you see.",
+    "noAccess": "Your role cannot view the scoping answers.",
+    "readOnly": "Only an administrator or DPO can change these answers.",
+    "yes": "Yes",
+    "no": "No",
+    "required": "Choose an answer.",
+    "save": "Save scope",
+    "saving": "Saving…",
+    "saved": "Scope saved. The applicable rules below are updated.",
+    "sections": {
+      "who": "Who you are",
+      "data": "The data you handle"
+    },
+    "q": {
+      "pakistan_presence": "How are you connected to Pakistan?",
+      "role": "How do you use personal data?",
+      "personal_use_only": "Is the data used only for personal or household purposes?",
+      "handles_children": "Do you process data about people under 18?",
+      "handles_sensitive": "Do you process sensitive personal data?",
+      "handles_critical": "Are you a public service provider, or do you hold data a regulator marks as critical?",
+      "sends_data_abroad": "Do you send personal data outside Pakistan?",
+      "uses_automated_decisions": "Do you make automated decisions about people or profile them?",
+      "significant_flag": "Has the Commission classed you as a significant data controller or processor?",
+      "approx_data_subjects": "Roughly how many people's data do you hold?"
+    },
+    "hint": {
+      "personal_use_only": "For example, a family's own contact list. The Bill does not apply to purely household use (s.34).",
+      "handles_children": "Pupils, young customers, patients or users under 18 (s.14).",
+      "handles_sensitive": "CNIC or passport numbers, health, biometric, genetic or financial data, religion, political views, caste or tribe, ethnicity, or criminal records.",
+      "handles_critical": "Critical personal data has stricter location and transfer rules.",
+      "sends_data_abroad": "Include foreign cloud hosting and SaaS tools such as email, CRM or payroll services.",
+      "uses_automated_decisions": "Decisions made by software without a person, such as automatic loan or job screening.",
+      "significant_flag": "The Commission does not exist yet, so most organisations answer no for now (s.5(4))."
+    },
+    "presence": {
+      "established": "Established, registered or operating in Pakistan",
+      "foreign_targeting": "Based abroad, but serving or profiling people in Pakistan",
+      "none": "No link to Pakistan"
+    },
+    "presenceHint": {
+      "established": "A company, branch, office or public body in Pakistan.",
+      "foreign_targeting": "For example, a foreign app or online shop with users in Pakistan.",
+      "none": "The Bill would not apply to you."
+    },
+    "roles": {
+      "controller": "Controller",
+      "processor": "Processor",
+      "both": "Both"
+    },
+    "roleHint": {
+      "controller": "You decide why and how personal data is used.",
+      "processor": "You process personal data on behalf of other organisations.",
+      "both": "You do both, for different activities."
+    },
+    "subjects": {
+      "<1k": "Fewer than 1,000",
+      "1k-10k": "1,000 to 10,000",
+      "10k-100k": "10,000 to 100,000",
+      ">100k": "More than 100,000"
+    },
+    "result": {
+      "title": "Rules that apply to you",
+      "count": "{{count}} of {{total}} rules apply to your organisation.",
+      "toQuestionnaire": "Go to the questionnaire",
+      "toRulebook": "See the rules",
+      "household": "The Bill does not apply to purely personal or household use (s.34). There is nothing to assess.",
+      "noLink": "The Bill applies only to organisations in Pakistan, or serving or profiling people there (s.3). There is nothing to assess."
+    }
+  },
+  "questionnaire": {
+    "title": "Compliance questionnaire",
+    "description": "Questions chosen from your scoping answers. Each answer saves as you go and becomes a test result.",
+    "noAccess": "Your role cannot view the questionnaire.",
+    "readOnly": "Only an administrator or DPO can answer the questionnaire.",
+    "start": "Start assessment",
+    "starting": "Starting…",
+    "toOnboarding": "Answer the scoping questions",
+    "emptyTitle": "No assessment yet",
+    "emptyDesc": "Start an assessment to answer the questions that apply to your organisation.",
+    "emptyReadOnly": "An administrator or DPO has not started an assessment yet.",
+    "inProgressTitle": "Assessment in progress",
+    "completedTitle": "Assessment completed",
+    "meta": "Started {{date}} by {{name}} · rulebook {{version}}",
+    "progress": "{{answered}} of {{total}} questions answered ({{percent}}%)",
+    "progressLabel": "Questionnaire progress",
+    "groupProgress": "{{percent}}% complete",
+    "groupsLabel": "Question groups",
+    "complete": "Complete assessment",
+    "confirmComplete": "Completing freezes these answers and results. A new assessment starts from a copy of them. Complete it now?",
+    "completeYes": "Complete and freeze answers",
+    "cancel": "Keep answering",
+    "frozen": "This assessment is frozen. Start a new assessment to update your answers.",
+    "noQuestions": "No questions apply to your organisation. Check your scoping answers.",
+    "evidenceRequired": "Evidence required",
+    "yourAnswer": "Your answer",
+    "comment": "Comment",
+    "addComment": "Add a comment",
+    "naReason": "Explain why this question does not apply to you, then leave the box to save.",
+    "saving": "Saving…",
+    "answers": {
+      "yes": "Yes",
+      "partial": "Partly",
+      "no": "No",
+      "na": "Not applicable"
+    },
+    "groups": {
+      "governance": "Governance",
+      "consent": "Lawful basis and consent",
+      "notice": "Notice",
+      "retention": "Retention",
+      "security": "Security",
+      "vendors": "Vendors",
+      "breach": "Breach",
+      "rights": "Rights",
+      "children": "Children",
+      "sensitive": "Sensitive and critical data",
+      "transfers": "Transfers"
+    }
+  },
+  "rulebook": {
+    "title": "Rulebook",
+    "description": "The rules PakComply checks, paraphrased from the draft Bill, with its definitions and known drafting problems.",
+    "version": "Version {{version}} · {{status}}",
+    "status": {
+      "draft": "draft Bill",
+      "enacted": "enacted",
+      "advisory": "advisory"
+    },
+    "verifiedSummary": "{{verified}} of {{total}} rules have been checked against the Bill text. Rules marked \"Unverified\" paraphrase the draft and still need that check.",
+    "sectionsLabel": "Rulebook sections",
+    "tabs": {
+      "rules": "Rules",
+      "definitions": "Definitions",
+      "notes": "Drafting notes"
+    },
+    "search": "Search rules",
+    "onlyApplicable": "Only rules that apply to us",
+    "count": "{{count}} rules shown",
+    "emptyTitle": "No rules match",
+    "emptyDesc": "Clear the search or choose another area.",
+    "tableCaption": "Rules of the draft Bill",
+    "openRule": "Details for {{id}}",
+    "appliesToYou": "Applies to you",
+    "unverified": "Unverified",
+    "commissionDefined": "Set by the Commission",
+    "always": "Always",
+    "upTo": "up to {{amount}}",
+    "verifiedBy": "Checked against the Bill by {{name}}",
+    "notVerified": "Not yet checked against the Bill text",
+    "notesLead": "Known problems in the draft text. PakComply follows the most likely reading and flags these until the Bill is enacted.",
+    "appliesTo": {
+      "controller": "Controllers",
+      "processor": "Processors",
+      "both": "Controllers and processors"
+    },
+    "fields": {
+      "rule": "Rule",
+      "requirement": "Requirement",
+      "section": "Section",
+      "appliesTo": "Applies to",
+      "area": "Area",
+      "condition": "Applies when",
+      "penalty": "Penalty tier",
+      "deadline": "Deadline",
+      "checks": "Checked by",
+      "questions": "Questions",
+      "controls": "Controls",
+      "verification": "Verification"
     }
   }
 }

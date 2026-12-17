@@ -1,0 +1,315 @@
+# Test catalogue (BUILD_SPEC Sections 8.6-8.9 and 9.1).
+#
+# Loaded by `load_rulebook`. Tests link to rules through controls
+# (seed/controls.yaml). Questionnaire tests are not listed here: the loader
+# creates one per question (kind: questionnaire, code = question code).
+#
+# logic_ref names the check function. An empty logic_ref means the test is
+# catalogued but its check is built in a later phase; the engine skips it.
+# The spec names no codes for the website checks; T-WEB-* and T-POL-* are ours.
+#
+# kind: config | data | clock | document | attestation | policy | website | device
+# severity: low | medium | high | critical
+
+tests:
+  # --- Identity (Phase 7 connectors; sample data today) ----------------------
+  - code: T-IDP-MFA-ALL
+    name: All active users have multi-factor authentication
+    kind: config
+    target_type: user_account
+    logic_ref: apps.compliance.engine.checks.s9_security.check_mfa_enforcement
+    severity: high
+    freshness_hours: 24
+    remediation: Enforce 2-step verification or MFA for every account in the identity provider.
+  - code: T-IDP-ADMIN-MFA
+    name: All administrators have multi-factor authentication
+    kind: config
+    target_type: user_account
+    severity: critical
+    freshness_hours: 24
+    remediation: Turn on MFA for every administrator account first.
+  - code: T-IDP-INACTIVE-90
+    name: No active account unused for 90 days
+    kind: config
+    target_type: user_account
+    logic_ref: apps.compliance.engine.checks.s9_security.check_offboarding
+    severity: medium
+    freshness_hours: 24
+    remediation: Suspend or remove accounts with no sign-in for 90 days, and check your leaver process.
+  - code: T-IDP-ADMIN-COUNT
+    name: Number of administrators within the limit
+    kind: config
+    target_type: user_account
+    severity: medium
+    freshness_hours: 24
+    remediation: Remove administrator rights from accounts that do not need them.
+
+  # --- Cloud ---------------------------------------------------------------------
+  - code: T-CLD-S3-ENC
+    name: Storage buckets encrypted at rest
+    kind: config
+    target_type: storage
+    logic_ref: apps.compliance.engine.checks.s9_security.check_storage_encryption
+    severity: high
+    freshness_hours: 24
+    remediation: Turn on default encryption (SSE-S3 or SSE-KMS) for the bucket.
+  - code: T-CLD-S3-PUBLIC
+    name: No storage bucket is public
+    kind: config
+    target_type: storage
+    logic_ref: apps.compliance.engine.checks.s9_security.check_storage_no_public
+    severity: critical
+    freshness_hours: 24
+    remediation: Turn on Block Public Access for the bucket and remove public grants.
+  - code: T-CLD-RDS-ENC
+    name: Database storage encrypted
+    kind: config
+    target_type: database
+    logic_ref: apps.compliance.engine.checks.s9_security.check_database_encryption
+    severity: high
+    freshness_hours: 24
+    remediation: Enable storage encryption for the database (requires a snapshot and restore on AWS RDS).
+  - code: T-CLD-RDS-PUBLIC
+    name: Database not publicly accessible
+    kind: config
+    target_type: database
+    severity: critical
+    freshness_hours: 24
+    remediation: Turn off public accessibility and restrict the security group.
+  - code: T-XB-01
+    name: Critical personal data stored in Pakistan
+    kind: config
+    target_type: database
+    logic_ref: apps.compliance.engine.checks.s9_security.check_critical_data_residency
+    severity: critical
+    freshness_hours: 24
+    remediation: Move stores holding critical personal data to infrastructure in Pakistan (s.31(2)).
+
+  # --- Devices (Phase 6 agent; sample data today) -------------------------------
+  - code: T-DEV-DISK-ENC
+    name: Disk encryption on
+    kind: device
+    target_type: device
+    logic_ref: apps.compliance.engine.checks.s9_security.check_laptop_disk_encryption
+    severity: high
+    freshness_hours: 168
+    remediation: Turn on BitLocker or Device Encryption (Windows), FileVault (macOS) or LUKS (Linux).
+  - code: T-DEV-SCREENLOCK
+    name: Screen locks within 15 minutes
+    kind: device
+    target_type: device
+    logic_ref: apps.compliance.engine.checks.s9_security.check_laptop_screen_lock
+    severity: medium
+    freshness_hours: 168
+    remediation: Set the screen to lock after at most 15 minutes and require a password to unlock.
+  - code: T-DEV-FIREWALL
+    name: Firewall on for every profile
+    kind: device
+    target_type: device
+    severity: medium
+    freshness_hours: 168
+    remediation: Turn the firewall on for all network profiles.
+  - code: T-DEV-AV
+    name: Antivirus on and up to date
+    kind: device
+    target_type: device
+    severity: high
+    freshness_hours: 168
+    remediation: Turn on antivirus with real-time protection and make sure signatures update.
+  - code: T-DEV-PATCH-30
+    name: Security updates within 30 days
+    kind: device
+    target_type: device
+    severity: high
+    freshness_hours: 168
+    remediation: Install pending operating system updates.
+  - code: T-DEV-STALE
+    name: Device reported in the last 7 days
+    kind: device
+    target_type: device
+    severity: low
+    freshness_hours: 168
+    remediation: Check that the PakComply agent is still installed and running on the device.
+
+  # --- Website (Phase 6 scanner) -------------------------------------------------
+  - code: T-WEB-HTTPS
+    name: Website uses HTTPS with a valid certificate and HSTS
+    kind: website
+    target_type: website
+    severity: high
+    freshness_hours: 168
+    remediation: Redirect all HTTP traffic to HTTPS, renew the certificate if needed, and send an HSTS header.
+  - code: T-WEB-POLICY-LINK
+    name: Privacy policy linked from the website
+    kind: website
+    target_type: website
+    severity: medium
+    freshness_hours: 168
+    remediation: Link your privacy notice from every page, for example in the footer.
+  - code: T-WEB-CONSENT-BANNER
+    name: Consent banner present
+    kind: website
+    target_type: website
+    severity: medium
+    freshness_hours: 168
+    remediation: Ask for consent before setting non-essential cookies or trackers.
+  - code: T-WEB-TRACKERS-PRECONSENT
+    name: No trackers load before consent
+    kind: website
+    target_type: website
+    severity: high
+    freshness_hours: 168
+    remediation: Load analytics, advertising and social trackers only after the visitor consents.
+  - code: T-WEB-PRETICKED
+    name: No pre-ticked consent boxes
+    kind: website
+    target_type: website
+    severity: medium
+    freshness_hours: 168
+    remediation: Leave consent and marketing checkboxes unticked by default.
+  - code: T-WEB-CONTACT
+    name: Contact or grievance link present
+    kind: website
+    target_type: website
+    severity: low
+    freshness_hours: 168
+    remediation: Publish a way to raise a privacy complaint, such as an email address or form.
+
+  # --- Privacy policy (Phase 3 analyzer) -----------------------------------------
+  - code: T-POL-NOTICE-ITEMS
+    name: Privacy notice contains the 9 required items
+    kind: policy
+    target_type: policy_document
+    severity: medium
+    freshness_hours: 720
+    remediation: Add the missing items of s.7(1) to your privacy notice.
+  - code: T-POL-LANGUAGE
+    name: Privacy notice available in English or Urdu
+    kind: policy
+    target_type: policy_document
+    severity: low
+    freshness_hours: 720
+    remediation: Publish the notice in English or an Article 251 language and make the language choice easy.
+
+  # --- Data tests (Phase 3 inventory) --------------------------------------------
+  - code: T-INV-PURPOSE
+    name: Every processing activity has a purpose and categories
+    kind: data
+    target_type: processing_activity
+    severity: medium
+    freshness_hours: 24
+    remediation: Record the purpose and data categories for each processing activity.
+  - code: T-INV-LEGALBASIS
+    name: Every processing activity has a legal basis
+    kind: data
+    target_type: processing_activity
+    severity: high
+    freshness_hours: 24
+    remediation: Record a legal basis for each activity; add a written note for legitimate interest.
+  - code: T-INV-RETENTION
+    name: Every processing activity has a retention period and mechanism
+    kind: data
+    target_type: processing_activity
+    severity: medium
+    freshness_hours: 24
+    remediation: Set a retention period and how deletion happens for each activity.
+  - code: T-INV-SENSITIVE
+    name: Sensitive data has explicit consent and a listed condition
+    kind: data
+    target_type: processing_activity
+    severity: critical
+    freshness_hours: 24
+    remediation: Record explicit consent and the s.15 condition for every activity that uses sensitive or critical data.
+  - code: T-INV-CHILD
+    name: Child data has age checks and parental consent
+    kind: data
+    target_type: processing_activity
+    severity: high
+    freshness_hours: 24
+    remediation: Verify age and record parental consent for activities that involve children.
+  - code: T-INV-PROFILING
+    name: Automated decisions have explicit consent
+    kind: data
+    target_type: processing_activity
+    severity: high
+    freshness_hours: 24
+    remediation: Get explicit consent before making solely automated decisions with significant effects.
+  - code: T-VEN-CONTRACT
+    name: Processors have a contract
+    kind: data
+    target_type: vendor
+    severity: high
+    freshness_hours: 24
+    remediation: Sign a data processing contract with each processor.
+  - code: T-VEN-REVIEW
+    name: Processors reviewed within 12 months
+    kind: data
+    target_type: vendor
+    severity: medium
+    freshness_hours: 24
+    remediation: Review each processor's security at least once a year.
+  - code: T-VEN-NOTICE
+    name: All recipients listed in the notice
+    kind: data
+    target_type: vendor
+    severity: medium
+    freshness_hours: 24
+    remediation: Name every third party and recipient in your privacy notice.
+  - code: T-XB-BASIS
+    name: Every cross-border transfer has a basis and evidence
+    kind: data
+    target_type: transfer
+    severity: high
+    freshness_hours: 24
+    remediation: Record the legal basis and evidence for each transfer abroad.
+  - code: T-DOC-BREACH
+    name: Approved breach procedure exists
+    kind: document
+    target_type: document
+    severity: high
+    freshness_hours: 720
+    remediation: Write and approve a breach response procedure that meets the 72-hour deadline.
+
+  # --- Clock tests (Phase 4 privacy operations) ----------------------------------
+  - code: T-CLK-BREACH-72
+    name: Breaches notified within 72 hours
+    kind: clock
+    target_type: breach
+    severity: critical
+    freshness_hours: 1
+    remediation: Notify the Commission and the people affected, or record the reason for the delay.
+  - code: T-CLK-DSR-ACCESS
+    name: Access requests answered within 30 days
+    kind: clock
+    target_type: data_subject_request
+    severity: high
+    freshness_hours: 24
+    remediation: Answer the access request, or extend it correctly with notice to the requester and the Commission.
+  - code: T-CLK-DSR-CORRECT
+    name: Correction requests answered within 30 days
+    kind: clock
+    target_type: data_subject_request
+    severity: high
+    freshness_hours: 24
+    remediation: Complete the correction and inform recipients from the last 12 months.
+  - code: T-CLK-DSR-ERASE
+    name: Erasure requests completed within 14 days
+    kind: clock
+    target_type: data_subject_request
+    severity: high
+    freshness_hours: 24
+    remediation: Complete the erasure, including copies held by processors.
+  - code: T-CLK-DSR-DISTRESS
+    name: Damage or distress notices answered within 21 days
+    kind: clock
+    target_type: data_subject_request
+    severity: high
+    freshness_hours: 24
+    remediation: Reply to the notice and stop the processing if it is justified.
+  - code: T-CLK-COMMENCE
+    name: Security measures adopted within 6 months of commencement
+    kind: clock
+    target_type: framework
+    severity: high
+    freshness_hours: 24
+    remediation: Complete the security safeguards before the 6-month deadline.

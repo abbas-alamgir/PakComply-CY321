@@ -1,0 +1,163 @@
+# Global controls (BUILD_SPEC 6.2): what an organisation does to meet the rules.
+# Each links rules (requirements) to the tests that show the control works.
+# Questionnaire tests link through each question's requirements instead.
+#
+# type: technical | process | document | attestation
+
+controls:
+  - code: C-GOV-REGISTER
+    name: Registration with the Commission
+    type: document
+    description: Register with the Commission once it opens registration, and keep the confirmation.
+    requirements: [R-5.3, R-12.3]
+  - code: C-GOV-DPO
+    name: Data protection officer appointed
+    type: document
+    description: A qualified DPO is appointed in writing, with contact details published.
+    requirements: [R-5.4]
+  - code: C-GOV-LAWFUL
+    name: Lawful processing review
+    type: attestation
+    description: Management confirms each year that processing is lawful and fair.
+    requirements: [R-5.1]
+  - code: C-GOV-ROPA
+    name: Record of processing activities
+    type: process
+    description: A current inventory of processing activities with purposes, legal bases and retention.
+    requirements: [R-5.2, R-6.6, R-12.1, R-12.2]
+    tests: [T-INV-PURPOSE, T-INV-LEGALBASIS]
+  - code: C-GOV-REGULATOR
+    name: Commission requests and notices
+    type: process
+    description: A named owner answers Commission information requests and enforcement notices on time.
+    requirements: [R-41, R-50.2, R-40.2c]
+  - code: C-CON-CONSENT
+    name: Consent collection and proof
+    type: process
+    description: Consent is collected without pre-ticked boxes, and each consent is recorded with time, method and notice version.
+    requirements: [R-6.1, R-6.2, R-6.3]
+    tests: [T-WEB-CONSENT-BANNER, T-WEB-PRETICKED, T-WEB-TRACKERS-PRECONSENT]
+  - code: C-CON-WITHDRAW
+    name: Consent withdrawal
+    type: process
+    description: People can withdraw consent easily, and processing stops, including at processors.
+    requirements: [R-6.4, R-6.5, R-23.1]
+  - code: C-CON-DISCLOSURE
+    name: Disclosure control
+    type: process
+    description: Data is disclosed only to listed recipients or on lawful grounds, and every other disclosure is logged.
+    requirements: [R-8.1, R-24.1]
+    tests: [T-VEN-NOTICE]
+  - code: C-NOT-NOTICE
+    name: Privacy notice
+    type: document
+    description: A published notice with the 9 required items, in English and Urdu, given at collection.
+    requirements: [R-7.1, R-7.2, R-7.3]
+    tests: [T-POL-NOTICE-ITEMS, T-POL-LANGUAGE, T-WEB-POLICY-LINK]
+  - code: C-RET-RETENTION
+    name: Retention and deletion
+    type: process
+    description: Each activity has a retention period, and data is deleted when it ends.
+    requirements: [R-10.1, R-10.2]
+    tests: [T-INV-RETENTION]
+  - code: C-RET-ACCURACY
+    name: Data accuracy
+    type: process
+    description: Data is reviewed and corrected so it stays accurate.
+    requirements: [R-11]
+  - code: C-SEC-POLICY
+    name: Information security policy
+    type: document
+    description: An approved security policy, updated to follow the Commission's standards once published.
+    requirements: [R-9.1, R-53]
+    tests: [T-CLK-COMMENCE]
+  - code: C-SEC-STORAGE
+    name: Storage encrypted and private
+    type: technical
+    description: Cloud storage and databases are encrypted at rest and not publicly reachable.
+    requirements: [R-9.2a]
+    tests: [T-CLD-S3-ENC, T-CLD-S3-PUBLIC, T-CLD-RDS-ENC, T-CLD-RDS-PUBLIC]
+  - code: C-SEC-DEVICES
+    name: Endpoint security
+    type: technical
+    description: Computers have disk encryption, a firewall, antivirus, current patches and a screen lock.
+    requirements: [R-9.2b]
+    tests: [T-DEV-DISK-ENC, T-DEV-SCREENLOCK, T-DEV-FIREWALL, T-DEV-AV, T-DEV-PATCH-30, T-DEV-STALE]
+  - code: C-SEC-ACCESS
+    name: Access control and personnel
+    type: technical
+    description: MFA for all accounts, few administrators, prompt offboarding, access reviews and training.
+    requirements: [R-9.2c]
+    tests: [T-IDP-MFA-ALL, T-IDP-ADMIN-MFA, T-IDP-INACTIVE-90, T-IDP-ADMIN-COUNT]
+  - code: C-SEC-TRANSIT
+    name: Encryption in transit
+    type: technical
+    description: Websites and APIs use HTTPS only, with HSTS.
+    requirements: [R-9.2d]
+    tests: [T-WEB-HTTPS]
+  - code: C-VEN-PROCESSORS
+    name: Processor management
+    type: process
+    description: Processors sign contracts and are reviewed at least once a year.
+    requirements: [R-9.3, R-9.4]
+    tests: [T-VEN-CONTRACT, T-VEN-REVIEW]
+  - code: C-BRE-PROCEDURE
+    name: Breach response
+    type: process
+    description: An approved procedure notifies the Commission and the people affected within 72 hours, and keeps a breach register.
+    requirements: [R-13.1, R-13.2, R-13.3, R-13.4, R-13.5]
+    tests: [T-DOC-BREACH, T-CLK-BREACH-72]
+  - code: C-CHI-CHILDREN
+    name: Children's data
+    type: process
+    description: Age is verified, parents consent, and children are not tracked or targeted.
+    requirements: [R-14.1, R-14.2, R-14.4, R-14.5]
+    tests: [T-INV-CHILD]
+  - code: C-SEN-SENSITIVE
+    name: Sensitive and critical data
+    type: process
+    description: Sensitive and critical data is used only with explicit consent and a listed condition.
+    requirements: [R-15.1]
+    tests: [T-INV-SENSITIVE]
+  - code: C-RIG-ACCESS
+    name: Access requests
+    type: process
+    description: Access requests are answered within 30 days, or extended correctly.
+    requirements: [R-16.1, R-17.1, R-17.2, R-17.3, R-18]
+    tests: [T-CLK-DSR-ACCESS]
+  - code: C-RIG-CORRECTION
+    name: Correction requests
+    type: process
+    description: Corrections are made within 30 days and passed on to recipients; refusals are notified.
+    requirements: [R-19, R-20.1, R-22]
+    tests: [T-CLK-DSR-CORRECT]
+  - code: C-RIG-ERASURE
+    name: Erasure and objection
+    type: process
+    description: Erasure within 14 days, including copies at processors; damage or distress notices answered within 21 days.
+    requirements: [R-25.1, R-26.1, R-26.2]
+    tests: [T-CLK-DSR-ERASE, T-CLK-DSR-DISTRESS]
+  - code: C-RIG-OTHER
+    name: Other rights and grievances
+    type: process
+    description: Portability, nomination and a written grievance channel.
+    requirements: [R-27, R-28.1, R-29.1]
+    tests: [T-WEB-CONTACT]
+  - code: C-RIG-AUTOMATED
+    name: Automated decisions
+    type: process
+    description: Explicit consent for solely automated decisions, with information and human review.
+    requirements: [R-29.4, R-29.5]
+    tests: [T-INV-PROFILING]
+  - code: C-XB-TRANSFERS
+    name: Cross-border transfers
+    type: process
+    description: Every transfer abroad has a lawful basis and evidence, and goes only to authorised recipients.
+    requirements: [R-30, R-31.1, R-32.1]
+    tests: [T-XB-BASIS]
+  - code: C-XB-LOCALISATION
+    name: Critical data in Pakistan
+    type: technical
+    description: Critical personal data is stored and processed only on servers in Pakistan.
+    requirements: [R-31.2]
+    tests: [T-XB-01]

@@ -11,3 +11,4 @@ cryptography==51.0.1
 drf-spectacular==0.30.0
 drf-spectacular-sidecar==2026.10.1
 python-json-logger==4.2.0
+PyYAML==6.0.4

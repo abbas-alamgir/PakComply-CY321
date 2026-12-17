@@ -7,12 +7,15 @@ interface StatusBadgeProps {
   status: RequirementStatus;
   showWord?: boolean;
   className?: string;
+  /** Overrides the word shown next to the icon (the colour and shape still follow `status`). */
+  label?: string;
 }
 
 export const StatusBadge: React.FC<StatusBadgeProps> = ({
   status,
   showWord = true,
   className = '',
+  label: labelOverride,
 }) => {
   const { t } = useTranslation();
 
@@ -97,7 +100,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
     }
   };
 
-  const label = getStatusLabel();
+  const label = labelOverride ?? getStatusLabel();
 
   return (
     <span

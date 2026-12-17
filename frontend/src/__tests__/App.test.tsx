@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { server } from '../mocks/server';
 import { Me } from '../api/auth';
@@ -12,7 +12,7 @@ const me = (overrides: Partial<Me> = {}): Me => ({
   email: 'ayesha@indus.pk',
   name: 'Ayesha Khan',
   role: 'admin',
-  organisation: { id: 't1', name: 'Indus Logistics', sector: '', size: '', approx_data_subjects: '', created_at: '' },
+  organisation: { id: 't1', name: 'Indus Logistics', sector: '', size: '', approx_data_subjects: '', onboarded_at: '2026-01-01T00:00:00Z', created_at: '' },
   mfa_enabled: true,
   mfa_required: true,
   mfa_setup_required: false,
@@ -73,6 +73,27 @@ describe('App auth gate', () => {
     fireEvent.click(await screen.findByRole('button', { name: /sign out/i }));
     await waitFor(() => expect(window.location.pathname).toBe('/login'));
     expect(await screen.findByRole('heading', { name: /sign in to pakcomply/i })).toBeInTheDocument();
+  });
+
+  it('sends an administrator of an unscoped organisation to the scoping questions first', async () => {
+    const org = { ...me().organisation!, onboarded_at: null };
+    server.use(
+      http.get(`${API}/auth/me`, () => HttpResponse.json(me({ organisation: org }))),
+      http.get(`${API}/org/scope`, () =>
+        HttpResponse.json({
+          pakistan_presence: 'established', personal_use_only: false, role: 'controller', handles_children: false,
+          handles_sensitive: false, handles_critical: false, sends_data_abroad: false, uses_automated_decisions: false,
+          processes_biometric_data: false, significant_flag: false, approx_data_subjects: '', in_scope: true,
+          onboarded_at: null,
+        }),
+      ),
+    );
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: /scope your organisation/i })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/onboarding');
+    const nav = screen.getByRole('navigation', { name: /main navigation/i });
+    expect(within(nav).getByRole('link', { name: /questionnaire/i })).toHaveAttribute('href', '/questionnaire');
+    expect(within(nav).getByRole('link', { name: /rulebook/i })).toHaveAttribute('href', '/rulebook');
   });
 
   it('shows a retry when the server cannot be reached', async () => {

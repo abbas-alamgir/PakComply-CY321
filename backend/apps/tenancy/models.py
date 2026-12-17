@@ -49,10 +49,23 @@ class Tenant(models.Model):
     sector = models.CharField(max_length=100, blank=True, default='')
     size = models.CharField(max_length=20, choices=SIZE_CHOICES, blank=True, default='')
     approx_data_subjects = models.CharField(max_length=20, choices=SUBJECTS_CHOICES, blank=True, default='')
+    PRESENCE_CHOICES = [
+        ('established', 'Established, registered or operating in Pakistan (s.3(1))'),
+        ('foreign_targeting', 'Foreign, but serving or profiling people in Pakistan (s.3(2))'),
+        ('none', 'Neither'),
+    ]
+
+    pakistan_presence = models.CharField(max_length=20, choices=PRESENCE_CHOICES, default='established')
+    personal_use_only = models.BooleanField(
+        default=False,
+        help_text="Processes data only for personal or household purposes (exempt under s.34)"
+    )
+    # Derived from pakistan_presence and personal_use_only when the scope is saved.
     in_scope = models.BooleanField(
         default=True,
-        help_text="False when the organisation processes data only for personal or household purposes (s.34)"
+        help_text="False when the Bill does not apply (no Pakistan link, or purely household use)"
     )
+    onboarded_at = models.DateTimeField(null=True, blank=True)
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='controller')
     significant_flag = models.BooleanField(
         default=False,

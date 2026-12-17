@@ -34,12 +34,12 @@ class TenantSerializer(serializers.ModelSerializer):
 
 
 class OrganisationSerializer(serializers.ModelSerializer):
-    """The organisation's basic details. Scoping flags are edited in Phase 1 (/org/scope)."""
+    """The organisation's basic details. Scoping flags are edited through /org/scope."""
 
     class Meta:
         model = Tenant
-        fields = ['id', 'name', 'sector', 'size', 'approx_data_subjects', 'created_at']
-        read_only_fields = ['id', 'created_at']
+        fields = ['id', 'name', 'sector', 'size', 'approx_data_subjects', 'onboarded_at', 'created_at']
+        read_only_fields = ['id', 'onboarded_at', 'created_at']
 
 
 class MeSerializer(serializers.ModelSerializer):

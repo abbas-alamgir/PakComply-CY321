@@ -13,6 +13,7 @@ from apps.core.views import healthz, readyz
 api_v1 = [
     path('', include('apps.core.urls')),
     path('', include('apps.tenancy.urls')),
+    path('', include('apps.compliance.urls')),
     path('schema/', SpectacularAPIView.as_view(), name='api-schema'),
     path('docs/', SpectacularSwaggerSplitView.as_view(url_name='api-schema'), name='api-docs'),
 ]

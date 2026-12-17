@@ -1,0 +1,678 @@
+# PakComply rulebook: Pakistan Personal Data Protection Bill, 2023 (draft).
+#
+# Loaded by `python manage.py load_rulebook`. Upserts by rule id; a rule removed
+# from this file is marked inactive, never deleted. Any change to this file
+# bumps the framework revision.
+#
+# The plain_text fields PARAPHRASE the draft Bill (BUILD_SPEC Section 7.4).
+# Every rule stays `verified: false` until a person checks its section number,
+# wording and penalty against the Bill text in docs/legal/ and records
+# verified_by and verified_at. The UI labels unverified rules.
+#
+# Conditions use the tenant flag names and the safe evaluator in
+# apps/core/conditions.py. applies_to: controller | processor | both.
+
+framework:
+  code: PDPB-2023
+  name: Personal Data Protection Bill, 2023 (draft)
+  name_ur: ذاتی ڈیٹا کے تحفظ کا بل، 2023 (مسودہ)
+  base_version: 2023-draft
+  status: draft
+  source_url: https://moitt.gov.pk/
+  effective_date: null  # null while the Bill is a draft; R-53's clock starts from it
+
+# Maximum fines per tier (BUILD_SPEC 7.2). To be verified against the Bill.
+penalty_tiers:
+  T1: null
+  T2: 50000
+  T3: 125000
+  T4: 500000
+  T5: 1000000
+
+definitions:
+  - term: personal_data
+    section: s.2(z)
+    term_en: Personal data
+    term_ur: ذاتی ڈیٹا
+    text_en: Any information that relates to a person who is identified, or who can be identified from that information or with other information.
+    text_ur: کوئی بھی معلومات جو کسی ایسے شخص سے متعلق ہو جس کی شناخت ہو چکی ہو، یا اس معلومات سے یا دوسری معلومات کے ساتھ مل کر شناخت کی جا سکے۔
+  - term: sensitive_personal_data
+    section: s.2(kk)
+    term_en: Sensitive personal data
+    term_ur: حساس ذاتی ڈیٹا
+    text_en: Personal data that needs extra protection, such as CNIC or passport numbers, health, biometric, genetic or financial data, religion, political views, caste or tribe, ethnicity and criminal records.
+    text_ur: وہ ذاتی ڈیٹا جسے اضافی تحفظ کی ضرورت ہو، جیسے شناختی کارڈ یا پاسپورٹ نمبر، صحت، بائیومیٹرک، جینیاتی یا مالی ڈیٹا، مذہب، سیاسی رائے، ذات یا قبیلہ، نسل اور مجرمانہ ریکارڈ۔
+  - term: critical_personal_data
+    section: s.2(g)
+    term_en: Critical personal data
+    term_ur: اہم (کریٹیکل) ذاتی ڈیٹا
+    text_en: Personal data that the Commission classifies as critical; it may only be processed on servers in Pakistan.
+    text_ur: وہ ذاتی ڈیٹا جسے کمیشن کریٹیکل قرار دے؛ اس پر صرف پاکستان میں موجود سرورز پر کارروائی کی جا سکتی ہے۔
+  - term: child
+    section: s.2(d)
+    term_en: Child
+    term_ur: بچہ
+    text_en: A person under 18 years of age.
+    text_ur: 18 سال سے کم عمر کا شخص۔
+  - term: data_controller
+    section: s.2(h)
+    term_en: Data controller
+    term_ur: ڈیٹا کنٹرولر
+    text_en: The organisation that decides why and how personal data is processed.
+    text_ur: وہ ادارہ جو طے کرتا ہے کہ ذاتی ڈیٹا کیوں اور کیسے استعمال کیا جائے گا۔
+  - term: data_processor
+    section: s.2(i)
+    term_en: Data processor
+    term_ur: ڈیٹا پروسیسر
+    text_en: An organisation that processes personal data on behalf of a data controller.
+    text_ur: وہ ادارہ جو کسی ڈیٹا کنٹرولر کی جانب سے ذاتی ڈیٹا پر کارروائی کرتا ہے۔
+  - term: consent
+    section: s.2(f)
+    term_en: Consent
+    term_ur: رضامندی
+    text_en: A freely given, specific, informed and unambiguous agreement by the person to the processing of their personal data.
+    text_ur: کسی شخص کی جانب سے اپنے ذاتی ڈیٹا کے استعمال کے لیے آزادانہ، واضح، باخبر اور غیر مبہم اجازت۔
+  - term: personal_data_breach
+    section: s.2(aa)
+    term_en: Personal data breach
+    term_ur: ذاتی ڈیٹا کی خلاف ورزی
+    text_en: A security incident that leads to personal data being lost, destroyed, changed, disclosed or accessed without authorisation.
+    text_ur: سیکیورٹی کا ایسا واقعہ جس سے ذاتی ڈیٹا ضائع، تباہ، تبدیل، افشا یا بغیر اجازت دیکھا جائے۔
+  - term: profiling
+    section: s.2(dd)
+    term_en: Profiling
+    term_ur: پروفائلنگ
+    text_en: Automated processing of personal data to evaluate or predict aspects of a person, such as their behaviour, interests or location.
+    text_ur: کسی شخص کے رویے، دلچسپیوں یا مقام جیسے پہلوؤں کا اندازہ یا پیش گوئی کرنے کے لیے ذاتی ڈیٹا کا خودکار استعمال۔
+  - term: significant
+    section: s.2(ll)
+    term_en: Significant data controller or processor
+    term_ur: اہم ڈیٹا کنٹرولر یا پروسیسر
+    text_en: A controller or processor that the Commission classes as significant, for example because of the volume or kind of data it handles; it must appoint a data protection officer.
+    text_ur: وہ کنٹرولر یا پروسیسر جسے کمیشن ڈیٹا کی مقدار یا نوعیت کی وجہ سے اہم قرار دے؛ اسے ڈیٹا پروٹیکشن آفیسر مقرر کرنا ہوگا۔
+
+drafting_notes:
+  - section: s.17(1)
+    text_en: s.17(1) refers to s.31(2) (critical data location); this is probably an error.
+    text_ur: دفعہ 17(1) میں دفعہ 31(2) (کریٹیکل ڈیٹا کا مقام) کا حوالہ ہے؛ یہ غالباً غلطی ہے۔
+  - section: s.20(5)
+    text_en: s.20(5) refers to s.17(1) for correction; it should refer to the correction rule.
+    text_ur: دفعہ 20(5) درستی کے لیے دفعہ 17(1) کا حوالہ دیتی ہے؛ اسے درستی کے قاعدے کا حوالہ دینا چاہیے۔
+  - section: s.26(1)(c)
+    text_en: s.26(1)(c) refers to an objection under s.23(2), which contains no objection.
+    text_ur: دفعہ 26(1)(c) دفعہ 23(2) کے تحت اعتراض کا حوالہ دیتی ہے، جبکہ اس میں کوئی اعتراض موجود نہیں۔
+  - section: s.33
+    text_en: s.33 refers to s.8 for notice; notice is in s.7.
+    text_ur: دفعہ 33 نوٹس کے لیے دفعہ 8 کا حوالہ دیتی ہے؛ نوٹس دفعہ 7 میں ہے۔
+  - section: s.15(2)
+    text_en: s.15(2) refers to clauses of "(b)" that are under "(a)".
+    text_ur: دفعہ 15(2) "(b)" کی شقوں کا حوالہ دیتی ہے جو دراصل "(a)" کے تحت ہیں۔
+  - section: contents
+    text_en: The contents page lists 58 sections; the text has 59.
+    text_ur: فہرستِ مضامین میں 58 دفعات درج ہیں؛ متن میں 59 ہیں۔
+
+# Fields: id, ref, title, plain_text, applies_to, condition, check_types,
+# penalty_tier, commission_defined, deadline, area, legal_review_note.
+rules:
+  # --- Scope ---------------------------------------------------------------
+  - id: R-3.1
+    ref: s.3(1)
+    area: scope
+    title: Organisations in Pakistan
+    plain_text: Applies to controllers and processors established, present or registered in Pakistan.
+    applies_to: both
+    check_types: [scope]
+  - id: R-3.2
+    ref: s.3(2)
+    area: scope
+    title: Foreign organisations serving Pakistan
+    plain_text: Applies to foreign entities operating in, or profiling people in, Pakistan.
+    applies_to: both
+    check_types: [scope]
+  - id: R-3.3
+    ref: s.3(3)
+    area: scope
+    title: Data collected in Pakistan
+    plain_text: Applies to data collected from people inside Pakistan, including foreigners present there.
+    applies_to: both
+    check_types: [scope]
+  - id: R-34.1
+    ref: s.34
+    area: scope
+    title: Household exemption
+    plain_text: Purely personal or household processing is exempt.
+    applies_to: both
+    check_types: [scope]
+
+  # --- Lawful processing ---------------------------------------------------
+  - id: R-5.1
+    ref: s.5(1)
+    area: processing
+    title: Lawful and fair processing
+    plain_text: Process personal data lawfully and fairly.
+    applies_to: both
+    check_types: [attestation]
+    penalty_tier: T3
+  - id: R-5.2
+    ref: s.5(2)
+    area: processing
+    title: Purpose limitation
+    plain_text: Have a specified, explicit and legitimate purpose, and limit the data to that purpose.
+    applies_to: both
+    check_types: [data]
+    penalty_tier: T3
+  - id: R-5.3
+    ref: s.5(3)
+    area: governance
+    title: Registration with the Commission
+    plain_text: Register with the Commission, or intimate it if already registered with another public body.
+    applies_to: both
+    check_types: [document]
+    commission_defined: true
+  - id: R-5.4
+    ref: s.5(4)
+    area: governance
+    title: Data protection officer
+    plain_text: If classed as significant, appoint a qualified data protection officer.
+    applies_to: both
+    condition: significant_flag
+    check_types: [data]
+    commission_defined: true
+
+  # --- Consent and notice --------------------------------------------------
+  - id: R-6.1
+    ref: s.6(1)
+    area: consent
+    title: Consent before processing
+    plain_text: Obtain consent before processing, unless another ground in s.6(6) applies.
+    applies_to: controller
+    check_types: [data, questionnaire]
+    penalty_tier: T3
+  - id: R-6.2
+    ref: s.6(2)
+    area: consent
+    title: Valid consent
+    plain_text: Consent is free, specific, informed and unambiguous; no pre-ticked boxes.
+    applies_to: controller
+    check_types: [questionnaire, website]
+    penalty_tier: T3
+  - id: R-6.3
+    ref: s.6(3)
+    area: consent
+    title: Proof of consent
+    plain_text: The controller must be able to prove consent.
+    applies_to: controller
+    check_types: [questionnaire]
+    penalty_tier: T3
+  - id: R-6.4
+    ref: s.6(4)
+    area: consent
+    title: Withdrawing consent
+    plain_text: People can withdraw consent at any time.
+    applies_to: controller
+    check_types: [questionnaire, website, policy]
+    penalty_tier: T1
+  - id: R-6.5
+    ref: s.6(5)
+    area: consent
+    title: Acting on withdrawal
+    plain_text: After withdrawal, stop within a reasonable time and instruct processors to stop.
+    applies_to: controller
+    check_types: [questionnaire]
+    penalty_tier: T2
+    legal_review_note: Penalty taken from s.23(4); confirm.
+  - id: R-6.6
+    ref: s.6(6)
+    area: processing
+    title: Grounds other than consent
+    plain_text: "Without consent, process only on the listed grounds: contract, pre-contract, legal obligation, treatment, public health, medical, research or emergency, vital interests, court order, legitimate interest (with a written note), or a function under law."
+    applies_to: controller
+    check_types: [data]
+    penalty_tier: T3
+  - id: R-7.1
+    ref: s.7(1)
+    area: policy
+    title: Contents of the privacy notice
+    plain_text: "The notice must contain 9 items, (a) to (i): the data collected and its description; the legal basis and retention period; the source; cross-border transfers; rights and the complaint contact; third parties; choices to restrict processing; whether giving the data is obligatory or voluntary; and the consequence of refusing."
+    applies_to: controller
+    check_types: [policy]
+    penalty_tier: T1
+  - id: R-7.2
+    ref: s.7(2)
+    area: policy
+    title: When notice is given
+    plain_text: Give notice at the first request or collection, or before a new purpose or disclosure.
+    applies_to: controller
+    check_types: [questionnaire]
+    penalty_tier: T1
+  - id: R-7.3
+    ref: s.7(3)
+    area: policy
+    title: Language of the notice
+    plain_text: Give the notice in English or an Article 251 language, with an easy choice of language.
+    applies_to: controller
+    check_types: [policy, website, questionnaire]
+    penalty_tier: T1
+  - id: R-8.1
+    ref: s.8(1)
+    area: processing
+    title: Disclosure limits
+    plain_text: Do not disclose without consent, except for the original purpose, a directly related purpose, or to third parties listed in the notice.
+    applies_to: controller
+    check_types: [data]
+    penalty_tier: T3
+  - id: R-24.1
+    ref: s.24(1)
+    area: processing
+    title: Other disclosures
+    plain_text: Make other disclosures only on the listed grounds, and log them.
+    applies_to: controller
+    check_types: [questionnaire]
+    penalty_tier: T3
+
+  # --- Security, retention, accuracy, records, breach ----------------------
+  - id: R-9.1
+    ref: s.9(1)
+    area: security
+    title: Commission security standards
+    plain_text: Follow the Commission's security standards.
+    applies_to: both
+    check_types: [config]
+    penalty_tier: T2
+    commission_defined: true
+  - id: R-9.2a
+    ref: s.9(2)(a)
+    area: security
+    title: Protect storage locations
+    plain_text: Protect the places where personal data is stored.
+    applies_to: both
+    check_types: [config, questionnaire]
+    penalty_tier: T2
+  - id: R-9.2b
+    ref: s.9(2)(b)
+    area: security
+    title: Protect equipment
+    plain_text: Protect the equipment used to process personal data.
+    applies_to: both
+    check_types: [config, questionnaire]
+    penalty_tier: T2
+  - id: R-9.2c
+    ref: s.9(2)(c)
+    area: security
+    title: Reliable and competent personnel
+    plain_text: "Ensure personnel are reliable and competent: multi-factor authentication, access reviews, offboarding and training."
+    applies_to: both
+    check_types: [config, questionnaire]
+    penalty_tier: T2
+  - id: R-9.2d
+    ref: s.9(2)(d)
+    area: security
+    title: Secure transfer
+    plain_text: "Transfer data securely: TLS, no plain HTTP."
+    applies_to: both
+    check_types: [config, questionnaire]
+    penalty_tier: T2
+  - id: R-9.3
+    ref: s.9(3)
+    area: security
+    title: Processors meet security standards
+    plain_text: Ensure processors meet the security standards, through a contract and reviews.
+    applies_to: controller
+    check_types: [data]
+    penalty_tier: T2
+  - id: R-9.4
+    ref: s.9(4)
+    area: security
+    title: Processor liability
+    plain_text: A processor is independently liable for security.
+    applies_to: processor
+    check_types: [scope]
+    penalty_tier: T2
+  - id: R-10.1
+    ref: s.10(1)
+    area: retention
+    title: Retention limit
+    plain_text: Keep personal data no longer than necessary.
+    applies_to: controller
+    check_types: [data]
+    penalty_tier: T1
+  - id: R-10.2
+    ref: s.10(2)
+    area: retention
+    title: Deletion
+    plain_text: Destroy or delete personal data that is no longer needed.
+    applies_to: controller
+    check_types: [data, questionnaire]
+    penalty_tier: T1
+  - id: R-11
+    ref: s.11
+    area: retention
+    title: Accuracy
+    plain_text: Keep personal data accurate and up to date.
+    applies_to: controller
+    check_types: [questionnaire]
+    penalty_tier: T1
+  - id: R-12.1
+    ref: s.12(1)
+    area: governance
+    title: Records of processing
+    plain_text: Keep records of processing, of notices given and of requests received.
+    applies_to: controller
+    check_types: [data]
+    penalty_tier: T1
+  - id: R-12.2
+    ref: s.12(2)
+    area: governance
+    title: Format of records
+    plain_text: Keep the records in the format the Commission sets.
+    applies_to: controller
+    check_types: [config]
+    commission_defined: true
+  - id: R-12.3
+    ref: s.12(3)
+    area: governance
+    title: Informing the Commission
+    plain_text: Regularly inform the Commission about the types of data and processing.
+    applies_to: controller
+    check_types: [document]
+    commission_defined: true
+  - id: R-13.1
+    ref: s.13(1)
+    area: breach
+    title: Breach notification within 72 hours
+    plain_text: After a breach, notify the Commission and the people affected within 72 hours, where reasonably possible.
+    applies_to: controller
+    check_types: [questionnaire, clock]
+    penalty_tier: T3
+    deadline: 72h
+  - id: R-13.2
+    ref: s.13(2)
+    area: breach
+    title: Reasons for late notice
+    plain_text: A late breach notice needs a valid reason.
+    applies_to: controller
+    check_types: [questionnaire, clock]
+    penalty_tier: T1
+  - id: R-13.3
+    ref: s.13(3)
+    area: breach
+    title: Contents of a breach notice
+    plain_text: "The notice describes the nature of the breach, the categories and numbers of people and records, the DPO contact, the likely consequences and the measures taken."
+    applies_to: controller
+    check_types: [questionnaire, document]
+    penalty_tier: T1
+  - id: R-13.4
+    ref: s.13(4)
+    area: breach
+    title: Breach register
+    plain_text: Keep a record of all breaches.
+    applies_to: controller
+    check_types: [questionnaire, data]
+    penalty_tier: T1
+  - id: R-13.5
+    ref: s.13(5)
+    area: breach
+    title: Processor breach notice
+    plain_text: A processor notifies the controller and the Commission of a breach.
+    applies_to: processor
+    condition: "role in ['processor', 'both']"
+    check_types: [questionnaire]
+    penalty_tier: T1
+
+  # --- Children (condition: handles_children) ------------------------------
+  - id: R-14.1
+    ref: s.14(1)
+    area: children
+    title: The child's interests
+    plain_text: Protect the child's rights and interests.
+    applies_to: both
+    condition: handles_children
+    check_types: [attestation]
+    penalty_tier: T3
+  - id: R-14.2
+    ref: s.14(2)
+    area: children
+    title: Age verification and parental consent
+    plain_text: Verify age, and get a parent's or guardian's consent before processing.
+    applies_to: both
+    condition: handles_children
+    check_types: [questionnaire, data]
+    penalty_tier: T3
+    legal_review_note: The verification method is left to the Commission.
+  - id: R-14.4
+    ref: s.14(4)
+    area: children
+    title: No harmful processing
+    plain_text: Do not process a child's data in a way likely to harm the child.
+    applies_to: both
+    condition: handles_children
+    check_types: [attestation]
+    penalty_tier: T3
+  - id: R-14.5
+    ref: s.14(5)
+    area: children
+    title: No tracking or targeted ads
+    plain_text: No tracking, behavioural monitoring or targeted advertising aimed at children.
+    applies_to: both
+    condition: handles_children
+    check_types: [website, questionnaire]
+    penalty_tier: T3
+
+  # --- Sensitive and critical data -----------------------------------------
+  - id: R-15.1
+    ref: s.15(1)
+    area: sensitive
+    title: Conditions for sensitive data
+    plain_text: "Process sensitive or critical data only with explicit consent plus a listed condition (employment law, vital interests, medical purposes, legal proceedings, advice or rights, the administration of justice, a function under written law), or where the person made the data public."
+    applies_to: controller
+    condition: handles_sensitive or handles_critical
+    check_types: [data]
+    penalty_tier: T4
+    legal_review_note: The Bill's wording is ambiguous (see the s.15(2) drafting note). Tier T5 applies to critical data.
+
+  # --- Data subject rights -------------------------------------------------
+  - id: R-16.1
+    ref: s.16(1)
+    area: rights
+    title: Right of access
+    plain_text: Give people access to their data and confirm whether it is processed.
+    applies_to: controller
+    check_types: [questionnaire]
+  - id: R-17.1
+    ref: s.17(1)
+    area: rights
+    title: Access within 30 days
+    plain_text: Respond to an access request within 30 days.
+    applies_to: controller
+    check_types: [questionnaire, clock]
+    deadline: 30d
+  - id: R-17.2
+    ref: s.17(2)
+    area: rights
+    title: Notice when access is delayed
+    plain_text: If unable to comply, give written notice to the requester and the Commission before day 30.
+    applies_to: controller
+    check_types: [questionnaire, clock]
+  - id: R-17.3
+    ref: s.17(3)
+    area: rights
+    title: Extended access deadline
+    plain_text: Comply fully within 14 more days.
+    applies_to: controller
+    check_types: [clock]
+    deadline: 30d+14d
+  - id: R-18
+    ref: s.18
+    area: rights
+    title: Grounds for refusing access
+    plain_text: Refuse access only on the listed grounds.
+    applies_to: controller
+    check_types: [questionnaire]
+  - id: R-19
+    ref: s.19
+    area: rights
+    title: Right to correction
+    plain_text: Allow people to ask for their data to be corrected.
+    applies_to: controller
+    check_types: [questionnaire]
+  - id: R-20.1
+    ref: s.20(1)
+    area: rights
+    title: Correction within 30 days
+    plain_text: Correct within 30 days, and tell everyone the data was disclosed to in the last 12 months.
+    applies_to: controller
+    check_types: [questionnaire, clock]
+    deadline: 30d
+  - id: R-22
+    ref: s.22
+    area: rights
+    title: Refusing a correction
+    plain_text: Notify a refusal to correct within 30 days, to the requester and the Commission.
+    applies_to: controller
+    check_types: [questionnaire]
+    deadline: 30d
+  - id: R-23.1
+    ref: s.23(1)
+    area: rights
+    title: Withdrawal in writing
+    plain_text: Stop processing when consent is withdrawn in writing.
+    applies_to: controller
+    check_types: [questionnaire]
+    penalty_tier: T2
+  - id: R-25.1
+    ref: s.25(1)
+    area: rights
+    title: Damage or distress
+    plain_text: On notice, stop processing that causes substantial unwarranted damage or distress, and reply within 21 days.
+    applies_to: controller
+    check_types: [questionnaire, clock]
+    deadline: 21d
+  - id: R-26.1
+    ref: s.26(1)
+    area: rights
+    title: Erasure within 14 days
+    plain_text: Erase data on a valid request within 14 days.
+    applies_to: controller
+    check_types: [questionnaire, clock]
+    deadline: 14d
+  - id: R-26.2
+    ref: s.26(2)
+    area: rights
+    title: Erasing published data
+    plain_text: If the data was made public, tell processors to erase copies and links.
+    applies_to: controller
+    check_types: [questionnaire]
+  - id: R-27
+    ref: s.27
+    area: rights
+    title: Nomination
+    plain_text: Let people nominate someone to act for them after death or disability.
+    applies_to: controller
+    check_types: [questionnaire]
+    commission_defined: true
+  - id: R-28.1
+    ref: s.28(1)
+    area: rights
+    title: Grievance channel
+    plain_text: Provide a written grievance channel and handle complaints promptly.
+    applies_to: controller
+    check_types: [questionnaire, website, policy]
+  - id: R-29.1
+    ref: s.29(1)
+    area: rights
+    title: Data portability
+    plain_text: Provide people's data in a machine-readable format on request.
+    applies_to: controller
+    check_types: [questionnaire]
+  - id: R-29.4
+    ref: s.29(4)
+    area: rights
+    title: Automated decisions
+    plain_text: Make no solely automated decisions with legal or similarly significant effects without explicit consent.
+    applies_to: controller
+    condition: uses_automated_decisions
+    check_types: [data]
+  - id: R-29.5
+    ref: s.29(5)
+    area: rights
+    title: Information on automated decisions
+    plain_text: Explain automated decisions and offer human review.
+    applies_to: controller
+    condition: uses_automated_decisions
+    check_types: [questionnaire]
+
+  # --- Transfers ------------------------------------------------------------
+  - id: R-30
+    ref: s.30
+    area: transfer
+    title: Authorised recipients only
+    plain_text: Do not transfer personal data to an unauthorised person or system.
+    applies_to: both
+    condition: sends_data_abroad or handles_critical
+    check_types: [data]
+    penalty_tier: T3
+  - id: R-31.1
+    ref: s.31(1)
+    area: transfer
+    title: Transfers of non-critical data
+    plain_text: Send non-critical data abroad only to a country with an adequate regime, plus explicit consent where it applies.
+    applies_to: controller
+    condition: sends_data_abroad or handles_critical
+    check_types: [data]
+    penalty_tier: T3
+    commission_defined: true
+    legal_review_note: The adequacy list is left to the Commission.
+  - id: R-31.2
+    ref: s.31(2)
+    area: transfer
+    title: Critical data stays in Pakistan
+    plain_text: Process critical personal data only on servers located in Pakistan.
+    applies_to: both
+    condition: handles_critical
+    check_types: [config, data]
+    penalty_tier: T5
+    legal_review_note: Narrowed from the transfers group condition, because the duty concerns critical data only.
+  - id: R-32.1
+    ref: s.32(1)
+    area: transfer
+    title: Transfers without adequacy
+    plain_text: Without adequacy, transfer only under a contract, explicit consent, an international obligation, or the Commission's permission.
+    applies_to: controller
+    condition: sends_data_abroad or handles_critical
+    check_types: [document]
+    penalty_tier: T3
+
+  # --- Regulator -------------------------------------------------------------
+  - id: R-41
+    ref: s.41
+    area: governance
+    title: Commission information requests
+    plain_text: Answer the Commission's requests for information.
+    applies_to: both
+    check_types: [questionnaire]
+  - id: R-50.2
+    ref: s.50(2)
+    area: governance
+    title: Enforcement notices
+    plain_text: Answer an enforcement notice within 15 days.
+    applies_to: both
+    check_types: [questionnaire]
+    deadline: 15d
+  - id: R-53
+    ref: s.53
+    area: security
+    title: Security measures after commencement
+    plain_text: Adopt the security measures within 6 months of the Act's commencement.
+    applies_to: both
+    check_types: [clock]
+    penalty_tier: T2
+    deadline: 6mo
+    legal_review_note: The clock starts from the framework's effective date; pending_commission while it is unknown.
+  - id: R-40.2c
+    ref: s.40(2)(c)
+    area: governance
+    title: Commission compliance framework
+    plain_text: Prepare for the Commission's compliance framework, such as data protection impact assessments and data audits.
+    applies_to: both
+    check_types: [document]
+    commission_defined: true

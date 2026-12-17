@@ -6,7 +6,7 @@ from apps.tenancy.models import Tenant
 
 def check_storage_encryption(tenant: Tenant, resource: Resource) -> tuple[str, dict[str, Any]]:
     """
-    T-SEC-STORAGE-ENCRYPT (PDPB s.9(2)(a)):
+    T-CLD-S3-ENC (PDPB s.9(2)(a)):
     Verifies storage buckets (e.g. S3) have server-side encryption enabled at rest.
     """
     if resource.type != "storage":
@@ -29,7 +29,7 @@ def check_storage_encryption(tenant: Tenant, resource: Resource) -> tuple[str, d
 
 def check_storage_no_public(tenant: Tenant, resource: Resource) -> tuple[str, dict[str, Any]]:
     """
-    T-SEC-STORAGE-NO-PUBLIC (PDPB s.9(2)(a)):
+    T-CLD-S3-PUBLIC (PDPB s.9(2)(a)):
     Verifies storage buckets strictly block public read and write access.
     """
     if resource.type != "storage":
@@ -50,7 +50,7 @@ def check_storage_no_public(tenant: Tenant, resource: Resource) -> tuple[str, di
 
 def check_database_encryption(tenant: Tenant, resource: Resource) -> tuple[str, dict[str, Any]]:
     """
-    T-SEC-DB-ENCRYPT (PDPB s.9(2)(a)):
+    T-CLD-RDS-ENC (PDPB s.9(2)(a)):
     Verifies database storage volume and backups are encrypted at rest.
     """
     if resource.type != "database":
@@ -72,7 +72,7 @@ def check_database_encryption(tenant: Tenant, resource: Resource) -> tuple[str, 
 
 def check_mfa_enforcement(tenant: Tenant, resource: Resource) -> tuple[str, dict[str, Any]]:
     """
-    T-ID-MFA-ENFORCED (PDPB s.9(2)(c)):
+    T-IDP-MFA-ALL (PDPB s.9(2)(c)):
     Ensures employee identity accounts enforce Multi-Factor Authentication.
     """
     if resource.type != "user_account":
@@ -93,7 +93,7 @@ def check_mfa_enforcement(tenant: Tenant, resource: Resource) -> tuple[str, dict
 
 def check_offboarding(tenant: Tenant, resource: Resource) -> tuple[str, dict[str, Any]]:
     """
-    T-ID-OFFBOARDING (PDPB s.9(2)(c)):
+    T-IDP-INACTIVE-90 (PDPB s.9(2)(c)):
     Verifies that inactive user accounts (> 90 days without login) are deactivated.
     """
     if resource.type != "user_account":
@@ -119,7 +119,7 @@ def check_offboarding(tenant: Tenant, resource: Resource) -> tuple[str, dict[str
 
 def check_laptop_disk_encryption(tenant: Tenant, resource: Resource) -> tuple[str, dict[str, Any]]:
     """
-    T-DEV-DISK-ENCRYPT (PDPB s.9(2)(b)):
+    T-DEV-DISK-ENC (PDPB s.9(2)(b)):
     Ensures employee laptops/workstations have full disk encryption enabled (FileVault/BitLocker).
     """
     if resource.type != "device":
@@ -140,7 +140,7 @@ def check_laptop_disk_encryption(tenant: Tenant, resource: Resource) -> tuple[st
 
 def check_laptop_screen_lock(tenant: Tenant, resource: Resource) -> tuple[str, dict[str, Any]]:
     """
-    T-DEV-SCREEN-LOCK (PDPB s.9(2)(b)):
+    T-DEV-SCREENLOCK (PDPB s.9(2)(b)):
     Ensures workstations lock screen automatically after inactivity.
     """
     if resource.type != "device":

@@ -12,10 +12,13 @@ interface TopNavProps {
 
 const NAV_ITEMS = [
   { to: '/', key: 'nav.assessment', fallback: 'Assessment checklist', end: true },
+  { to: '/onboarding', key: 'nav.onboarding', fallback: 'Scope', end: false },
+  { to: '/questionnaire', key: 'nav.questionnaire', fallback: 'Questionnaire', end: false },
   { to: '/integrations', key: 'nav.integrations', fallback: 'Connectors & Assets', end: false },
   { to: '/gaps', key: 'nav.gaps', fallback: 'Gaps & tasks', end: false },
   { to: '/evidence', key: 'nav.evidence', fallback: 'Evidence vault', end: false },
   { to: '/reports', key: 'nav.reports', fallback: 'Reports', end: false },
+  { to: '/rulebook', key: 'nav.rulebook', fallback: 'Rulebook', end: false },
 ];
 
 export const TopNav: React.FC<TopNavProps> = ({ me, onSignOut }) => {
