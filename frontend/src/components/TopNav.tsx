@@ -12,6 +12,7 @@ interface TopNavProps {
 
 const NAV_ITEMS = [
   { to: '/', key: 'nav.assessment', fallback: 'Assessment checklist', end: true },
+  { to: '/dashboard', key: 'nav.dashboard', fallback: 'Dashboard', end: false },
   { to: '/onboarding', key: 'nav.onboarding', fallback: 'Scope', end: false },
   { to: '/questionnaire', key: 'nav.questionnaire', fallback: 'Questionnaire', end: false },
   { to: '/integrations', key: 'nav.integrations', fallback: 'Connectors & Assets', end: false },
@@ -23,6 +24,7 @@ const NAV_ITEMS = [
   { to: '/requests', key: 'nav.requests', fallback: 'Requests', end: false },
   { to: '/evidence', key: 'nav.evidence', fallback: 'Evidence vault', end: false },
   { to: '/reports', key: 'nav.reports', fallback: 'Reports', end: false },
+  { to: '/alerts', key: 'nav.alerts', fallback: 'Alerts', end: false },
   { to: '/rulebook', key: 'nav.rulebook', fallback: 'Rulebook', end: false },
 ];
 

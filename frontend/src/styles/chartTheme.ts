@@ -11,4 +11,12 @@ export const chartTheme = {
   tooltipBorder: '#E8E8E4', // --color-border
   tooltipRadius: 12,
   fontSize: 12,
+  // Result colours (--color-met, --color-partial, --color-gap, --color-not-assessed, --color-lavender-light)
+  status: {
+    pass: '#2A7A4B',
+    partial: '#94590A',
+    fail: '#B42F2B',
+    needs_evidence: '#5E6A71',
+    pending_commission: '#BDBBFA',
+  },
 } as const;

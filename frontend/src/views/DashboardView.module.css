@@ -1,0 +1,45 @@
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-4, 16px);
+  margin-block: var(--space-4, 16px);
+}
+
+.tile {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.tileLabel,
+.tileNote {
+  color: var(--color-body);
+  font-size: 0.875rem;
+}
+
+.tileValue {
+  color: var(--color-heading);
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+.section {
+  margin-block-start: 24px;
+}
+
+.chart {
+  height: 320px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.clockList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}

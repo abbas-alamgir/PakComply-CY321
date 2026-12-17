@@ -492,6 +492,38 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/assessments/{id}/report:
+    post:
+      operationId: assessments_report_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - assessments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReportRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReportRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+          description: ''
   /api/v1/audit-log:
     get:
       operationId: audit_log_list
@@ -963,6 +995,21 @@ paths:
         (BUILD_SPEC 10.1).
       tags:
       - checklist
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/dashboard:
+    get:
+      operationId: dashboard_retrieve
+      tags:
+      - dashboard
       security:
       - sessionAuth: []
       responses:
@@ -1878,6 +1925,44 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PolicyAnalysis'
+          description: ''
+  /api/v1/reports:
+    get:
+      operationId: reports_list
+      tags:
+      - reports
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Report'
+          description: ''
+  /api/v1/reports/{id}/download:
+    get:
+      operationId: reports_download_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - reports
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/v1/requests:
     get:
@@ -3485,6 +3570,14 @@ components:
         * `saas` - SaaS
         * `paper` - Paper
         * `other` - Other
+    LanguageEnum:
+      enum:
+      - en
+      - ur
+      type: string
+      description: |-
+        * `en` - English
+        * `ur` - Urdu
     LegalBasisEnum:
       enum:
       - consent
@@ -4567,6 +4660,74 @@ components:
       - name
       - organisation_name
       - password
+    Report:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        assessment:
+          type: string
+          format: uuid
+          readOnly: true
+        language:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ReportStatusEnum'
+          readOnly: true
+        sha256:
+          type: string
+          readOnly: true
+        size_bytes:
+          type: integer
+          readOnly: true
+        page_count:
+          type: integer
+          readOnly: true
+        error:
+          type: string
+          readOnly: true
+        created_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - assessment
+      - created_at
+      - created_by
+      - error
+      - id
+      - language
+      - page_count
+      - sha256
+      - size_bytes
+      - status
+    ReportRequest:
+      type: object
+      properties:
+        language:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          default: en
+    ReportStatusEnum:
+      enum:
+      - pending
+      - ready
+      - failed
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `ready` - Ready
+        * `failed` - Failed
     Request:
       type: object
       properties:

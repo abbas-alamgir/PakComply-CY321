@@ -20,7 +20,8 @@
     "inventory": "Inventory",
     "policy": "Privacy notice",
     "breaches": "Breaches",
-    "requests": "Requests"
+    "requests": "Requests",
+    "alerts": "Alerts"
   },
   "common": {
     "close": "Close",
@@ -59,7 +60,10 @@
   "severity": {
     "high": "High",
     "medium": "Medium",
-    "low": "Low"
+    "low": "Low",
+    "info": "Info",
+    "warning": "Warning",
+    "critical": "Critical"
   },
   "area": {
     "processing": "Data processing and lawfulness",
@@ -156,11 +160,23 @@
   },
   "reports": {
     "title": "Compliance reports",
-    "description": "Generate auditable compliance evaluation summaries.",
+    "description": "PDF reports of an assessment in English or Urdu, each stored with its SHA-256 fingerprint.",
     "scoreLabel": "Compliance degree",
     "generateButton": "Generate report",
     "emptyTitle": "No reports generated",
-    "emptyDesc": "Generate an assessment report for internal review or regulatory readiness audit."
+    "emptyDesc": "Generate an assessment report for internal review or regulatory readiness audit.",
+    "generate": "Generate a report",
+    "generating": "Generating…",
+    "language": "Language",
+    "needAssessment": "Start an assessment first.",
+    "trend": "Readiness across assessments",
+    "trendLabel": "Line chart of readiness percentage by assessment date",
+    "noAccess": "Your role cannot view reports.",
+    "none": "No reports yet.",
+    "created": "Created",
+    "fingerprint": "SHA-256",
+    "download": "Download",
+    "pages": "{{n}} pages"
   },
   "error": {
     "defaultTitle": "Request failed",
@@ -658,5 +674,43 @@
     "extended": "Extended",
     "completed": "Completed",
     "refused": "Refused"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "description": "Your readiness against the draft Bill, top risks and open deadlines.",
+    "noAccess": "Your role cannot view the dashboard.",
+    "readiness": "Readiness",
+    "weighted": "Weighted score",
+    "openFindings": "Open findings",
+    "mismatches": "Mismatches",
+    "devices": "Devices encrypted",
+    "stale": "{{n}} stale",
+    "noAssessment": "Start and evaluate an assessment to see your scores.",
+    "byChapter": "Requirement status by chapter",
+    "chartLabel": "Stacked bar chart of requirement status by chapter. The same numbers are in the findings list.",
+    "topRisks": "Top 10 risks",
+    "noRisks": "No open findings.",
+    "deadlines": "Open breaches and requests",
+    "noDeadlines": "Nothing open.",
+    "integrations": "Integration health",
+    "noIntegrations": "No connectors set up.",
+    "neverRun": "Never run"
+  },
+  "alerts": {
+    "title": "Alerts",
+    "description": "Deadline clocks, failing checks, mismatches, stale devices, connector errors and expiring evidence.",
+    "none": "No alerts.",
+    "markRead": "Mark read",
+    "markReadFor": "Mark read: {{title}}",
+    "emailPrefs": "Email me about",
+    "emailHint": "Emails are sent only when the server has email set up."
+  },
+  "alertType": {
+    "clock": "Deadline clock",
+    "check_failed": "Check failed",
+    "mismatch": "Mismatch",
+    "device_stale": "Stale device",
+    "connector_error": "Connector error",
+    "evidence_expiring": "Evidence expiring"
   }
 }
