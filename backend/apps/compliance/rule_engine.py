@@ -227,6 +227,10 @@ def evaluate(assessment: Assessment, now=None) -> EvaluationSummary:
             )
             m.source_test_results.set(results)
             mismatch_count += 1
+            from apps.privacy_ops.alerts import raise_alert
+            raise_alert(tenant.pk, 'mismatch', f'mismatch:{assessment.pk}:{q.code}',
+                        title=f'{q.code}: the answer claims more than {m.observed_summary[:80]} shows',
+                        object_type='mismatch', object_id=str(m.pk))
 
         if ev.status in risk.NOT_PASSING:
             templates = list(req.recommendation_templates.all())

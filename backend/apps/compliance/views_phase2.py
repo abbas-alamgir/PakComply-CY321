@@ -225,6 +225,8 @@ class EvaluateView(APIView):
         from apps.privacy_ops.clocks import check_clocks
         check_clocks(assessment.tenant)
         summary = rule_engine.evaluate(assessment)
+        from apps.privacy_ops import system_alerts
+        system_alerts.scan(assessment.tenant)
         audit.record(request, 'assessment_evaluated', obj=assessment,
                      details={'findings': summary.findings, 'failing': summary.failing})
         return Response({
@@ -241,11 +243,10 @@ class FindingListView(APIView):
 
     @extend_schema(operation_id='assessment_findings', responses=FindingSerializer(many=True))
     def get(self, request, pk):
+        from apps.reporting.queries import ranked_findings
         assessment = _assessment(request, pk)
-        qs = (Finding.objects.for_tenant(request.user.tenant_id).filter(assessment=assessment)
-              .select_related('requirement', 'recommendation').order_by('-risk_score', 'requirement__order'))
-        if request.query_params.get('all') != 'true':
-            qs = qs.exclude(status='pass')
+        qs = ranked_findings(request.user.tenant_id, assessment,
+                             include_pass=request.query_params.get('all') == 'true')
         return Response(FindingSerializer(qs, many=True).data)
 
 

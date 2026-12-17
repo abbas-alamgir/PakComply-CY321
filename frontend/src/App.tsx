@@ -29,6 +29,8 @@ const InventoryView = lazy(() => import('./views/InventoryView').then((m) => ({ 
 const PolicyView = lazy(() => import('./views/PolicyView').then((m) => ({ default: m.PolicyView })));
 const BreachesView = lazy(() => import('./views/BreachesView').then((m) => ({ default: m.BreachesView })));
 const RequestsView = lazy(() => import('./views/RequestsView').then((m) => ({ default: m.RequestsView })));
+const DashboardView = lazy(() => import('./views/DashboardView').then((m) => ({ default: m.DashboardView })));
+const AlertsView = lazy(() => import('./views/AlertsView').then((m) => ({ default: m.AlertsView })));
 const ChecklistView = lazy(() => import('./views/ChecklistView').then((m) => ({ default: m.ChecklistView })));
 const RulebookView = lazy(() => import('./views/RulebookView').then((m) => ({ default: m.RulebookView })));
 
@@ -125,6 +127,8 @@ const AppShell: React.FC<{ me: Me }> = ({ me }) => {
           <Route path="/integrations" element={<IntegrationsView currentRole={currentRole} />} />
           <Route path="/gaps" element={<GapsView currentRole={currentRole} currentUserId={me.id} />} />
           <Route path="/checklist" element={<ChecklistView />} />
+          <Route path="/dashboard" element={<DashboardView />} />
+          <Route path="/alerts" element={<AlertsView currentRole={currentRole} />} />
           <Route path="/inventory" element={<InventoryView currentRole={currentRole} />} />
           <Route path="/policy" element={<PolicyView currentRole={currentRole} />} />
           <Route path="/breaches" element={<BreachesView currentRole={currentRole} />} />
