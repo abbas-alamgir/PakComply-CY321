@@ -13,15 +13,16 @@ It connects read-only to cloud, identity and device systems, runs automated secu
 
 ## Project status
 
-The full plan is in [docs/BUILD_SPEC.md](docs/BUILD_SPEC.md) (phases 0–9). Progress is tracked in [docs/PHASE0_HANDOFF.md](docs/PHASE0_HANDOFF.md) and [docs/PHASE1_HANDOFF.md](docs/PHASE1_HANDOFF.md).
+The full plan is in [docs/BUILD_SPEC.md](docs/BUILD_SPEC.md) (phases 0–9). Progress is tracked in [docs/PHASE0_HANDOFF.md](docs/PHASE0_HANDOFF.md) [docs/PHASE1_HANDOFF.md](docs/PHASE1_HANDOFF.md) and [docs/PHASE2_HANDOFF.md](docs/PHASE2_HANDOFF.md). How the rule engine, risk scoring and evidence vault work: [docs/architecture.md](docs/architecture.md).
 
 | Phase | Scope | Status |
 |---|---|---|
 | 0. Foundation and repairs | Auth + MFA, roles, tenancy, PostgreSQL row-level security, audit log, safe condition evaluator, Vite proxy, CI | Built. Waiting for the first green CI run, which is the first time the row-level security tests run on PostgreSQL. |
 | 1. Rulebook, scoping, questionnaire | YAML rulebook loader, onboarding, bilingual questionnaire, assessments, Rulebook page | Built. Waiting for green CI. |
-| 2–9 | Rule engine, privacy operations, reports, agent, connectors, auditor portal, hardening | Not started |
+| 2. Rule engine, risk, evidence | Findings ranked by risk, recommendations, tasks, exceptions, checklist, evidence upload, documents | Built. Waiting for green CI. |
+| 3–9 | Inventory, privacy operations, reports, agent, connectors, auditor portal, hardening | Not started |
 
-Sign-in, registration, MFA, invites, password reset, onboarding (scope), the questionnaire and the Rulebook page use the real Django API. The older dashboard screens (assessment checklist, gaps, evidence, reports, integrations) still show mock data in development until their endpoints are built in Phase 2.
+Sign-in, registration, MFA, invites, password reset, onboarding (scope), the questionnaire and the Rulebook page use the real Django API. The Findings, Checklist and Evidence pages also use the real API. The Overview, Reports and Integrations screens still show mock data in development until Phases 5 and 7.
 
 ## Tech stack
 
@@ -132,6 +133,9 @@ Everything is under `/api/v1/`. Interactive docs: http://localhost:8000/api/v1/d
 | Organisation | `org`, `users` (+ `deactivate`), `invites` (+ `revoke`), `audit-log` |
 | Scoping | `GET`/`PUT org/scope`, `GET org/applicable-rules` |
 | Rules | `GET rulebook` (definitions, drafting notes), `GET rules` (`?area=`, `?applicable=true`), `GET rules/{rule_id}` |
+| Results | `POST assessments/{id}/evaluate`, `GET assessments/{id}/findings` (`?all=true`), `.../mismatches`, `.../recommendations`, `GET checklist` |
+| Work | `GET`/`POST tasks`, `GET`/`PATCH tasks/{id}`, `GET`/`POST exceptions`, `POST exceptions/{id}/approve` |
+| Evidence and documents | `GET`/`POST evidence` (multipart), `GET evidence/{id}`, `GET evidence/{id}/download` (5-minute link); `GET`/`POST documents`, `GET`/`PATCH`/`DELETE documents/{id}` (drafts only), `POST documents/{id}/approve`, `POST documents/{id}/accept` |
 | Assessments | `GET`/`POST assessments`, `GET assessments/{id}`, `POST assessments/{id}/complete`, `GET assessments/{id}/questions`, `PUT assessments/{id}/answers/{question_code}` |
 | Platform | `status/`, `categories/` |
 
@@ -162,7 +166,7 @@ To run the row-level security tests locally, start `docker compose up -d` and ru
 
 ## Known issues
 
-- The older dashboard screens show mock data until their endpoints exist (Phase 2), and their TypeScript types do not match the backend models yet (spec Section 18).
+- The Overview, Reports and Integrations screens show mock data until their endpoints exist (Phases 5 and 7), and their TypeScript types do not match the backend models yet (spec Section 18).
 - Every rule is marked "Unverified" until someone checks it against the Bill text in `docs/legal/` (spec Section 7.1). The Urdu questionnaire text needs review by a native speaker.
 - Connectors return sample data (spec Section 18; real connectors in Phase 7).
 - Tenant deletion with evidence purge (spec Section 13.9) is not built. On PostgreSQL the append-only trigger blocks deleting a tenant that has evidence or audit-log rows; on SQLite there is no trigger, and the delete cascades.

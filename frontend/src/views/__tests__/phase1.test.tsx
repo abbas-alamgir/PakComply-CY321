@@ -342,7 +342,7 @@ describe('QuestionnaireView', () => {
     const group = await screen.findByRole('group', { name: /multi-factor authentication/i });
     fireEvent.click(within(group).getByRole('radio', { name: /^yes$/i }));
 
-    expect(await screen.findByLabelText(/needs evidence/i)).toBeInTheDocument();
+    expect(await screen.findByLabelText(/^needs evidence$/i)).toBeInTheDocument();
     expect(body).toEqual({ value: 'yes', comment: '' });
     expect(screen.getByText(/1 of 2 questions answered/i)).toBeInTheDocument();
     expect(within(group).getByRole('radio', { name: /^yes$/i })).toBeChecked();
@@ -536,5 +536,31 @@ describe('RulebookView', () => {
     await screen.findByText('Access control');
     await waitFor(() => expect(screen.getByText(/1 of 2 rules/i)).toBeInTheDocument());
     expect(await seriousViolations(container)).toEqual([]);
+  });
+});
+
+describe('QuestionnaireView evidence', () => {
+  it('attaches evidence to an answer that needs it', async () => {
+    const a = assessment();
+    let body = '';
+    let answered = question({
+      answer: { value: 'yes', comment: '', answered_at: '2026-12-17T10:00:00Z', answered_by_name: 'Ayesha', result_status: 'needs_evidence' },
+    });
+    server.use(
+      csrf,
+      http.get(`${API}/assessments`, () => HttpResponse.json([a])),
+      http.get(`${API}/assessments/${a.id}/questions`, () => HttpResponse.json(payload([answered, breachQuestion], 1))),
+      http.post(`${API}/evidence`, async ({ request }) => {
+        body = await request.text();
+        answered = question({ answer: { ...answered.answer!, result_status: 'pass' } });
+        return HttpResponse.json({ id: 'e1' }, { status: 201 });
+      }),
+    );
+    renderWith(<QuestionnaireView currentRole="admin" />);
+    const input = await screen.findByLabelText(/attach evidence to turn/i);
+    fireEvent.change(input, { target: { files: [new File(['%PDF-1.4'], 'mfa.pdf')] } });
+    expect(await screen.findByLabelText(/^pass$/i)).toBeInTheDocument();
+    expect(body).toMatch(/name="question_code"\r\n\r\nQ-SEC-01/);
+    expect(body).toContain(a.id);
   });
 });

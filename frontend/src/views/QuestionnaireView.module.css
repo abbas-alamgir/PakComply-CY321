@@ -205,3 +205,13 @@
     padding: var(--space-5);
   }
 }
+
+.attach {
+  font-size: var(--text-ui);
+  color: var(--color-heading);
+}
+
+.attach input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}

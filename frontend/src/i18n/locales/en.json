@@ -6,16 +6,17 @@
   },
   "nav": {
     "dashboard": "Dashboard",
-    "assessment": "Assessment checklist",
+    "assessment": "Overview",
     "integrations": "Connectors & Assets",
-    "gaps": "Gaps & tasks",
+    "gaps": "Findings",
     "evidence": "Evidence vault",
     "processing": "Processing activities",
     "reports": "Reports",
     "audit": "Audit log",
     "onboarding": "Scope",
     "questionnaire": "Questionnaire",
-    "rulebook": "Rulebook"
+    "rulebook": "Rulebook",
+    "checklist": "Checklist"
   },
   "common": {
     "close": "Close",
@@ -125,7 +126,7 @@
   },
   "evidence": {
     "title": "Evidence vault",
-    "description": "Maintain verifiable compliance documentation, encryption policies, and consent records.",
+    "description": "Write-once evidence with SHA-256 fingerprints, plus the policies and procedures your staff must accept.",
     "fileName": "File name",
     "fileSize": "Size",
     "version": "Version",
@@ -133,7 +134,21 @@
     "linkedRequirements": "Linked requirements",
     "uploadButton": "Upload evidence",
     "emptyTitle": "No evidence uploaded",
-    "emptyDesc": "Upload policies, architecture diagrams, or audit proofs to support assessment claims."
+    "emptyDesc": "Upload policies, screenshots or audit records to support your answers.",
+    "uploadTitle": "Upload evidence",
+    "uploadHint": "PDF, PNG, JPEG or Word, up to 20 MB. Evidence is kept unchanged with its SHA-256 fingerprint; it cannot be edited or deleted.",
+    "chooseFile": "Choose a file to upload.",
+    "file": "File",
+    "titleLabel": "Title",
+    "control": "Control code (optional)",
+    "uploading": "Uploading…",
+    "listTitle": "Stored evidence",
+    "linked": "Linked to",
+    "captured": "Captured",
+    "keepUntil": "Kept until",
+    "fingerprint": "SHA-256",
+    "download": "Download",
+    "downloadFor": "Download {{name}}"
   },
   "reports": {
     "title": "Compliance reports",
@@ -362,7 +377,9 @@
       "children": "Children",
       "sensitive": "Sensitive and critical data",
       "transfers": "Transfers"
-    }
+    },
+    "attachNeeded": "Attach evidence to turn \"needs evidence\" into a pass",
+    "attach": "Attach more evidence"
   },
   "rulebook": {
     "title": "Rulebook",
@@ -413,6 +430,94 @@
       "questions": "Questions",
       "controls": "Controls",
       "verification": "Verification"
+    }
+  },
+  "findings": {
+    "title": "Findings and tasks",
+    "description": "Gaps ranked by risk, with what to do about each one. Evaluate again after answering questions or uploading evidence.",
+    "evaluate": "Evaluate now",
+    "evaluating": "Evaluating…",
+    "evaluated": "{{findings}} rules checked: {{failing}} failing, {{tasks}} new tasks.",
+    "noAssessment": "No assessment yet",
+    "noAssessmentDesc": "Start the questionnaire, then evaluate it to see your gaps.",
+    "scoresLabel": "Scores",
+    "readiness": "Readiness: applicable rules passing",
+    "weighted": "Risk-weighted score",
+    "open": "Open findings",
+    "emptyTitle": "No findings yet",
+    "notEvaluated": "Evaluate the assessment to rank your gaps.",
+    "allPassing": "Every applicable rule is passing.",
+    "ranked": "Ranked findings",
+    "rule": "Rule",
+    "status": "Status",
+    "risk": "Risk",
+    "whatToDo": "What to do",
+    "mismatch": "Answer contradicts a check",
+    "recMeta": "{{priority}} · fix within {{days}} days · {{ref}}",
+    "band": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "critical": "Critical"
+    },
+    "tasks": "Remediation tasks",
+    "myTasks": "My tasks",
+    "noTasks": "No tasks. Failing findings create them automatically.",
+    "task": "Task",
+    "owner": "Owner",
+    "due": "Due",
+    "priorityLabel": "Priority",
+    "unassigned": "Unassigned",
+    "taskStatusFor": "Status of {{title}}",
+    "priority": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "taskStatus": {
+      "open": "Open",
+      "in_progress": "In progress",
+      "done": "Done",
+      "accepted_risk": "Accepted risk"
+    }
+  },
+  "checklist": {
+    "title": "Checklist",
+    "description": "The controls that cover the rules that apply to you, grouped by area, with owners, due dates and evidence.",
+    "noAccess": "Your role cannot view the checklist.",
+    "notEvaluated": "Evaluate your assessment on the Findings page to see each control’s status.",
+    "control": "Control",
+    "evidence": "Evidence",
+    "counts": "{{evidence}} files · {{documents}} documents"
+  },
+  "documents": {
+    "title": "Documents and policies",
+    "add": "Add a document",
+    "titleRequired": "Enter a title.",
+    "type": "Type",
+    "version": "Version",
+    "requiresAcceptance": "Staff must read and accept it",
+    "save": "Save as draft",
+    "empty": "No documents yet.",
+    "statusLabel": "Status",
+    "accepted": "Accepted by",
+    "approve": "Approve",
+    "approveFor": "Approve {{title}}",
+    "accept": "I have read and accept it",
+    "acceptFor": "I have read and accept {{title}}",
+    "youAccepted": "You accepted this",
+    "types": {
+      "policy": "Policy",
+      "notice": "Notice",
+      "procedure": "Procedure",
+      "contract": "Contract",
+      "training": "Training",
+      "report": "Report"
+    },
+    "status": {
+      "draft": "Draft",
+      "approved": "Approved",
+      "retired": "Retired"
     }
   }
 }
