@@ -62,9 +62,9 @@ class TestEnginePipelineTests(TestCase):
         self.assertGreater(summary["fail"], 0)
         self.assertGreater(summary["tasks_created"], 0)
 
-        self.assertTrue(self._failed("T-SEC-STORAGE-ENCRYPT"))
-        self.assertTrue(self._failed("T-ID-MFA-ENFORCED"))
-        self.assertTrue(self._failed("T-DEV-DISK-ENCRYPT"))
+        self.assertTrue(self._failed("T-CLD-S3-ENC"))
+        self.assertTrue(self._failed("T-IDP-MFA-ALL"))
+        self.assertTrue(self._failed("T-DEV-DISK-ENC"))
         self.assertTrue(self._failed("T-XB-01"))
 
         # Automatic Task creation on test failure

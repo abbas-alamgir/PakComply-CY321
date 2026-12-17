@@ -16,7 +16,7 @@ class RequirementAdmin(admin.ModelAdmin):
         'id', 'framework', 'ref', 'title', 'area', 'severity', 'applies_to', 'deadline_spec', 'commission_defined',
     )
     list_filter = ('framework', 'area', 'severity', 'applies_to', 'commission_defined')
-    search_fields = ('id', 'ref', 'title', 'summary')
+    search_fields = ('id', 'ref', 'title', 'plain_text')
 
 
 @admin.register(Control)

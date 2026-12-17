@@ -254,6 +254,11 @@ SPECTACULAR_SETTINGS = {
     'SWAGGER_UI_DIST': 'SIDECAR',
     'SWAGGER_UI_FAVICON_HREF': 'SIDECAR',
     'REDOC_DIST': 'SIDECAR',
+    # Tenant.role (controller/processor) and User.role (admin/dpo/...) share a field name.
+    'ENUM_NAME_OVERRIDES': {
+        'OrgRoleEnum': 'apps.tenancy.models.Tenant.ROLE_CHOICES',
+        'UserRoleEnum': 'apps.tenancy.models.User.ROLE_CHOICES',
+    },
 }
 
 # CORS: only the configured frontend origins, with cookies.

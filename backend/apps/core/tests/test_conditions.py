@@ -73,7 +73,7 @@ class RequirementConditionTests(TestCase):
     def _requirement(self, condition):
         return Requirement(
             id='R-TEST', framework=self.framework, ref='s.0', section='s.0', title='Test',
-            summary='Test', applies_to='both', condition_expr=condition,
+            plain_text='Test', applies_to='both', condition_expr=condition,
         )
 
     def test_invalid_condition_is_rejected_on_save(self):

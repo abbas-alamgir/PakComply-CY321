@@ -25,6 +25,7 @@ const makeMe = (overrides: Partial<Me> = {}): Me => ({
     sector: '',
     size: '',
     approx_data_subjects: '',
+    onboarded_at: '2026-01-01T00:00:00Z',
     created_at: '2026-01-01T00:00:00Z',
   },
   mfa_enabled: true,

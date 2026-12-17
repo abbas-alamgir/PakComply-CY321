@@ -1,0 +1,34 @@
+# Global data categories (BUILD_SPEC 6.5). Organisations can add their own.
+# data_class: ordinary | sensitive (s.2(kk)) | critical (s.2(g))
+#
+# Which data is "critical" is for the Commission to decide. The one critical
+# entry below is a placeholder an organisation assigns when a regulator has
+# told it that data is critical.
+
+categories:
+  - {code: name, name: Name, name_ur: نام, data_class: ordinary}
+  - {code: contact_email, name: Email address, name_ur: ای میل ایڈریس, data_class: ordinary}
+  - {code: contact_phone, name: Phone number, name_ur: فون نمبر, data_class: ordinary}
+  - {code: postal_address, name: Postal address, name_ur: ڈاک کا پتہ, data_class: ordinary}
+  - {code: date_of_birth, name: Date of birth or age, name_ur: تاریخِ پیدائش یا عمر, data_class: ordinary}
+  - {code: photo, name: Photograph or video, name_ur: تصویر یا ویڈیو, data_class: ordinary}
+  - {code: employment, name: Employment and HR records, name_ur: ملازمت اور HR ریکارڈ, data_class: ordinary}
+  - {code: education, name: Education records, name_ur: تعلیمی ریکارڈ, data_class: ordinary}
+  - {code: location, name: Location data, name_ur: مقام کا ڈیٹا, data_class: ordinary}
+  - {code: online_identifier, name: Online identifiers (IP address, cookies, device ID), name_ur: آن لائن شناخت کنندہ (IP ایڈریس، کوکیز، ڈیوائس ID), data_class: ordinary}
+  - {code: account_credentials, name: Account usernames, name_ur: اکاؤنٹ یوزر نیم, data_class: ordinary}
+  - {code: purchase_history, name: Purchase and transaction history, name_ur: خریداری اور لین دین کی تاریخ, data_class: ordinary}
+  - {code: communications, name: Messages and correspondence, name_ur: پیغامات اور خط و کتابت, data_class: ordinary}
+  - {code: cnic, name: CNIC number, name_ur: شناختی کارڈ نمبر, data_class: sensitive, sensitive_type: national_id}
+  - {code: passport, name: Passport number, name_ur: پاسپورٹ نمبر, data_class: sensitive, sensitive_type: national_id}
+  - {code: health, name: Health and medical data, name_ur: صحت اور طبی ڈیٹا, data_class: sensitive, sensitive_type: health}
+  - {code: biometric, name: Biometric data (fingerprints, face), name_ur: بائیومیٹرک ڈیٹا (انگلیوں کے نشان، چہرہ), data_class: sensitive, sensitive_type: biometric}
+  - {code: genetic, name: Genetic data, name_ur: جینیاتی ڈیٹا, data_class: sensitive, sensitive_type: genetic}
+  - {code: financial, name: Financial data (bank, card, income), name_ur: مالی ڈیٹا (بینک، کارڈ، آمدنی), data_class: sensitive, sensitive_type: financial}
+  - {code: religion, name: Religious beliefs, name_ur: مذہبی عقائد, data_class: sensitive, sensitive_type: religion}
+  - {code: political, name: Political opinions, name_ur: سیاسی رائے, data_class: sensitive, sensitive_type: political}
+  - {code: caste_tribe, name: Caste or tribe, name_ur: ذات یا قبیلہ, data_class: sensitive, sensitive_type: caste_tribe}
+  - {code: ethnicity, name: Ethnic origin, name_ur: نسلی پس منظر, data_class: sensitive, sensitive_type: ethnicity}
+  - {code: criminal_records, name: Criminal records, name_ur: مجرمانہ ریکارڈ, data_class: sensitive, sensitive_type: criminal}
+  - {code: children_data, name: Data about children (under 18), name_ur: بچوں کا ڈیٹا (18 سال سے کم), data_class: ordinary, concerns_children: true}
+  - {code: critical_regulator, name: Data a regulator has classified as critical, name_ur: وہ ڈیٹا جسے کسی ریگولیٹر نے کریٹیکل قرار دیا ہو, data_class: critical}

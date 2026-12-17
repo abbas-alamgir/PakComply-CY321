@@ -1,0 +1,81 @@
+# Cloud provider regions -> country (ISO 3166-1 alpha-2). Used by T-XB-01 and
+# the inventory: a store is in Pakistan when its region's country is PK.
+# An unknown region gives needs_evidence, never pass. Check provider region
+# lists when adding connectors; providers open new regions often.
+#
+# provider "onprem" covers stores the organisation attests itself.
+
+regions:
+  onprem:
+    pk: PK
+  aws:
+    us-east-1: US
+    us-east-2: US
+    us-west-1: US
+    us-west-2: US
+    ca-central-1: CA
+    ca-west-1: CA
+    mx-central-1: MX
+    sa-east-1: BR
+    af-south-1: ZA
+    eu-west-1: IE
+    eu-west-2: GB
+    eu-west-3: FR
+    eu-central-1: DE
+    eu-central-2: CH
+    eu-south-1: IT
+    eu-south-2: ES
+    eu-north-1: SE
+    il-central-1: IL
+    me-south-1: BH
+    me-central-1: AE
+    ap-south-1: IN
+    ap-south-2: IN
+    ap-east-1: HK
+    ap-southeast-1: SG
+    ap-southeast-2: AU
+    ap-southeast-3: ID
+    ap-southeast-4: AU
+    ap-southeast-5: MY
+    ap-southeast-7: TH
+    ap-northeast-1: JP
+    ap-northeast-2: KR
+    ap-northeast-3: JP
+  azure:
+    eastus: US
+    eastus2: US
+    westus2: US
+    centralus: US
+    northeurope: IE
+    westeurope: NL
+    uksouth: GB
+    germanywestcentral: DE
+    francecentral: FR
+    swedencentral: SE
+    uaenorth: AE
+    uaecentral: AE
+    qatarcentral: QA
+    centralindia: IN
+    southindia: IN
+    southeastasia: SG
+    eastasia: HK
+    japaneast: JP
+    australiaeast: AU
+    southafricanorth: ZA
+  gcp:
+    us-central1: US
+    us-east1: US
+    us-west1: US
+    europe-west1: BE
+    europe-west2: GB
+    europe-west3: DE
+    europe-west4: NL
+    me-central1: QA
+    me-central2: SA
+    me-west1: IL
+    asia-south1: IN
+    asia-south2: IN
+    asia-southeast1: SG
+    asia-east1: TW
+    asia-northeast1: JP
+    australia-southeast1: AU

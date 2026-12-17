@@ -7,6 +7,7 @@ export interface Organisation {
   sector: string;
   size: string;
   approx_data_subjects: string;
+  onboarded_at: string | null;
   created_at: string;
 }
 

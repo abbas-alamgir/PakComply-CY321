@@ -1,0 +1,486 @@
+# Questionnaire (BUILD_SPEC Section 8.2).
+#
+# Each question is shown only when its own condition matches the organisation
+# and at least one of its rules applies. Each answer becomes a TestResult:
+#   yes -> pass (needs_evidence if evidence is required and none is attached)
+#   partial -> partial, no -> fail, na -> not_applicable (comment required)
+#
+# auto_check_test_code names the automatic test that can confirm or contradict
+# the answer (rule engine and mismatch detector, Phases 2 and 6).
+#
+# The Urdu text must be reviewed by a native speaker before release.
+
+questions:
+  # --- Governance -----------------------------------------------------------
+  - code: Q-GOV-01
+    group: governance
+    requirement_ids: [R-5.3]
+    text_en: Have you registered with the Commission, or informed it if you are registered with another public body?
+    text_ur: کیا آپ نے کمیشن کے ساتھ رجسٹریشن کروائی ہے، یا اگر آپ کسی دوسرے سرکاری ادارے کے ساتھ رجسٹرڈ ہیں تو کمیشن کو مطلع کیا ہے؟
+    help_text_en: The Commission does not exist yet. Answer "not applicable" with a comment until registration opens.
+    help_text_ur: کمیشن ابھی قائم نہیں ہوا۔ رجسٹریشن شروع ہونے تک تبصرے کے ساتھ "لاگو نہیں" منتخب کریں۔
+    evidence_required: true
+  - code: Q-GOV-02
+    group: governance
+    requirement_ids: [R-5.4]
+    condition: significant_flag
+    text_en: Have you appointed a qualified data protection officer in writing?
+    text_ur: کیا آپ نے تحریری طور پر ایک اہل ڈیٹا پروٹیکشن آفیسر مقرر کیا ہے؟
+    evidence_required: true
+  - code: Q-GOV-03
+    group: governance
+    requirement_ids: [R-12.1, R-5.2]
+    text_en: Do you keep an up-to-date record of all your processing activities, with their purposes?
+    text_ur: کیا آپ اپنی تمام ڈیٹا سرگرمیوں اور ان کے مقاصد کا تازہ ترین ریکارڈ رکھتے ہیں؟
+    help_text_en: This is often called a record of processing activities (ROPA).
+    help_text_ur: اسے عام طور پر ڈیٹا سرگرمیوں کا ریکارڈ (ROPA) کہا جاتا ہے۔
+    evidence_required: true
+  - code: Q-GOV-04
+    group: governance
+    requirement_ids: [R-12.1]
+    text_en: Do you keep records of the privacy notices you have given and of the requests people have made?
+    text_ur: کیا آپ دیے گئے پرائیویسی نوٹسز اور لوگوں کی درخواستوں کا ریکارڈ رکھتے ہیں؟
+  - code: Q-GOV-05
+    group: governance
+    requirement_ids: [R-12.2, R-12.3]
+    text_en: Are you ready to keep records in the Commission's format and report your data types and processing to it?
+    text_ur: کیا آپ کمیشن کے مقرر کردہ فارمیٹ میں ریکارڈ رکھنے اور اسے اپنے ڈیٹا اور سرگرمیوں کی رپورٹ دینے کے لیے تیار ہیں؟
+    help_text_en: The format will be set by the Commission. Answer for your readiness today.
+    help_text_ur: فارمیٹ کمیشن طے کرے گا۔ آج کی تیاری کے مطابق جواب دیں۔
+  - code: Q-GOV-06
+    group: governance
+    requirement_ids: [R-5.1]
+    text_en: Has management reviewed and confirmed in the last 12 months that your processing is lawful and fair?
+    text_ur: کیا انتظامیہ نے گزشتہ 12 ماہ میں جائزہ لے کر تصدیق کی ہے کہ آپ کا ڈیٹا کا استعمال قانونی اور منصفانہ ہے؟
+  - code: Q-GOV-07
+    group: governance
+    requirement_ids: [R-41]
+    text_en: Is a named person responsible for answering information requests from the Commission?
+    text_ur: کیا کمیشن کی معلومات کی درخواستوں کا جواب دینے کے لیے کوئی مخصوص شخص ذمہ دار ہے؟
+  - code: Q-GOV-08
+    group: governance
+    requirement_ids: [R-50.2]
+    text_en: Do you have a procedure to answer an enforcement notice within 15 days?
+    text_ur: کیا آپ کے پاس 15 دن کے اندر نفاذ کے نوٹس کا جواب دینے کا طریقہ کار موجود ہے؟
+  - code: Q-GOV-09
+    group: governance
+    requirement_ids: [R-40.2c]
+    text_en: Do you carry out impact assessments or data audits for high-risk processing?
+    text_ur: کیا آپ زیادہ خطرے والے ڈیٹا کے استعمال کے لیے اثرات کا جائزہ یا ڈیٹا آڈٹ کرتے ہیں؟
+    evidence_required: true
+
+  # --- Lawful basis and consent ---------------------------------------------------
+  - code: Q-CON-01
+    group: consent
+    requirement_ids: [R-5.2]
+    text_en: For each activity, do you collect only the personal data needed for its stated purpose?
+    text_ur: کیا آپ ہر سرگرمی کے لیے صرف وہی ذاتی ڈیٹا جمع کرتے ہیں جو اس کے بیان کردہ مقصد کے لیے ضروری ہو؟
+  - code: Q-CON-02
+    group: consent
+    requirement_ids: [R-6.1, R-6.6]
+    text_en: Do you get consent before processing, or rely on another lawful ground that you have recorded?
+    text_ur: کیا آپ ڈیٹا استعمال کرنے سے پہلے رضامندی لیتے ہیں، یا کسی دوسری قانونی بنیاد پر انحصار کرتے ہیں جو آپ نے ریکارڈ کی ہو؟
+    help_text_en: "Other grounds include a contract, a legal obligation, vital interests, a court order and legitimate interest."
+    help_text_ur: دیگر بنیادوں میں معاہدہ، قانونی ذمہ داری، جان کا تحفظ، عدالتی حکم اور جائز مفاد شامل ہیں۔
+  - code: Q-CON-03
+    group: consent
+    requirement_ids: [R-6.3]
+    text_en: Do you store proof of each consent (time, notice version and method)?
+    text_ur: کیا آپ ہر رضامندی کا ثبوت (وقت، نوٹس کا ورژن اور طریقہ) محفوظ رکھتے ہیں؟
+    evidence_required: true
+  - code: Q-CON-04
+    group: consent
+    requirement_ids: [R-6.2]
+    text_en: Are consent checkboxes unticked by default, and is consent asked for separately from other terms?
+    text_ur: کیا رضامندی کے چیک باکس پہلے سے خالی ہوتے ہیں، اور کیا رضامندی دیگر شرائط سے الگ مانگی جاتی ہے؟
+    auto_check_test_code: T-WEB-PRETICKED
+  - code: Q-CON-05
+    group: consent
+    requirement_ids: [R-6.2]
+    text_en: Do analytics, advertising and social trackers on your website load only after the visitor consents?
+    text_ur: کیا آپ کی ویب سائٹ پر اینالیٹکس، اشتہارات اور سوشل ٹریکرز صرف وزیٹر کی رضامندی کے بعد لوڈ ہوتے ہیں؟
+    auto_check_test_code: T-WEB-TRACKERS-PRECONSENT
+  - code: Q-CON-06
+    group: consent
+    requirement_ids: [R-6.4]
+    text_en: Can people withdraw consent as easily as they gave it?
+    text_ur: کیا لوگ اپنی رضامندی اتنی ہی آسانی سے واپس لے سکتے ہیں جتنی آسانی سے انہوں نے دی تھی؟
+  - code: Q-CON-07
+    group: consent
+    requirement_ids: [R-6.5, R-23.1]
+    text_en: When consent is withdrawn, do you stop processing within a reasonable time and tell your processors to stop?
+    text_ur: رضامندی واپس لینے پر، کیا آپ مناسب وقت میں ڈیٹا کا استعمال بند کرتے ہیں اور اپنے پروسیسرز کو بھی روکنے کا کہتے ہیں؟
+  - code: Q-CON-08
+    group: consent
+    requirement_ids: [R-6.6]
+    text_en: Where you rely on legitimate interest, have you written down why it applies?
+    text_ur: جہاں آپ جائز مفاد پر انحصار کرتے ہیں، کیا آپ نے لکھا ہے کہ یہ کیوں لاگو ہوتا ہے؟
+  - code: Q-CON-09
+    group: consent
+    requirement_ids: [R-8.1]
+    text_en: Do you share personal data only for the original purpose, a directly related purpose, or with recipients named in your notice?
+    text_ur: کیا آپ ذاتی ڈیٹا صرف اصل مقصد، براہِ راست متعلقہ مقصد، یا نوٹس میں درج وصول کنندگان کے ساتھ شیئر کرتے ہیں؟
+  - code: Q-CON-10
+    group: consent
+    requirement_ids: [R-24.1]
+    text_en: Are other disclosures, for example to authorities, made only on lawful grounds and logged?
+    text_ur: کیا دیگر انکشافات، مثلاً حکام کو، صرف قانونی بنیاد پر کیے جاتے ہیں اور ان کا ریکارڈ رکھا جاتا ہے؟
+
+  # --- Notice ---------------------------------------------------------------------
+  - code: Q-NOT-01
+    group: notice
+    requirement_ids: [R-7.1]
+    text_en: Does your privacy notice cover all 9 items the Bill requires?
+    text_ur: کیا آپ کا پرائیویسی نوٹس بل میں درکار تمام 9 نکات پر مشتمل ہے؟
+    help_text_en: "The data collected; the legal basis and retention period; the source; transfers abroad; rights and the complaint contact; third parties; choices to restrict processing; whether giving data is obligatory; and what happens if a person refuses."
+    help_text_ur: جمع کیا گیا ڈیٹا؛ قانونی بنیاد اور مدتِ محفوظگی؛ ذریعہ؛ بیرونِ ملک منتقلی؛ حقوق اور شکایت کا رابطہ؛ تیسرے فریق؛ استعمال محدود کرنے کے اختیارات؛ ڈیٹا دینا لازمی ہے یا نہیں؛ اور انکار کا نتیجہ۔
+    evidence_required: true
+    auto_check_test_code: T-POL-NOTICE-ITEMS
+  - code: Q-NOT-02
+    group: notice
+    requirement_ids: [R-7.2]
+    text_en: Do people receive the notice when their data is first collected, and before any new purpose or disclosure?
+    text_ur: کیا لوگوں کو ڈیٹا پہلی بار جمع کرتے وقت، اور کسی نئے مقصد یا انکشاف سے پہلے نوٹس دیا جاتا ہے؟
+  - code: Q-NOT-03
+    group: notice
+    requirement_ids: [R-7.3]
+    text_en: Is the notice available in English and Urdu, or another Article 251 language, with an easy way to switch?
+    text_ur: کیا نوٹس انگریزی اور اردو، یا آرٹیکل 251 کی کسی اور زبان میں دستیاب ہے، اور زبان بدلنا آسان ہے؟
+    auto_check_test_code: T-POL-LANGUAGE
+  - code: Q-NOT-04
+    group: notice
+    requirement_ids: [R-7.1, R-8.1]
+    text_en: Does your notice name every third party and recipient you share personal data with?
+    text_ur: کیا آپ کے نوٹس میں ہر اس تیسرے فریق اور وصول کنندہ کا نام ہے جس کے ساتھ آپ ذاتی ڈیٹا شیئر کرتے ہیں؟
+  - code: Q-NOT-05
+    group: notice
+    requirement_ids: [R-7.1, R-6.4]
+    text_en: Is your privacy notice linked from your website and apps where people can find it easily?
+    text_ur: کیا آپ کا پرائیویسی نوٹس ویب سائٹ اور ایپس پر ایسی جگہ لنک ہے جہاں لوگ اسے آسانی سے تلاش کر سکیں؟
+    auto_check_test_code: T-WEB-POLICY-LINK
+
+  # --- Retention -------------------------------------------------------------------
+  - code: Q-RET-01
+    group: retention
+    requirement_ids: [R-10.1]
+    text_en: Have you set a retention period for each type of personal data?
+    text_ur: کیا آپ نے ہر قسم کے ذاتی ڈیٹا کے لیے محفوظ رکھنے کی مدت مقرر کی ہے؟
+    evidence_required: true
+  - code: Q-RET-02
+    group: retention
+    requirement_ids: [R-10.2]
+    text_en: Is personal data deleted or destroyed when its retention period ends?
+    text_ur: کیا محفوظ رکھنے کی مدت ختم ہونے پر ذاتی ڈیٹا حذف یا تلف کر دیا جاتا ہے؟
+    help_text_en: Answer "partial" if deletion is manual or covers only some systems.
+    help_text_ur: اگر حذف کرنا دستی ہو یا صرف کچھ سسٹمز پر ہو تو "جزوی" منتخب کریں۔
+  - code: Q-RET-03
+    group: retention
+    requirement_ids: [R-10.2, R-9.2b]
+    text_en: Are old devices, disks and paper records securely wiped or shredded before disposal?
+    text_ur: کیا پرانے آلات، ڈسکیں اور کاغذی ریکارڈ ضائع کرنے سے پہلے محفوظ طریقے سے صاف یا تلف کیے جاتے ہیں؟
+  - code: Q-RET-04
+    group: retention
+    requirement_ids: [R-11]
+    text_en: Do you keep personal data accurate, for example through periodic reviews and easy updates by the person?
+    text_ur: کیا آپ ذاتی ڈیٹا درست رکھتے ہیں، مثلاً وقتاً فوقتاً جائزے اور متعلقہ شخص کی جانب سے آسان اپ ڈیٹ کے ذریعے؟
+
+  # --- Security -----------------------------------------------------------------
+  - code: Q-SEC-01
+    group: security
+    requirement_ids: [R-9.2c]
+    text_en: Is multi-factor authentication enforced for all staff accounts?
+    text_ur: کیا عملے کے تمام اکاؤنٹس کے لیے ملٹی فیکٹر تصدیق لازمی ہے؟
+    evidence_required: true
+    auto_check_test_code: T-IDP-MFA-ALL
+  - code: Q-SEC-02
+    group: security
+    requirement_ids: [R-9.2c]
+    text_en: Do all administrator accounts use multi-factor authentication?
+    text_ur: کیا تمام ایڈمنسٹریٹر اکاؤنٹس ملٹی فیکٹر تصدیق استعمال کرتے ہیں؟
+    auto_check_test_code: T-IDP-ADMIN-MFA
+  - code: Q-SEC-03
+    group: security
+    requirement_ids: [R-9.2c]
+    text_en: Is access removed promptly when staff leave or change roles?
+    text_ur: کیا عملے کے جانے یا ذمہ داری بدلنے پر رسائی فوراً ختم کر دی جاتی ہے؟
+    auto_check_test_code: T-IDP-INACTIVE-90
+  - code: Q-SEC-04
+    group: security
+    requirement_ids: [R-9.2c]
+    text_en: Do you review who has access to personal data at least every 6 months?
+    text_ur: کیا آپ کم از کم ہر 6 ماہ میں جائزہ لیتے ہیں کہ ذاتی ڈیٹا تک کس کی رسائی ہے؟
+  - code: Q-SEC-05
+    group: security
+    requirement_ids: [R-9.2c]
+    text_en: Do staff who handle personal data receive data protection training at least once a year?
+    text_ur: کیا ذاتی ڈیٹا سنبھالنے والے عملے کو سال میں کم از کم ایک بار ڈیٹا کے تحفظ کی تربیت دی جاتی ہے؟
+    evidence_required: true
+  - code: Q-SEC-06
+    group: security
+    requirement_ids: [R-9.2a]
+    text_en: Are your cloud storage buckets and file shares encrypted and closed to the public?
+    text_ur: کیا آپ کے کلاؤڈ اسٹوریج اور فائل شیئرز انکرپٹڈ ہیں اور عوام کے لیے بند ہیں؟
+    auto_check_test_code: T-CLD-S3-PUBLIC
+  - code: Q-SEC-07
+    group: security
+    requirement_ids: [R-9.2a]
+    text_en: Are your databases encrypted at rest?
+    text_ur: کیا آپ کے ڈیٹا بیس محفوظ حالت میں انکرپٹڈ ہیں؟
+    auto_check_test_code: T-CLD-RDS-ENC
+  - code: Q-SEC-08
+    group: security
+    requirement_ids: [R-9.2a]
+    text_en: Are servers and paper records kept in locked places with controlled access, and are backups protected?
+    text_ur: کیا سرورز اور کاغذی ریکارڈ مقفل جگہوں پر کنٹرول شدہ رسائی کے ساتھ رکھے جاتے ہیں، اور کیا بیک اپ محفوظ ہیں؟
+  - code: Q-SEC-09
+    group: security
+    requirement_ids: [R-9.2b]
+    text_en: Is full-disk encryption enabled on all computers that store personal data?
+    text_ur: کیا ذاتی ڈیٹا رکھنے والے تمام کمپیوٹرز پر مکمل ڈسک انکرپشن فعال ہے؟
+    auto_check_test_code: T-DEV-DISK-ENC
+  - code: Q-SEC-10
+    group: security
+    requirement_ids: [R-9.2b]
+    text_en: Do all computers have a firewall and up-to-date antivirus turned on?
+    text_ur: کیا تمام کمپیوٹرز پر فائر وال اور تازہ ترین اینٹی وائرس فعال ہیں؟
+    auto_check_test_code: T-DEV-AV
+  - code: Q-SEC-11
+    group: security
+    requirement_ids: [R-9.2b]
+    text_en: Are security updates installed on all computers within 30 days?
+    text_ur: کیا تمام کمپیوٹرز پر سیکیورٹی اپ ڈیٹس 30 دن کے اندر انسٹال کی جاتی ہیں؟
+    auto_check_test_code: T-DEV-PATCH-30
+  - code: Q-SEC-12
+    group: security
+    requirement_ids: [R-9.2b]
+    text_en: Do computers lock automatically after at most 15 minutes of inactivity?
+    text_ur: کیا کمپیوٹر زیادہ سے زیادہ 15 منٹ کی غیر فعالیت کے بعد خود بخود لاک ہو جاتے ہیں؟
+    auto_check_test_code: T-DEV-SCREENLOCK
+  - code: Q-SEC-13
+    group: security
+    requirement_ids: [R-9.2d]
+    text_en: Do your websites, apps and APIs use HTTPS only, with no plain HTTP?
+    text_ur: کیا آپ کی ویب سائٹس، ایپس اور APIs صرف HTTPS استعمال کرتی ہیں، سادہ HTTP کے بغیر؟
+    auto_check_test_code: T-WEB-HTTPS
+  - code: Q-SEC-14
+    group: security
+    requirement_ids: [R-9.1, R-53]
+    text_en: Do you have an approved information security policy that you will update to the Commission's standards?
+    text_ur: کیا آپ کے پاس منظور شدہ انفارمیشن سیکیورٹی پالیسی ہے جسے آپ کمیشن کے معیارات کے مطابق اپ ڈیٹ کریں گے؟
+    evidence_required: true
+
+  # --- Vendors ---------------------------------------------------------------------
+  - code: Q-VEN-01
+    group: vendors
+    requirement_ids: [R-9.3]
+    text_en: Do you keep a list of every vendor that handles personal data for you?
+    text_ur: کیا آپ ہر اس وینڈر کی فہرست رکھتے ہیں جو آپ کے لیے ذاتی ڈیٹا سنبھالتا ہے؟
+  - code: Q-VEN-02
+    group: vendors
+    requirement_ids: [R-9.3]
+    text_en: Does each processor have a written contract that requires it to protect personal data?
+    text_ur: کیا ہر پروسیسر کے ساتھ تحریری معاہدہ ہے جو اسے ذاتی ڈیٹا کے تحفظ کا پابند کرتا ہے؟
+    evidence_required: true
+  - code: Q-VEN-03
+    group: vendors
+    requirement_ids: [R-9.3]
+    text_en: Have you reviewed each processor's security in the last 12 months?
+    text_ur: کیا آپ نے گزشتہ 12 ماہ میں ہر پروسیسر کی سیکیورٹی کا جائزہ لیا ہے؟
+  - code: Q-VEN-04
+    group: vendors
+    requirement_ids: [R-9.4]
+    text_en: When you process data for a client, do you apply your own security measures regardless of the client's?
+    text_ur: جب آپ کسی کلائنٹ کے لیے ڈیٹا پر کام کرتے ہیں، کیا آپ کلائنٹ سے قطع نظر اپنے سیکیورٹی اقدامات کرتے ہیں؟
+
+  # --- Breach ----------------------------------------------------------------------
+  - code: Q-BRE-01
+    group: breach
+    requirement_ids: [R-13.1, R-13.3]
+    text_en: Do you have an approved breach response procedure that notifies the Commission and affected people within 72 hours?
+    text_ur: کیا آپ کے پاس منظور شدہ طریقہ کار ہے جو خلاف ورزی کی صورت میں 72 گھنٹوں کے اندر کمیشن اور متاثرہ افراد کو مطلع کرے؟
+    evidence_required: true
+    auto_check_test_code: T-DOC-BREACH
+  - code: Q-BRE-02
+    group: breach
+    requirement_ids: [R-13.4]
+    text_en: Do you keep a register of every breach, including minor ones?
+    text_ur: کیا آپ ہر خلاف ورزی کا رجسٹر رکھتے ہیں، چھوٹی خلاف ورزیوں سمیت؟
+  - code: Q-BRE-03
+    group: breach
+    requirement_ids: [R-13.3]
+    text_en: Does your breach notice template cover the nature of the breach, numbers affected, the DPO contact, consequences and measures?
+    text_ur: کیا آپ کے نوٹس کے نمونے میں خلاف ورزی کی نوعیت، متاثرین کی تعداد، DPO کا رابطہ، نتائج اور اقدامات شامل ہیں؟
+  - code: Q-BRE-04
+    group: breach
+    requirement_ids: [R-13.2]
+    text_en: If a notice is late, do you record the reason for the delay?
+    text_ur: اگر نوٹس میں تاخیر ہو تو کیا آپ تاخیر کی وجہ ریکارڈ کرتے ہیں؟
+  - code: Q-BRE-05
+    group: breach
+    requirement_ids: [R-13.5]
+    text_en: When you process data for a client, do you tell the client and the Commission about a breach without delay?
+    text_ur: جب آپ کسی کلائنٹ کے لیے ڈیٹا پر کام کرتے ہیں، کیا آپ خلاف ورزی کی اطلاع بلا تاخیر کلائنٹ اور کمیشن کو دیتے ہیں؟
+  - code: Q-BRE-06
+    group: breach
+    requirement_ids: [R-13.1]
+    text_en: Have you practised your breach procedure, for example with a drill, in the last 12 months?
+    text_ur: کیا آپ نے گزشتہ 12 ماہ میں اپنے خلاف ورزی کے طریقہ کار کی مشق کی ہے؟
+
+  # --- Rights --------------------------------------------------------------------
+  - code: Q-RIG-01
+    group: rights
+    requirement_ids: [R-16.1]
+    text_en: Can people ask whether you hold their data and get a copy of it?
+    text_ur: کیا لوگ پوچھ سکتے ہیں کہ آپ کے پاس ان کا ڈیٹا ہے یا نہیں، اور اس کی نقل حاصل کر سکتے ہیں؟
+  - code: Q-RIG-02
+    group: rights
+    requirement_ids: [R-17.1]
+    text_en: Do you answer access requests within 30 days?
+    text_ur: کیا آپ رسائی کی درخواستوں کا جواب 30 دن کے اندر دیتے ہیں؟
+  - code: Q-RIG-03
+    group: rights
+    requirement_ids: [R-17.2, R-17.3]
+    text_en: If you cannot answer in 30 days, do you notify the requester and the Commission in writing, and comply within 14 more days?
+    text_ur: اگر آپ 30 دن میں جواب نہ دے سکیں تو کیا آپ درخواست گزار اور کمیشن کو تحریری اطلاع دیتے ہیں، اور مزید 14 دن میں تعمیل کرتے ہیں؟
+  - code: Q-RIG-04
+    group: rights
+    requirement_ids: [R-18]
+    text_en: Do you refuse access only on the grounds the Bill allows, and record the reason?
+    text_ur: کیا آپ صرف بل میں دی گئی بنیادوں پر رسائی سے انکار کرتے ہیں، اور وجہ ریکارڈ کرتے ہیں؟
+  - code: Q-RIG-05
+    group: rights
+    requirement_ids: [R-19, R-20.1]
+    text_en: Do you correct data within 30 days of a request, and tell everyone you shared it with in the last 12 months?
+    text_ur: کیا آپ درخواست کے 30 دن کے اندر ڈیٹا درست کرتے ہیں، اور گزشتہ 12 ماہ میں جن کے ساتھ شیئر کیا انہیں مطلع کرتے ہیں؟
+  - code: Q-RIG-06
+    group: rights
+    requirement_ids: [R-22]
+    text_en: If you refuse a correction, do you tell the requester and the Commission within 30 days?
+    text_ur: اگر آپ درستی سے انکار کریں تو کیا آپ 30 دن کے اندر درخواست گزار اور کمیشن کو مطلع کرتے ہیں؟
+  - code: Q-RIG-07
+    group: rights
+    requirement_ids: [R-26.1]
+    text_en: Do you erase data within 14 days of a valid request?
+    text_ur: کیا آپ درست درخواست کے 14 دن کے اندر ڈیٹا حذف کرتے ہیں؟
+  - code: Q-RIG-08
+    group: rights
+    requirement_ids: [R-26.2]
+    text_en: If the data was made public, do you ask your processors to erase copies and links?
+    text_ur: اگر ڈیٹا عوامی کیا گیا تھا تو کیا آپ اپنے پروسیسرز سے نقول اور لنکس حذف کرنے کا کہتے ہیں؟
+  - code: Q-RIG-09
+    group: rights
+    requirement_ids: [R-25.1]
+    text_en: If someone says your processing causes them damage or distress, do you reply within 21 days?
+    text_ur: اگر کوئی کہے کہ آپ کا ڈیٹا کا استعمال اسے نقصان یا پریشانی پہنچا رہا ہے، تو کیا آپ 21 دن کے اندر جواب دیتے ہیں؟
+  - code: Q-RIG-10
+    group: rights
+    requirement_ids: [R-29.1]
+    text_en: Can you give people their data in a machine-readable format, such as CSV or JSON?
+    text_ur: کیا آپ لوگوں کو ان کا ڈیٹا مشین سے پڑھنے کے قابل فارمیٹ، جیسے CSV یا JSON، میں دے سکتے ہیں؟
+  - code: Q-RIG-11
+    group: rights
+    requirement_ids: [R-27]
+    text_en: Can people nominate someone to act for them after their death or disability?
+    text_ur: کیا لوگ اپنی وفات یا معذوری کے بعد اپنی جانب سے کام کرنے کے لیے کسی کو نامزد کر سکتے ہیں؟
+  - code: Q-RIG-12
+    group: rights
+    requirement_ids: [R-28.1]
+    text_en: Is there a written channel, such as an email address or form, for privacy complaints, and are complaints handled promptly?
+    text_ur: کیا پرائیویسی شکایات کے لیے کوئی تحریری ذریعہ، جیسے ای میل یا فارم، موجود ہے، اور کیا شکایات فوری نمٹائی جاتی ہیں؟
+    auto_check_test_code: T-WEB-CONTACT
+  - code: Q-RIG-13
+    group: rights
+    requirement_ids: [R-29.4]
+    condition: uses_automated_decisions
+    text_en: Do you get explicit consent before making solely automated decisions with legal or significant effects?
+    text_ur: کیا آپ قانونی یا اہم اثرات والے مکمل خودکار فیصلے کرنے سے پہلے واضح رضامندی لیتے ہیں؟
+  - code: Q-RIG-14
+    group: rights
+    requirement_ids: [R-29.5]
+    condition: uses_automated_decisions
+    text_en: Do you explain automated decisions to the people affected and let them ask for a human review?
+    text_ur: کیا آپ متاثرہ افراد کو خودکار فیصلوں کی وضاحت دیتے ہیں اور انہیں انسانی جائزے کی درخواست کا موقع دیتے ہیں؟
+
+  # --- Children ------------------------------------------------------------------
+  - code: Q-CHI-01
+    group: children
+    requirement_ids: [R-14.2]
+    condition: handles_children
+    text_en: Do you check a person's age before collecting their data?
+    text_ur: کیا آپ کسی شخص کا ڈیٹا جمع کرنے سے پہلے اس کی عمر کی تصدیق کرتے ہیں؟
+  - code: Q-CHI-02
+    group: children
+    requirement_ids: [R-14.2]
+    condition: handles_children
+    text_en: Do you get a parent's or guardian's consent before processing a child's data, and keep proof of it?
+    text_ur: کیا آپ کسی بچے کا ڈیٹا استعمال کرنے سے پہلے والدین یا سرپرست کی رضامندی لیتے ہیں، اور اس کا ثبوت رکھتے ہیں؟
+    evidence_required: true
+  - code: Q-CHI-03
+    group: children
+    requirement_ids: [R-14.5]
+    condition: handles_children
+    text_en: Do you avoid tracking, behavioural monitoring and targeted advertising aimed at children?
+    text_ur: کیا آپ بچوں کو نشانہ بنانے والی ٹریکنگ، رویے کی نگرانی اور ہدفی اشتہارات سے گریز کرتے ہیں؟
+  - code: Q-CHI-04
+    group: children
+    requirement_ids: [R-14.1, R-14.4]
+    condition: handles_children
+    text_en: Have you assessed whether your processing could harm children, and acted on what you found?
+    text_ur: کیا آپ نے جائزہ لیا ہے کہ آپ کا ڈیٹا کا استعمال بچوں کو نقصان پہنچا سکتا ہے، اور نتائج پر عمل کیا ہے؟
+
+  # --- Sensitive and critical data -------------------------------------------------
+  - code: Q-SEN-01
+    group: sensitive
+    requirement_ids: [R-15.1]
+    condition: handles_sensitive or handles_critical
+    text_en: Do you get explicit consent before processing sensitive or critical data?
+    text_ur: کیا آپ حساس یا کریٹیکل ڈیٹا استعمال کرنے سے پہلے واضح رضامندی لیتے ہیں؟
+    evidence_required: true
+  - code: Q-SEN-02
+    group: sensitive
+    requirement_ids: [R-15.1]
+    condition: handles_sensitive or handles_critical
+    text_en: For each use of sensitive data, have you recorded which condition in the Bill allows it?
+    text_ur: حساس ڈیٹا کے ہر استعمال کے لیے، کیا آپ نے ریکارڈ کیا ہے کہ بل کی کون سی شرط اس کی اجازت دیتی ہے؟
+    help_text_en: "For example: employment law, vital interests, medical purposes, legal proceedings, or a function under written law."
+    help_text_ur: مثلاً ملازمت کا قانون، جان کا تحفظ، طبی مقاصد، قانونی کارروائی، یا تحریری قانون کے تحت کوئی ذمہ داری۔
+  - code: Q-SEN-03
+    group: sensitive
+    requirement_ids: [R-15.1, R-9.2c]
+    condition: handles_sensitive or handles_critical
+    text_en: Is access to sensitive and critical data limited to the staff who need it?
+    text_ur: کیا حساس اور کریٹیکل ڈیٹا تک رسائی صرف ان افراد تک محدود ہے جنہیں اس کی ضرورت ہے؟
+
+  # --- Transfers ------------------------------------------------------------------
+  - code: Q-TRA-01
+    group: transfers
+    requirement_ids: [R-30, R-31.1]
+    condition: sends_data_abroad or handles_critical
+    text_en: Do you know every country your personal data is sent to or stored in, including by cloud and software vendors?
+    text_ur: کیا آپ ہر اس ملک کو جانتے ہیں جہاں آپ کا ذاتی ڈیٹا بھیجا یا محفوظ کیا جاتا ہے، بشمول کلاؤڈ اور سافٹ ویئر وینڈرز کے ذریعے؟
+  - code: Q-TRA-02
+    group: transfers
+    requirement_ids: [R-31.1, R-32.1]
+    condition: sends_data_abroad
+    text_en: For each transfer abroad, have you recorded its legal basis, such as adequacy, explicit consent or a contract?
+    text_ur: بیرونِ ملک ہر منتقلی کے لیے، کیا آپ نے اس کی قانونی بنیاد ریکارڈ کی ہے، جیسے مناسب قانونی نظام، واضح رضامندی یا معاہدہ؟
+    evidence_required: true
+  - code: Q-TRA-03
+    group: transfers
+    requirement_ids: [R-31.2]
+    condition: handles_critical
+    text_en: Is all critical personal data stored and processed only on servers in Pakistan?
+    text_ur: کیا تمام کریٹیکل ذاتی ڈیٹا صرف پاکستان میں موجود سرورز پر محفوظ اور استعمال کیا جاتا ہے؟
+    auto_check_test_code: T-XB-01
+  - code: Q-TRA-04
+    group: transfers
+    requirement_ids: [R-30]
+    condition: sends_data_abroad or handles_critical
+    text_en: Do you transfer personal data only to people and systems you have authorised?
+    text_ur: کیا آپ ذاتی ڈیٹا صرف ان افراد اور سسٹمز کو منتقل کرتے ہیں جنہیں آپ نے اجازت دی ہو؟
+  - code: Q-TRA-05
+    group: transfers
+    requirement_ids: [R-31.1]
+    condition: sends_data_abroad
+    text_en: Where a transfer needs explicit consent, do you get it and keep proof?
+    text_ur: جہاں منتقلی کے لیے واضح رضامندی درکار ہو، کیا آپ اسے حاصل کرتے ہیں اور ثبوت رکھتے ہیں؟

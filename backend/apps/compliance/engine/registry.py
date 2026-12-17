@@ -6,7 +6,7 @@ from typing import Any
 
 from django.utils import timezone
 
-from apps.compliance.models import Task, TestDefinition, TestResult
+from apps.compliance.models import Framework, Task, TestDefinition, TestResult
 from apps.evidence.models import Evidence
 from apps.inventory.models import Resource
 from apps.tenancy.models import Tenant
@@ -26,112 +26,25 @@ logger = logging.getLogger(__name__)
 
 # Registry of built-in automated check evaluators
 CHECK_REGISTRY: dict[str, Callable[[Tenant, Resource], tuple[str, dict[str, Any]]]] = {
-    "T-SEC-STORAGE-ENCRYPT": check_storage_encryption,
-    "T-SEC-STORAGE-NO-PUBLIC": check_storage_no_public,
-    "T-SEC-DB-ENCRYPT": check_database_encryption,
-    "T-ID-MFA-ENFORCED": check_mfa_enforcement,
-    "T-ID-OFFBOARDING": check_offboarding,
-    "T-DEV-DISK-ENCRYPT": check_laptop_disk_encryption,
-    "T-DEV-SCREEN-LOCK": check_laptop_screen_lock,
+    "T-CLD-S3-ENC": check_storage_encryption,
+    "T-CLD-S3-PUBLIC": check_storage_no_public,
+    "T-CLD-RDS-ENC": check_database_encryption,
+    "T-IDP-MFA-ALL": check_mfa_enforcement,
+    "T-IDP-INACTIVE-90": check_offboarding,
+    "T-DEV-DISK-ENC": check_laptop_disk_encryption,
+    "T-DEV-SCREENLOCK": check_laptop_screen_lock,
     "T-XB-01": check_critical_data_residency,
 }
 
-# Default definitions to seed into TestDefinition catalog
-TEST_METADATA = [
-    {
-        "code": "T-SEC-STORAGE-ENCRYPT",
-        "name": "Cloud Storage Buckets Encrypted at Rest",
-        "kind": "config",
-        "target_type": "storage",
-        "logic_ref": "apps.compliance.engine.checks.check_storage_encryption",
-        "schedule": "hourly",
-        "severity": "high",
-        "remediation_text": "Enable AES256 or KMS encryption on the storage bucket.",
-    },
-    {
-        "code": "T-SEC-STORAGE-NO-PUBLIC",
-        "name": "Cloud Storage Public Access Blocked",
-        "kind": "config",
-        "target_type": "storage",
-        "logic_ref": "apps.compliance.engine.checks.check_storage_no_public",
-        "schedule": "hourly",
-        "severity": "high",
-        "remediation_text": "Enable 'Block Public Access' setting on the bucket.",
-    },
-    {
-        "code": "T-SEC-DB-ENCRYPT",
-        "name": "Database Volume Encryption Enabled",
-        "kind": "config",
-        "target_type": "database",
-        "logic_ref": "apps.compliance.engine.checks.check_database_encryption",
-        "schedule": "hourly",
-        "severity": "high",
-        "remediation_text": "Enable KMS storage encryption on the database cluster.",
-    },
-    {
-        "code": "T-ID-MFA-ENFORCED",
-        "name": "Multi-Factor Authentication Enforced on Accounts",
-        "kind": "data_model",
-        "target_type": "user_account",
-        "logic_ref": "apps.compliance.engine.checks.check_mfa_enforcement",
-        "schedule": "hourly",
-        "severity": "high",
-        "remediation_text": "Enforce MFA for all user accounts in the identity provider.",
-    },
-    {
-        "code": "T-ID-OFFBOARDING",
-        "name": "Inactive Accounts Deprovisioned (> 90 Days)",
-        "kind": "clock",
-        "target_type": "user_account",
-        "logic_ref": "apps.compliance.engine.checks.check_offboarding",
-        "schedule": "daily",
-        "severity": "medium",
-        "remediation_text": "Suspend or remove user accounts inactive for > 90 days.",
-    },
-    {
-        "code": "T-DEV-DISK-ENCRYPT",
-        "name": "Endpoint Laptop Disk Encryption Active",
-        "kind": "config",
-        "target_type": "device",
-        "logic_ref": "apps.compliance.engine.checks.check_laptop_disk_encryption",
-        "schedule": "hourly",
-        "severity": "high",
-        "remediation_text": "Enable FileVault (macOS) or BitLocker (Windows) via MDM.",
-    },
-    {
-        "code": "T-DEV-SCREEN-LOCK",
-        "name": "Endpoint Screen Lock Password Configured",
-        "kind": "config",
-        "target_type": "device",
-        "logic_ref": "apps.compliance.engine.checks.check_laptop_screen_lock",
-        "schedule": "hourly",
-        "severity": "medium",
-        "remediation_text": "Enforce 5-minute screen lock timeout policy via MDM.",
-    },
-    {
-        "code": "T-XB-01",
-        "name": "Critical Personal Data Residency Inside Pakistan",
-        "kind": "config",
-        "target_type": "database",
-        "logic_ref": "apps.compliance.engine.checks.check_critical_data_residency",
-        "schedule": "hourly",
-        "severity": "high",
-        "remediation_text": "Relocate critical personal data stores to Pakistan infrastructure (s.31(2)).",
-    },
-]
+def seed_test_definitions() -> None:
+    """Load the test catalogue (seed/tests.yaml, via the rulebook loader) if it is missing."""
+    from apps.compliance.rulebook import ensure_loaded
+
+    ensure_loaded()
 
 
-def seed_test_definitions() -> int:
-    """Ensures standard PDPB s.9 & s.31 test definitions exist in the database."""
-    created_count = 0
-    for meta in TEST_METADATA:
-        _, created = TestDefinition.objects.update_or_create(
-            code=meta["code"],
-            defaults=meta,
-        )
-        if created:
-            created_count += 1
-    return created_count
+def current_framework_version() -> str:
+    return Framework.objects.filter(code="PDPB-2023").values_list("version", flat=True).first() or ""
 
 
 class TestEngine:
@@ -167,7 +80,7 @@ class TestEngine:
             status=status,
             evaluated_at=timezone.now(),
             detail_json=detail,
-            framework_version="2023 Draft",
+            framework_version=current_framework_version(),
         )
 
         task_created = False
@@ -218,7 +131,8 @@ class TestEngine:
         Executes all applicable test definitions across all tenant canonical resources.
         """
         seed_test_definitions()
-        test_defs = TestDefinition.objects.all()
+        # Only tests the engine implements; the catalogue also lists later-phase tests.
+        test_defs = TestDefinition.objects.filter(active=True, code__in=list(CHECK_REGISTRY))
         resources = Resource.objects.for_tenant(tenant)
 
         summary = {

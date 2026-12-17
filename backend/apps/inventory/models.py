@@ -225,3 +225,66 @@ class DataStore(models.Model):
 
     def __str__(self):
         return f"DataStore: {self.name} ({self.region}) - {self.classification_status}"
+
+
+class DataCategory(models.Model):
+    """
+    A kind of personal data (BUILD_SPEC 6.5). The global list (tenant null)
+    comes from seed/data_categories.yaml; an organisation may add its own.
+    """
+    DATA_CLASS_CHOICES = [
+        ('ordinary', 'Ordinary personal data'),
+        ('sensitive', 'Sensitive personal data (s.2(kk))'),
+        ('critical', 'Critical personal data (s.2(g))'),
+    ]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    tenant = models.ForeignKey(
+        'tenancy.Tenant', on_delete=models.CASCADE, related_name='data_categories', null=True, blank=True,
+    )
+    code = models.CharField(max_length=50)
+    name = models.CharField(max_length=255)
+    name_ur = models.CharField(max_length=255, blank=True, default='')
+    data_class = models.CharField(max_length=20, choices=DATA_CLASS_CHOICES, default='ordinary')
+    sensitive_type = models.CharField(max_length=50, blank=True, default='')
+    concerns_children = models.BooleanField(default=False)
+    active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    objects = TenantManager()
+    all_objects = models.Manager()
+
+    class Meta:
+        ordering = ['name']
+        constraints = [
+            models.UniqueConstraint(fields=['tenant', 'code'], name='datacategory_unique_code_per_tenant'),
+            models.UniqueConstraint(
+                fields=['code'], condition=models.Q(tenant__isnull=True), name='datacategory_unique_global_code',
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.name} ({self.data_class})"
+
+
+class ProviderRegion(models.Model):
+    """Maps a cloud provider region to a country (seed/region_country_map.yaml)."""
+
+    provider = models.CharField(max_length=30)  # aws, gcp, azure
+    region = models.CharField(max_length=50)
+    country = models.CharField(max_length=2)  # ISO 3166-1 alpha-2
+    city = models.CharField(max_length=100, blank=True, default='')
+
+    class Meta:
+        ordering = ['provider', 'region']
+        constraints = [
+            models.UniqueConstraint(fields=['provider', 'region'], name='providerregion_unique'),
+        ]
+
+    @property
+    def in_pakistan(self) -> bool:
+        return self.country == 'PK'
+
+    def __str__(self):
+        return f"{self.provider}:{self.region} -> {self.country}"

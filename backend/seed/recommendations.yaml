@@ -1,0 +1,74 @@
+# Recommendation templates (BUILD_SPEC 9.5), one per rule. Phase 2 fills the
+# {placeholders} for each finding and sets priority and due date from the
+# risk band. An AI rewrite may tailor the wording but must keep the bill
+# reference and any fine amount; the code checks this.
+#
+# Scope rules (R-3.x, R-34.1) have no recommendation: they decide whether the
+# Bill applies, not what to fix. text_ur is added with the Urdu report (Phase 5).
+#
+# effort: low | medium | high
+
+recommendations:
+  - {rule: R-5.1, ref: s.5(1), effort: low, text_en: "Review each processing activity for lawfulness and fairness, and have management sign off the review."}
+  - {rule: R-5.2, ref: s.5(2), effort: medium, text_en: "Record a specific purpose for {activity_name} and stop collecting data it does not need."}
+  - {rule: R-5.3, ref: s.5(3), effort: low, text_en: "Register with the Commission as soon as registration opens, and keep the confirmation as evidence."}
+  - {rule: R-5.4, ref: s.5(4), effort: medium, text_en: "Appoint a qualified data protection officer in writing and publish their contact details."}
+  - {rule: R-6.1, ref: s.6(1), effort: medium, text_en: "Collect consent before processing in {activity_name}, or record which other s.6(6) ground applies."}
+  - {rule: R-6.2, ref: s.6(2), effort: low, text_en: "Remove pre-ticked boxes and ask for consent separately from other terms. Fine up to USD 125,000 (s.48(1))."}
+  - {rule: R-6.3, ref: s.6(3), effort: medium, text_en: "Store proof of each consent: when it was given, how, and which notice version the person saw."}
+  - {rule: R-6.4, ref: s.6(4), effort: low, text_en: "Add a simple way to withdraw consent, as easy as giving it, and mention it in your notice."}
+  - {rule: R-6.5, ref: s.6(5), effort: medium, text_en: "Write a procedure that stops processing after withdrawal and instructs your processors to stop."}
+  - {rule: R-6.6, ref: s.6(6), effort: low, text_en: "Record the lawful ground for {activity_name}; for legitimate interest, add a written note explaining why it applies."}
+  - {rule: R-7.1, ref: s.7(1), effort: medium, text_en: "Add the missing items to your privacy notice: {missing_items} (s.7(1))."}
+  - {rule: R-7.2, ref: s.7(2), effort: low, text_en: "Show the notice at the point of collection, and again before any new purpose or disclosure."}
+  - {rule: R-7.3, ref: s.7(3), effort: medium, text_en: "Publish the notice in Urdu as well as English, with a clear language switch."}
+  - {rule: R-8.1, ref: s.8(1), effort: low, text_en: "Name {vendor_name} in your privacy notice, or stop sharing personal data with it."}
+  - {rule: R-24.1, ref: s.24(1), effort: low, text_en: "Keep a log of disclosures to authorities and other parties, with the lawful ground for each."}
+  - {rule: R-9.1, ref: s.9(1), effort: medium, text_en: "Adopt a written security policy now and plan to align it with the Commission's standards when they are issued."}
+  - {rule: R-9.2a, ref: s.9(2)(a), effort: medium, text_en: "Encrypt {store_name} at rest and block public access to it. Fine up to USD 50,000 (s.49)."}
+  - {rule: R-9.2b, ref: s.9(2)(b), effort: medium, text_en: "Turn on disk encryption, a firewall, antivirus, updates and screen lock on {device_count} computers."}
+  - {rule: R-9.2c, ref: s.9(2)(c), effort: low, text_en: "Enforce multi-factor authentication for {user_count} accounts, remove leavers' access and review access every 6 months."}
+  - {rule: R-9.2d, ref: s.9(2)(d), effort: low, text_en: "Redirect all HTTP traffic to HTTPS on {site_url} and send an HSTS header."}
+  - {rule: R-9.3, ref: s.9(3), effort: medium, text_en: "Sign a data processing contract with {vendor_name} and review its security every year."}
+  - {rule: R-9.4, ref: s.9(4), effort: medium, text_en: "As a processor, apply your own security measures to client data, whatever the client provides."}
+  - {rule: R-10.1, ref: s.10(1), effort: medium, text_en: "Set a retention period for {activity_name} and document why it is needed."}
+  - {rule: R-10.2, ref: s.10(2), effort: high, text_en: "Automate deletion when retention ends, and wipe disposed devices and backups."}
+  - {rule: R-11, ref: s.11, effort: low, text_en: "Review personal data for accuracy on a schedule, and let people update their own details."}
+  - {rule: R-12.1, ref: s.12(1), effort: medium, text_en: "Complete your record of processing activities, and keep records of notices and requests."}
+  - {rule: R-12.2, ref: s.12(2), effort: low, text_en: "Keep your records exportable so you can adopt the Commission's format when it is published."}
+  - {rule: R-12.3, ref: s.12(3), effort: low, text_en: "Assign an owner to report your data types and processing to the Commission once it sets the process."}
+  - {rule: R-13.1, ref: s.13(1), effort: medium, text_en: "Approve a breach procedure that notifies the Commission and the people affected within 72 hours. Fine up to USD 125,000 (s.48(1))."}
+  - {rule: R-13.2, ref: s.13(2), effort: low, text_en: "Record the reason whenever a breach notice is sent after 72 hours."}
+  - {rule: R-13.3, ref: s.13(3), effort: low, text_en: "Prepare a breach notice template with the nature, numbers affected, DPO contact, consequences and measures."}
+  - {rule: R-13.4, ref: s.13(4), effort: low, text_en: "Keep a register of every breach, including ones you did not notify."}
+  - {rule: R-13.5, ref: s.13(5), effort: low, text_en: "Add a clause and procedure to notify your clients and the Commission of breaches without delay."}
+  - {rule: R-14.1, ref: s.14(1), effort: medium, text_en: "Assess how {activity_name} affects children's rights and interests, and record the outcome."}
+  - {rule: R-14.2, ref: s.14(2), effort: high, text_en: "Add age verification and collect parental or guardian consent before processing children's data."}
+  - {rule: R-14.4, ref: s.14(4), effort: medium, text_en: "Stop or change any processing that is likely to harm children."}
+  - {rule: R-14.5, ref: s.14(5), effort: medium, text_en: "Remove trackers and targeted advertising from services aimed at children."}
+  - {rule: R-15.1, ref: s.15(1), effort: high, text_en: "Get explicit consent and record the s.15 condition for {activity_name}, which uses {category_names}. Fine up to USD 500,000 (s.48(2))."}
+  - {rule: R-16.1, ref: s.16(1), effort: low, text_en: "Publish how people can ask for a copy of their data, and set up a way to find it."}
+  - {rule: R-17.1, ref: s.17(1), effort: medium, text_en: "Track access requests and answer each within 30 days."}
+  - {rule: R-17.2, ref: s.17(2), effort: low, text_en: "When an access request will be late, notify the requester and the Commission in writing before day 30."}
+  - {rule: R-17.3, ref: s.17(3), effort: low, text_en: "Finish delayed access requests within the 14-day extension."}
+  - {rule: R-18, ref: s.18, effort: low, text_en: "Refuse access only on the grounds in s.18, and record the reason each time."}
+  - {rule: R-19, ref: s.19, effort: low, text_en: "Publish how people can ask for their data to be corrected."}
+  - {rule: R-20.1, ref: s.20(1), effort: medium, text_en: "Correct data within 30 days and inform everyone it was disclosed to in the last 12 months."}
+  - {rule: R-22, ref: s.22, effort: low, text_en: "Notify refusals to correct, to the requester and the Commission, within 30 days."}
+  - {rule: R-23.1, ref: s.23(1), effort: low, text_en: "Stop processing as soon as consent is withdrawn in writing, and confirm it to the person."}
+  - {rule: R-25.1, ref: s.25(1), effort: medium, text_en: "Answer damage or distress notices within 21 days, and stop unjustified processing."}
+  - {rule: R-26.1, ref: s.26(1), effort: medium, text_en: "Complete erasure requests within 14 days, across all systems and backups you control."}
+  - {rule: R-26.2, ref: s.26(2), effort: medium, text_en: "When erasing published data, ask your processors to erase copies and links."}
+  - {rule: R-27, ref: s.27, effort: low, text_en: "Let people nominate someone to act for them after death or disability; follow the Commission's rules once issued."}
+  - {rule: R-28.1, ref: s.28(1), effort: low, text_en: "Publish a written complaint channel, such as a dedicated email address, and answer complaints promptly."}
+  - {rule: R-29.1, ref: s.29(1), effort: medium, text_en: "Provide an export of a person's data in CSV or JSON on request."}
+  - {rule: R-29.4, ref: s.29(4), effort: medium, text_en: "Get explicit consent before solely automated decisions in {activity_name}, or add human involvement."}
+  - {rule: R-29.5, ref: s.29(5), effort: low, text_en: "Explain automated decisions to the people affected and offer a human review."}
+  - {rule: R-30, ref: s.30, effort: low, text_en: "Transfer personal data only to authorised recipients and systems; remove access for {vendor_name} if it is not authorised."}
+  - {rule: R-31.1, ref: s.31(1), effort: medium, text_en: "Record the basis for transferring data to {country}, and get explicit consent where it is needed."}
+  - {rule: R-31.2, ref: s.31(2), effort: high, text_en: "Move {store_name} to infrastructure located in Pakistan, or reclassify its data with a written justification. Critical personal data may only be processed on servers in Pakistan (s.31(2)). Fine up to USD 1,000,000 (s.48(3))."}
+  - {rule: R-32.1, ref: s.32(1), effort: medium, text_en: "Put a transfer contract or explicit consent in place for transfers to {country}."}
+  - {rule: R-41, ref: s.41, effort: low, text_en: "Name an owner for Commission information requests and keep their contact details current."}
+  - {rule: R-50.2, ref: s.50(2), effort: low, text_en: "Write a procedure to answer enforcement notices within 15 days."}
+  - {rule: R-53, ref: s.53, effort: high, text_en: "Plan to finish your security measures within 6 months of the Act's commencement."}
+  - {rule: R-40.2c, ref: s.40(2)(c), effort: medium, text_en: "Run a data protection impact assessment for high-risk processing and schedule a data audit."}

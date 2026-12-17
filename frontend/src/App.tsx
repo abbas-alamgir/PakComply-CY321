@@ -21,6 +21,11 @@ const IntegrationsView = lazy(() => import('./views/IntegrationsView').then((m) 
 const GapsView = lazy(() => import('./views/GapsView').then((m) => ({ default: m.GapsView })));
 const EvidenceView = lazy(() => import('./views/EvidenceView').then((m) => ({ default: m.EvidenceView })));
 const ReportsView = lazy(() => import('./views/ReportsView').then((m) => ({ default: m.ReportsView })));
+const OnboardingView = lazy(() => import('./views/OnboardingView').then((m) => ({ default: m.OnboardingView })));
+const QuestionnaireView = lazy(() =>
+  import('./views/QuestionnaireView').then((m) => ({ default: m.QuestionnaireView })),
+);
+const RulebookView = lazy(() => import('./views/RulebookView').then((m) => ({ default: m.RulebookView })));
 
 const createQueryClient = () =>
   new QueryClient({
@@ -82,6 +87,9 @@ const AppShell: React.FC<{ me: Me }> = ({ me }) => {
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from;
   const currentRole = me.role;
+  // An organisation that has not answered the scoping questions starts there (BUILD_SPEC 8.1).
+  const needsOnboarding =
+    Boolean(me.organisation) && !me.organisation?.onboarded_at && (currentRole === 'admin' || currentRole === 'dpo');
 
   return (
     <div className={styles.layout}>
@@ -100,7 +108,15 @@ const AppShell: React.FC<{ me: Me }> = ({ me }) => {
           }
         >
         <Routes>
-          <Route path="/" element={<AssessmentView currentRole={currentRole} />} />
+          <Route
+            path="/"
+            element={
+              needsOnboarding ? <Navigate to="/onboarding" replace /> : <AssessmentView currentRole={currentRole} />
+            }
+          />
+          <Route path="/onboarding" element={<OnboardingView currentRole={currentRole} />} />
+          <Route path="/questionnaire" element={<QuestionnaireView currentRole={currentRole} />} />
+          <Route path="/rulebook" element={<RulebookView />} />
           <Route path="/integrations" element={<IntegrationsView currentRole={currentRole} />} />
           <Route path="/gaps" element={<GapsView />} />
           <Route path="/evidence" element={<EvidenceView currentRole={currentRole} />} />
