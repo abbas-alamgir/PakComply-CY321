@@ -30,8 +30,8 @@ T = {
         'weighted': 'Weighted score', 'mismatches': 'Open mismatches', 'top5': 'Top 5 risks',
         'rules': 'Applicable rules',
         'flags': 'Organisation flags', 'rule': 'Rule', 'status': 'Status', 'band': 'Risk', 'fine': 'Possible fine',
-        'none': 'Nothing to report.', 'item': 'Item', 'score': 'Score', 'kind': 'Check type', 'pass': 'Pass',
-        'fail': 'Fail', 'other': 'Other', 'priority': 'Priority', 'due': 'Due', 'activities': 'Processing activities',
+        'none': 'Nothing to report.', 'item': 'Item', 'score': 'Score', 'kind': 'Check type', 'passed': 'Pass',
+        'failed': 'Fail', 'other': 'Other', 'priority': 'Priority', 'due': 'Due', 'activities': 'Processing activities',
         'sensitive': 'Using sensitive or critical data', 'transfers': 'Transfers abroad', 'vendors': 'Vendors',
         'breaches': 'Breaches', 'requests': 'Data subject requests', 'met': 'Deadline met', 'missed': 'Deadline missed',
         'open': 'Open', 'evidence': 'Evidence', 'hash': 'SHA-256', 'no_policy': 'No privacy notice has been analysed.',
@@ -48,8 +48,8 @@ T = {
         'organisation': 'ادارہ', 'date': 'تاریخ', 'framework': 'فریم ورک ورژن', 'readiness': 'تیاری',
         'weighted': 'وزنی اسکور', 'mismatches': 'کھلے تضادات', 'top5': '5 بڑے خطرات', 'rules': 'لاگو قواعد',
         'flags': 'ادارے کی خصوصیات', 'rule': 'قاعدہ', 'status': 'حیثیت', 'band': 'خطرہ', 'fine': 'ممکنہ جرمانہ',
-        'none': 'رپورٹ کرنے کو کچھ نہیں۔', 'item': 'نکتہ', 'score': 'اسکور', 'kind': 'جانچ کی قسم', 'pass': 'کامیاب',
-        'fail': 'ناکام', 'other': 'دیگر', 'priority': 'ترجیح', 'due': 'آخری تاریخ', 'activities': 'پروسیسنگ سرگرمیاں',
+        'none': 'رپورٹ کرنے کو کچھ نہیں۔', 'item': 'نکتہ', 'score': 'اسکور', 'kind': 'جانچ کی قسم', 'passed': 'کامیاب',
+        'failed': 'ناکام', 'other': 'دیگر', 'priority': 'ترجیح', 'due': 'آخری تاریخ', 'activities': 'پروسیسنگ سرگرمیاں',
         'sensitive': 'حساس یا کریٹیکل ڈیٹا والی سرگرمیاں', 'transfers': 'بیرون ملک منتقلیاں', 'vendors': 'وینڈرز',
         'breaches': 'خلاف ورزیاں', 'requests': 'ڈیٹا سبجیکٹ کی درخواستیں', 'met': 'وقت پر', 'missed': 'تاخیر سے',
         'open': 'کھلی', 'evidence': 'شواہد', 'hash': 'SHA-256', 'no_policy': 'کسی رازداری نوٹس کا تجزیہ نہیں ہوا۔',
@@ -57,7 +57,8 @@ T = {
             'یہ قواعد ان معیارات پر منحصر ہیں جو کمیشن نے ابھی شائع نہیں کیے۔ انہیں کبھی ناکام قرار نہیں دیا جاتا۔',
     },
 }
-STATUS_UR = {'pass': 'کامیاب', 'fail': 'ناکام', 'partial': 'جزوی', 'needs_evidence': 'شواہد درکار',
+STATUS_UR = {'pass': 'کامیاب',  # nosec B105 - result labels, not passwords
+             'fail': 'ناکام', 'partial': 'جزوی', 'needs_evidence': 'شواہد درکار',
              'pending_commission': 'کمیشن کے زیر التوا', 'present': 'موجود', 'missing': 'غائب', 'unclear': 'غیر واضح'}
 POLICY_ITEMS = ['data_collected', 'legal_basis_and_retention', 'data_source', 'cross_border_transfers',
                 'rights_and_contact', 'third_parties', 'restriction_choices', 'obligatory_or_voluntary',
@@ -192,7 +193,7 @@ def build(report) -> tuple[bytes, int]:
         group = 'identity' if r.test.code.startswith('T-IDP') else 'cloud' if r.test.code.startswith(
             ('T-CLD', 'T-XB')) else r.test.kind
         counts.setdefault(group, Counter())[r.status] += 1
-    pdf.table([t['kind'], t['pass'], t['fail'], t['other']],
+    pdf.table([t['kind'], t['passed'], t['failed'], t['other']],
               [[k, c['pass'], c['fail'], sum(c.values()) - c['pass'] - c['fail']] for k, c in sorted(counts.items())],
               [80, 30, 30, 40])
 
