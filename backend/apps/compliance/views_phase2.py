@@ -220,6 +220,8 @@ class EvaluateView(APIView):
             return Response({'error': {'code': 'assessment_completed',
                                        'message': 'This assessment is completed and can no longer change.',
                                        'fields': {}}}, status=status.HTTP_409_CONFLICT)
+        from apps.inventory.data_tests import run_data_tests
+        run_data_tests(assessment.tenant)
         summary = rule_engine.evaluate(assessment)
         audit.record(request, 'assessment_evaluated', obj=assessment,
                      details={'findings': summary.findings, 'failing': summary.failing})
