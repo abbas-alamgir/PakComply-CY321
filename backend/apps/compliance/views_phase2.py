@@ -222,6 +222,8 @@ class EvaluateView(APIView):
                                        'fields': {}}}, status=status.HTTP_409_CONFLICT)
         from apps.inventory.data_tests import run_data_tests
         run_data_tests(assessment.tenant)
+        from apps.privacy_ops.clocks import check_clocks
+        check_clocks(assessment.tenant)
         summary = rule_engine.evaluate(assessment)
         audit.record(request, 'assessment_evaluated', obj=assessment,
                      details={'findings': summary.findings, 'failing': summary.failing})

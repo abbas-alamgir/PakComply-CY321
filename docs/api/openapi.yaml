@@ -187,6 +187,80 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/alerts:
+    get:
+      operationId: alerts_list
+      tags:
+      - alerts
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Alert'
+          description: ''
+  /api/v1/alerts/{id}/read:
+    post:
+      operationId: alerts_read_create
+      description: Auditors never write (AGENTS.md rule 3), so they cannot mark alerts
+        read either.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - alerts
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/alerts/preferences:
+    get:
+      operationId: alerts_preferences_retrieve
+      tags:
+      - alerts
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preference'
+          description: ''
+    put:
+      operationId: alerts_preferences_update
+      tags:
+      - alerts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Preference'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Preference'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Preference'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preference'
+          description: ''
   /api/v1/assessments:
     get:
       operationId: assessments_list
@@ -695,6 +769,175 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RegisterOrganisation'
+          description: ''
+  /api/v1/breaches:
+    get:
+      operationId: breaches_list
+      tags:
+      - breaches
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Breach'
+          description: ''
+    post:
+      operationId: breaches_create
+      tags:
+      - breaches
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Breach'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Breach'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Breach'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Breach'
+          description: ''
+  /api/v1/breaches/{id}:
+    get:
+      operationId: breaches_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - breaches
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Breach'
+          description: ''
+    put:
+      operationId: breaches_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - breaches
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Breach'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Breach'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Breach'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Breach'
+          description: ''
+    patch:
+      operationId: breaches_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - breaches
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedBreach'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedBreach'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedBreach'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Breach'
+          description: ''
+  /api/v1/breaches/{id}/notification-draft:
+    get:
+      operationId: breaches_notification_draft_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - breaches
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/breaches/{id}/notification-draft/approve:
+    post:
+      operationId: breaches_notification_draft_approve_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - breaches
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
           description: ''
   /api/v1/categories/:
     get:
@@ -1636,6 +1879,166 @@ paths:
               schema:
                 $ref: '#/components/schemas/PolicyAnalysis'
           description: ''
+  /api/v1/requests:
+    get:
+      operationId: requests_list
+      tags:
+      - requests
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Request'
+          description: ''
+    post:
+      operationId: requests_create
+      tags:
+      - requests
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Request'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Request'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Request'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Request'
+          description: ''
+  /api/v1/requests/{id}:
+    get:
+      operationId: requests_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - requests
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Request'
+          description: ''
+    put:
+      operationId: requests_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - requests
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Request'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Request'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Request'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Request'
+          description: ''
+    patch:
+      operationId: requests_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - requests
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Request'
+          description: ''
+  /api/v1/requests/{id}/extend:
+    post:
+      operationId: requests_extend_create
+      description: Access and correction requests may be extended once by 14 days,
+        with notice (R-17.2).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - requests
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Extend'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Extend'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Extend'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Request'
+          description: ''
   /api/v1/ropa/export:
     get:
       operationId: ropa_export_retrieve
@@ -2224,6 +2627,66 @@ paths:
           description: No response body
 components:
   schemas:
+    Alert:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        type:
+          allOf:
+          - $ref: '#/components/schemas/AlertTypeEnum'
+          readOnly: true
+        severity:
+          allOf:
+          - $ref: '#/components/schemas/SeverityEnum'
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        message:
+          type: string
+          readOnly: true
+        object_type:
+          type: string
+          readOnly: true
+        object_id:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        read:
+          type: boolean
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - message
+      - object_id
+      - object_type
+      - read
+      - severity
+      - title
+      - type
+    AlertTypeEnum:
+      enum:
+      - clock
+      - check_failed
+      - mismatch
+      - device_stale
+      - connector_error
+      - evidence_expiring
+      type: string
+      description: |-
+        * `clock` - Deadline clock
+        * `check_failed` - Check changed to fail
+        * `mismatch` - New mismatch
+        * `device_stale` - Device stale
+        * `connector_error` - Connector error
+        * `evidence_expiring` - Evidence expiring
     AnalyzerEnum:
       enum:
       - llm
@@ -2419,6 +2882,112 @@ components:
     BlankEnum:
       enum:
       - ''
+    Breach:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        reference:
+          type: string
+          readOnly: true
+        detected_at:
+          type: string
+          format: date-time
+        aware_at:
+          type: string
+          format: date-time
+        description:
+          type: string
+        data_categories:
+          type: array
+          items:
+            type: string
+            format: uuid
+        approx_subjects:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        approx_records:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        consequences:
+          type: string
+        measures:
+          type: string
+        commission_notified_at:
+          type: string
+          format: date-time
+          nullable: true
+        subjects_notified_at:
+          type: string
+          format: date-time
+          nullable: true
+        delay_reason:
+          type: string
+        status:
+          $ref: '#/components/schemas/BreachStatusEnum'
+        owner:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        notification_approved_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        notification_approved_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        closed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        clock:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - aware_at
+      - clock
+      - closed_at
+      - created_at
+      - description
+      - detected_at
+      - id
+      - notification_approved_at
+      - notification_approved_by
+      - owner
+      - reference
+      - updated_at
+    BreachStatusEnum:
+      enum:
+      - open
+      - notified
+      - closed
+      type: string
+      description: |-
+        * `open` - Open
+        * `notified` - Notified
+        * `closed` - Closed
     ClassificationStatusEnum:
       enum:
       - unclassified
@@ -2533,7 +3102,7 @@ components:
           format: uuid
           readOnly: true
         type:
-          $ref: '#/components/schemas/TypeEnum'
+          $ref: '#/components/schemas/DocumentTypeEnum'
         title:
           type: string
           maxLength: 255
@@ -2608,6 +3177,38 @@ components:
         * `draft` - Draft
         * `approved` - Approved
         * `retired` - Retired
+    DocumentTypeEnum:
+      enum:
+      - policy
+      - notice
+      - contract
+      - training
+      - procedure
+      - report
+      type: string
+      description: |-
+        * `policy` - Policy
+        * `notice` - Notice
+        * `contract` - Contract
+        * `training` - Training
+        * `procedure` - Procedure
+        * `report` - Report
+    EmailTypesEnum:
+      enum:
+      - clock
+      - check_failed
+      - mismatch
+      - device_stale
+      - connector_error
+      - evidence_expiring
+      type: string
+      description: |-
+        * `clock` - clock
+        * `check_failed` - check_failed
+        * `mismatch` - mismatch
+        * `device_stale` - device_stale
+        * `connector_error` - connector_error
+        * `evidence_expiring` - evidence_expiring
     Evidence:
       type: object
       properties:
@@ -2716,6 +3317,17 @@ components:
           nullable: true
       required:
       - file
+    Extend:
+      type: object
+      properties:
+        extension_reason:
+          type: string
+        commission_notified_at:
+          type: string
+          format: date-time
+      required:
+      - commission_notified_at
+      - extension_reason
     Finding:
       type: object
       properties:
@@ -3130,6 +3742,89 @@ components:
           format: email
       required:
       - email
+    PatchedBreach:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        reference:
+          type: string
+          readOnly: true
+        detected_at:
+          type: string
+          format: date-time
+        aware_at:
+          type: string
+          format: date-time
+        description:
+          type: string
+        data_categories:
+          type: array
+          items:
+            type: string
+            format: uuid
+        approx_subjects:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        approx_records:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        consequences:
+          type: string
+        measures:
+          type: string
+        commission_notified_at:
+          type: string
+          format: date-time
+          nullable: true
+        subjects_notified_at:
+          type: string
+          format: date-time
+          nullable: true
+        delay_reason:
+          type: string
+        status:
+          $ref: '#/components/schemas/BreachStatusEnum'
+        owner:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        notification_approved_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        notification_approved_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        closed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        clock:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
     PatchedDataCategory:
       type: object
       properties:
@@ -3211,7 +3906,7 @@ components:
           format: uuid
           readOnly: true
         type:
-          $ref: '#/components/schemas/TypeEnum'
+          $ref: '#/components/schemas/DocumentTypeEnum'
         title:
           type: string
           maxLength: 255
@@ -3362,6 +4057,72 @@ components:
           nullable: true
         highest_data_class:
           type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        reference:
+          type: string
+          readOnly: true
+        type:
+          $ref: '#/components/schemas/RequestTypeEnum'
+        received_at:
+          type: string
+          format: date-time
+        due_at:
+          type: string
+          format: date-time
+          readOnly: true
+        extended_due_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        effective_due_at:
+          type: string
+          format: date-time
+          readOnly: true
+        extension_reason:
+          type: string
+          readOnly: true
+        commission_notified_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        status:
+          $ref: '#/components/schemas/RequestStatusEnum'
+        outcome:
+          type: string
+        refusal_reason:
+          oneOf:
+          - $ref: '#/components/schemas/RefusalReasonEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        closed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        owner:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        clock:
+          type: object
+          additionalProperties: {}
           readOnly: true
         created_at:
           type: string
@@ -3663,6 +4424,15 @@ components:
         * `upload` - Upload
         * `url` - URL
         * `paste` - Pasted text
+    Preference:
+      type: object
+      properties:
+        email_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/EmailTypesEnum'
+      required:
+      - email_types
     PriorityEnum:
       enum:
       - high
@@ -3756,6 +4526,26 @@ components:
       - name
       - owner
       - updated_at
+    RefusalReasonEnum:
+      enum:
+      - identity_not_verified
+      - insufficient_information
+      - third_party_data
+      - prohibited_by_law
+      - court_order
+      - confidential_commercial
+      - correction_not_accurate
+      - repetitive_or_unreasonable
+      type: string
+      description: |-
+        * `identity_not_verified` - Requester identity could not be verified
+        * `insufficient_information` - Not enough information to find the data
+        * `third_party_data` - Would disclose another person's data without consent
+        * `prohibited_by_law` - Disclosure or correction is prohibited by law
+        * `court_order` - Prevented by a court order
+        * `confidential_commercial` - Would reveal confidential commercial information
+        * `correction_not_accurate` - The requested correction is not accurate (s.22)
+        * `repetitive_or_unreasonable` - Repeated or unreasonable request
     RegisterOrganisation:
       type: object
       properties:
@@ -3777,6 +4567,118 @@ components:
       - name
       - organisation_name
       - password
+    Request:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        reference:
+          type: string
+          readOnly: true
+        type:
+          $ref: '#/components/schemas/RequestTypeEnum'
+        received_at:
+          type: string
+          format: date-time
+        due_at:
+          type: string
+          format: date-time
+          readOnly: true
+        extended_due_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        effective_due_at:
+          type: string
+          format: date-time
+          readOnly: true
+        extension_reason:
+          type: string
+          readOnly: true
+        commission_notified_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        status:
+          $ref: '#/components/schemas/RequestStatusEnum'
+        outcome:
+          type: string
+        refusal_reason:
+          oneOf:
+          - $ref: '#/components/schemas/RefusalReasonEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        closed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        owner:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        clock:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - clock
+      - closed_at
+      - commission_notified_at
+      - created_at
+      - due_at
+      - effective_due_at
+      - extended_due_at
+      - extension_reason
+      - id
+      - owner
+      - reference
+      - type
+      - updated_at
+    RequestStatusEnum:
+      enum:
+      - open
+      - extended
+      - completed
+      - refused
+      type: string
+      description: |-
+        * `open` - Open
+        * `extended` - Extended
+        * `completed` - Completed
+        * `refused` - Refused
+    RequestTypeEnum:
+      enum:
+      - access
+      - correction
+      - erasure
+      - withdraw_consent
+      - object
+      - portability
+      - automated_decision
+      - grievance
+      type: string
+      description: |-
+        * `access` - Access
+        * `correction` - Correction
+        * `erasure` - Erasure
+        * `withdraw_consent` - Withdraw consent
+        * `object` - Damage or distress notice
+        * `portability` - Portability
+        * `automated_decision` - Automated decision
+        * `grievance` - Grievance
     RiskBandEnum:
       enum:
       - low
@@ -3926,6 +4828,16 @@ components:
       - onboarded_at
       - pakistan_presence
       - role
+    SeverityEnum:
+      enum:
+      - info
+      - warning
+      - critical
+      type: string
+      description: |-
+        * `info` - Info
+        * `warning` - Warning
+        * `critical` - Critical
     SizeEnum:
       enum:
       - 1-10
@@ -4093,22 +5005,6 @@ components:
       - created_at
       - destination_country
       - id
-    TypeEnum:
-      enum:
-      - policy
-      - notice
-      - contract
-      - training
-      - procedure
-      - report
-      type: string
-      description: |-
-        * `policy` - Policy
-        * `notice` - Notice
-        * `contract` - Contract
-        * `training` - Training
-        * `procedure` - Procedure
-        * `report` - Report
     User:
       type: object
       description: Users as shown to an organisation's admins. Never includes secrets.

@@ -19,6 +19,8 @@ const NAV_ITEMS = [
   { to: '/checklist', key: 'nav.checklist', fallback: 'Checklist', end: false },
   { to: '/inventory', key: 'nav.inventory', fallback: 'Inventory', end: false },
   { to: '/policy', key: 'nav.policy', fallback: 'Privacy notice', end: false },
+  { to: '/breaches', key: 'nav.breaches', fallback: 'Breaches', end: false },
+  { to: '/requests', key: 'nav.requests', fallback: 'Requests', end: false },
   { to: '/evidence', key: 'nav.evidence', fallback: 'Evidence vault', end: false },
   { to: '/reports', key: 'nav.reports', fallback: 'Reports', end: false },
   { to: '/rulebook', key: 'nav.rulebook', fallback: 'Rulebook', end: false },

@@ -71,6 +71,7 @@ LOCAL_APPS = [
     'apps.inventory',
     'apps.compliance',
     'apps.evidence',
+    'apps.privacy_ops',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -319,3 +320,8 @@ LOGGING = {
 # The API key is read from ANTHROPIC_API_KEY at call time, never stored here.
 LLM_PROVIDER = env('LLM_PROVIDER', '')
 LLM_MODEL = env('LLM_MODEL', '')
+
+# Deadline clocks (BUILD_SPEC 11.1). Leave unset to use apps.privacy_ops.clocks.DEFAULT_CLOCKS.
+PRIVACY_CLOCKS = None
+# Alert emails go out only when SMTP is configured.
+ALERT_EMAILS_ENABLED = bool(env('EMAIL_HOST'))
