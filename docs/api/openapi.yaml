@@ -187,6 +187,83 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/agent/enroll:
+    post:
+      operationId: agent_enroll
+      tags:
+      - agent
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Enroll'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Enroll'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Enroll'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentToken'
+          description: ''
+  /api/v1/agent/enroll-code:
+    post:
+      operationId: agent_enroll_code_create
+      tags:
+      - agent
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Code'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Code'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Code'
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnrollCode'
+          description: ''
+  /api/v1/agent/report:
+    post:
+      operationId: agent_report
+      tags:
+      - agent
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentReport'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AgentReport'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AgentReport'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentReportResult'
+          description: ''
   /api/v1/alerts:
     get:
       operationId: alerts_list
@@ -1312,6 +1389,43 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/devices:
+    get:
+      operationId: devices_list
+      tags:
+      - devices
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Device'
+          description: ''
+  /api/v1/devices/{id}/retire:
+    post:
+      operationId: device_retire
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - devices
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+          description: ''
   /api/v1/documents:
     get:
       operationId: documents_list
@@ -2710,8 +2824,116 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/website/scan:
+    post:
+      operationId: website_scan
+      tags:
+      - website
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScanRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ScanRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ScanRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebsiteScan'
+          description: ''
+  /api/v1/website/scans:
+    get:
+      operationId: website_scans_list
+      tags:
+      - website
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WebsiteScan'
+          description: ''
+  /api/v1/website/scans/{id}:
+    get:
+      operationId: website_scan_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - website
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebsiteScan'
+          description: ''
 components:
   schemas:
+    AgentReport:
+      type: object
+      properties:
+        hostname:
+          type: string
+          maxLength: 255
+        os_version:
+          type: string
+          default: ''
+          maxLength: 50
+        agent_version:
+          type: string
+          default: ''
+          maxLength: 30
+        checks:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties: {}
+      required:
+      - checks
+      - hostname
+    AgentReportResult:
+      type: object
+      properties:
+        results:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - results
+    AgentToken:
+      type: object
+      properties:
+        device_id:
+          type: string
+          format: uuid
+        token:
+          type: string
+        report_interval_hours:
+          type: integer
+      required:
+      - device_id
+      - report_interval_hours
+      - token
     Alert:
       type: object
       properties:
@@ -3085,6 +3307,14 @@ components:
         * `ordinary` - Ordinary Personal Data
         * `sensitive` - Sensitive (s.2(kk))
         * `critical` - Critical Personal Data (s.2(g))
+    Code:
+      type: object
+      properties:
+        max_uses:
+          type: integer
+          maximum: 500
+          minimum: 1
+          default: 10
     DataCategory:
       type: object
       properties:
@@ -3179,6 +3409,58 @@ components:
       - location_attested_by
       - name
       - resource
+    Device:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        hostname:
+          type: string
+          maxLength: 255
+        os:
+          type: string
+          maxLength: 50
+        os_version:
+          type: string
+          maxLength: 50
+        agent_version:
+          type: string
+          maxLength: 30
+        owner_email:
+          nullable: true
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        enrolled_at:
+          type: string
+          format: date-time
+          nullable: true
+        last_seen:
+          type: string
+          format: date-time
+          readOnly: true
+        retired_at:
+          type: string
+          format: date-time
+          nullable: true
+        disk_encrypted:
+          type: boolean
+        results:
+          type: object
+          additionalProperties:
+            type: string
+          readOnly: true
+      required:
+      - id
+      - last_seen
+      - os
+      - os_version
+      - results
     Document:
       type: object
       properties:
@@ -3294,6 +3576,51 @@ components:
         * `device_stale` - device_stale
         * `connector_error` - connector_error
         * `evidence_expiring` - evidence_expiring
+    Enroll:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 40
+        hostname:
+          type: string
+          maxLength: 255
+        os:
+          $ref: '#/components/schemas/OsEnum'
+        os_version:
+          type: string
+          default: ''
+          maxLength: 50
+        agent_version:
+          type: string
+          default: ''
+          maxLength: 30
+        owner_email:
+          type: string
+          format: email
+          nullable: true
+      required:
+      - code
+      - hostname
+      - os
+    EnrollCode:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+        max_uses:
+          type: integer
+      required:
+      - code
+      - expires_at
+      - id
+      - max_uses
     Evidence:
       type: object
       properties:
@@ -3743,6 +4070,16 @@ components:
       - id
       - name
       - onboarded_at
+    OsEnum:
+      enum:
+      - Windows
+      - macOS
+      - Linux
+      type: string
+      description: |-
+        * `Windows` - Windows
+        * `macOS` - macOS
+        * `Linux` - Linux
     PaginatedAuditLogList:
       type: object
       required:
@@ -4935,6 +5272,21 @@ components:
       - ref
       - section
       - title
+    ScanRequest:
+      type: object
+      properties:
+        urls:
+          type: array
+          items:
+            type: string
+            maxLength: 500
+          maxItems: 5
+          minItems: 1
+        child_directed:
+          type: boolean
+          default: false
+      required:
+      - urls
     Scope:
       type: object
       description: The onboarding answers (BUILD_SPEC 8.1). ``in_scope`` is derived,
@@ -5289,6 +5641,40 @@ components:
         * `processor` - Processor
         * `third_party` - Third party
         * `recipient` - Recipient
+    WebsiteScan:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        urls: {}
+        status:
+          $ref: '#/components/schemas/WebsiteScanStatusEnum'
+        started_at:
+          type: string
+          format: date-time
+          readOnly: true
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        result_json: {}
+        child_directed:
+          type: boolean
+      required:
+      - id
+      - started_at
+    WebsiteScanStatusEnum:
+      enum:
+      - running
+      - done
+      - failed
+      type: string
+      description: |-
+        * `running` - Running
+        * `done` - Done
+        * `failed` - Failed
   securitySchemes:
     sessionAuth:
       type: apiKey

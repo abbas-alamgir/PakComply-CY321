@@ -26,5 +26,6 @@ LOGGING['root']['level'] = 'CRITICAL'  # noqa: F405
 # Generous limits so ordinary tests never hit them; throttling has its own tests.
 REST_FRAMEWORK = {
     **REST_FRAMEWORK,  # noqa: F405
-    'DEFAULT_THROTTLE_RATES': {'anon': '10000/minute', 'user': '10000/minute', 'auth': '10000/minute'},
+    'DEFAULT_THROTTLE_RATES': {'anon': '10000/minute', 'user': '10000/minute', 'auth': '10000/minute',
+                               'agent_report': '10000/minute', 'scan': '10000/minute'},
 }

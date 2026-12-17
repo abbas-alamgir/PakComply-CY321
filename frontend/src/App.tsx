@@ -31,6 +31,8 @@ const BreachesView = lazy(() => import('./views/BreachesView').then((m) => ({ de
 const RequestsView = lazy(() => import('./views/RequestsView').then((m) => ({ default: m.RequestsView })));
 const DashboardView = lazy(() => import('./views/DashboardView').then((m) => ({ default: m.DashboardView })));
 const AlertsView = lazy(() => import('./views/AlertsView').then((m) => ({ default: m.AlertsView })));
+const DevicesView = lazy(() => import('./views/DevicesView').then((m) => ({ default: m.DevicesView })));
+const WebsiteView = lazy(() => import('./views/WebsiteView').then((m) => ({ default: m.WebsiteView })));
 const ChecklistView = lazy(() => import('./views/ChecklistView').then((m) => ({ default: m.ChecklistView })));
 const RulebookView = lazy(() => import('./views/RulebookView').then((m) => ({ default: m.RulebookView })));
 
@@ -133,6 +135,8 @@ const AppShell: React.FC<{ me: Me }> = ({ me }) => {
           <Route path="/policy" element={<PolicyView currentRole={currentRole} />} />
           <Route path="/breaches" element={<BreachesView currentRole={currentRole} />} />
           <Route path="/requests" element={<RequestsView currentRole={currentRole} />} />
+          <Route path="/devices" element={<DevicesView currentRole={currentRole} />} />
+          <Route path="/website" element={<WebsiteView currentRole={currentRole} />} />
           <Route path="/evidence" element={<EvidenceView currentRole={currentRole} />} />
           <Route path="/reports" element={<ReportsView currentRole={currentRole} />} />
           <Route path="/security" element={<MfaSetupView />} />

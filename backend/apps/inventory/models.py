@@ -27,6 +27,7 @@ class Resource(models.Model):
         ('device', 'Employee Device / Laptop'),
         ('repo', 'Code Repository'),
         ('vendor_app', 'Vendor / Third-Party App'),
+        ('website', 'Website'),
     ]
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -180,7 +181,20 @@ class Device(models.Model):
     os_version = models.CharField(max_length=50)
     disk_encrypted = models.BooleanField(default=False)
     screen_lock = models.BooleanField(default=False)
-    agent_last_check = models.DateTimeField(null=True, blank=True)
+    agent_last_check = models.DateTimeField(null=True, blank=True,
+                                            help_text='Last report (the spec calls it last_seen).')
+    # Phase 6: the PakComply agent (BUILD_SPEC 6.6, 8.9). Only the token's hash is stored.
+    agent_version = models.CharField(max_length=30, blank=True, default='')
+    agent_token_hash = models.CharField(max_length=64, blank=True, default='', db_index=True)
+    state_json = models.JSONField(default=dict, blank=True)
+    owner_email = models.EmailField(null=True, blank=True)
+    enrolled_at = models.DateTimeField(null=True, blank=True)
+    retired_at = models.DateTimeField(null=True, blank=True)
+
+    @property
+    def resource_id(self) -> str:
+        """External id of this device's canonical Resource (and its TestResults)."""
+        return f'agent:{self.pk}'
 
     objects = TenantManager()
     all_objects = models.Manager()
