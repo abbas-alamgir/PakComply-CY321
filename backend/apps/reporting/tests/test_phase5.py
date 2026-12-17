@@ -146,8 +146,9 @@ class AlertSourceTests(Base):
                               agent_last_check=now - timedelta(days=20))
         Integration.objects.create(tenant=self.tenant, type=Integration._meta.get_field('type').choices[0][0],
                                    status='error', last_error='401 Unauthorized')
-        self.upload(title='Old contract')
-        Evidence.objects.filter(tenant=self.tenant).update(retention_until=now + timedelta(days=10))
+        # Evidence is write-once (and append-only in PostgreSQL), so it is created already near its expiry.
+        Evidence.objects.create(tenant=self.tenant, source='upload', file_name='old-contract.pdf',
+                                hash='a' * 64, retention_until=now + timedelta(days=10))
         self.assertEqual(system_alerts.scan(self.tenant, now), 4)
         self.assertEqual(system_alerts.scan(self.tenant, now), 0)  # raised once
         self.assertEqual(set(Alert.objects.values_list('type', flat=True)),
