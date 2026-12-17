@@ -18,7 +18,9 @@
     "rulebook": "Rulebook",
     "checklist": "Checklist",
     "inventory": "Inventory",
-    "policy": "Privacy notice"
+    "policy": "Privacy notice",
+    "breaches": "Breaches",
+    "requests": "Requests"
   },
   "common": {
     "close": "Close",
@@ -589,5 +591,72 @@
     "present": "Present",
     "unclear": "Unclear",
     "missing": "Missing"
+  },
+  "clock": {
+    "stopped": "Clock stopped",
+    "overdue": "Overdue by {{h}} hours",
+    "daysLeft": "{{d}} days left",
+    "hoursLeft": "{{h}} hours left"
+  },
+  "breaches": {
+    "title": "Breaches",
+    "description": "Record personal data breaches. The Commission must be told within 72 hours of becoming aware (s.13).",
+    "noAccess": "Your role cannot view breaches.",
+    "none": "No breaches recorded.",
+    "reference": "Reference",
+    "status": "Status",
+    "clock": "72-hour clock",
+    "clockFor": "72-hour clock for {{ref}}",
+    "actions": "Actions",
+    "hide": "Hide",
+    "open": "Open {{ref}}",
+    "add": "Record a breach",
+    "required": "Fill in when it was detected, when you became aware, and what happened.",
+    "detected": "Detected at",
+    "aware": "Became aware at (starts the clock)",
+    "descriptionLabel": "What happened",
+    "noPersonalData": "Do not include personal data values such as names, CNIC numbers, emails or phone numbers.",
+    "save": "Save",
+    "consequences": "Likely consequences",
+    "measures": "Measures taken or proposed",
+    "delayReason": "Reason for any delay",
+    "notifiedAt": "Commission notified at",
+    "close": "Close breach",
+    "draft": "Notification draft (s.13(3))",
+    "approved": "Approved on {{date}}",
+    "approve": "Approve draft"
+  },
+  "breachStatus": {
+    "open": "Open",
+    "notified": "Notified",
+    "closed": "Closed"
+  },
+  "requests": {
+    "title": "Data subject requests",
+    "description": "Track requests against their legal deadlines. Requesters are identified by a reference only.",
+    "add": "Log a request received now",
+    "type": "Type",
+    "save": "Log request",
+    "noAccess": "Your role cannot view requests.",
+    "none": "No requests logged.",
+    "reference": "Reference",
+    "status": "Status",
+    "deadline": "Deadline",
+    "actions": "Actions",
+    "clockFor": "Deadline for {{ref}}",
+    "action": "Action for {{ref}}",
+    "complete": "Complete",
+    "refuse": "Refuse",
+    "extend": "Extend by 14 days",
+    "outcome": "What was done",
+    "extensionReason": "Reason (the Commission is notified now)",
+    "ground": "Ground for refusal",
+    "confirm": "Confirm"
+  },
+  "requestStatus": {
+    "open": "Open",
+    "extended": "Extended",
+    "completed": "Completed",
+    "refused": "Refused"
   }
 }
