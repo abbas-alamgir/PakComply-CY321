@@ -1,42 +1,59 @@
-.linkedList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-}
-
-/* Upload drawer */
-.form {
+.section {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
 
-.formGroup {
+.card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-4);
+  padding: var(--space-6);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.cardTitle {
+  font-size: var(--text-card);
+  color: var(--color-heading);
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-4);
 }
 
 .fileInput {
-  padding: var(--space-6);
-  background-color: var(--color-subtle);
-  border: 1px dashed var(--color-border-control);
-  border-radius: var(--radius-field);
-  color: var(--color-heading);
+  min-height: 44px;
+  padding: var(--space-2) 0;
   font-size: var(--text-ui);
-  cursor: pointer;
-}
-
-.errorText {
-  color: var(--color-gap);
-  font-size: var(--text-small);
-}
-
-.selectedFile {
-  font-size: var(--text-small);
   color: var(--color-heading);
 }
 
-.submitBtn {
-  align-self: flex-start;
+.fileInput:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-ui);
+  color: var(--color-heading);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: var(--space-5);
+  }
 }

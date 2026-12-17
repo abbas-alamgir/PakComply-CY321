@@ -1,49 +1,45 @@
-.clauseCell {
-  font-weight: 600;
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.scores {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.score {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-5) var(--space-6);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.scoreValue {
+  font-family: var(--font-heading);
+  font-size: var(--text-page);
+  line-height: 1.1;
   color: var(--color-heading);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
-.titleCell {
-  max-width: 460px;
+.ruleCell {
+  min-width: 220px;
+  vertical-align: top;
 }
 
-.severityHigh {
-  color: var(--color-gap);
-  font-weight: 500;
+.wide {
+  min-width: 300px;
+  max-width: 560px;
 }
 
-.severityMedium {
-  color: var(--color-partial);
-  font-weight: 500;
-}
-
-.statusPill {
-  display: inline-block;
-  padding: 4px 12px;
-  border-radius: var(--radius-pill);
-  font-size: var(--text-label);
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-/* Sentence case: "In progress", not "IN PROGRESS" */
-.statusPill::first-letter {
-  text-transform: uppercase;
-}
-
-.statusOpen {
-  background-color: var(--color-gap-subtle);
-  color: var(--color-gap);
-}
-
-.statusInProgress {
-  background-color: var(--color-partial-subtle);
-  color: var(--color-partial);
-}
-
-.statusResolved {
-  background-color: var(--color-met-subtle);
-  color: var(--color-met);
+@media (max-width: 680px) {
+  .scores {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

@@ -121,11 +121,102 @@ paths:
               schema:
                 $ref: '#/components/schemas/Assessment'
           description: ''
+  /api/v1/assessments/{id}/evaluate:
+    post:
+      operationId: assessments_evaluate_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - assessments
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/assessments/{id}/findings:
+    get:
+      operationId: assessment_findings
+      description: Findings ranked by risk. ``?all=true`` includes passing requirements.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - assessments
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Finding'
+          description: ''
+  /api/v1/assessments/{id}/mismatches:
+    get:
+      operationId: assessment_mismatches
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - assessments
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Mismatch'
+          description: ''
   /api/v1/assessments/{id}/questions:
     get:
       operationId: assessments_questions_retrieve
       description: The questions that apply to the organisation, grouped, with saved
         answers and progress.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - assessments
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/assessments/{id}/recommendations:
+    get:
+      operationId: assessment_recommendations
       parameters:
       - in: path
         name: id
@@ -440,6 +531,338 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/checklist:
+    get:
+      operationId: checklist_retrieve
+      description: Controls grouped by area, with status, owner, due date and evidence
+        (BUILD_SPEC 10.1).
+      tags:
+      - checklist
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/documents:
+    get:
+      operationId: documents_list
+      tags:
+      - documents
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Document'
+          description: ''
+    post:
+      operationId: documents_create
+      tags:
+      - documents
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Document'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Document'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Document'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+          description: ''
+  /api/v1/documents/{id}:
+    get:
+      operationId: documents_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - documents
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+          description: ''
+    patch:
+      operationId: documents_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - documents
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDocument'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDocument'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDocument'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+          description: ''
+    delete:
+      operationId: documents_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - documents
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/documents/{id}/accept:
+    post:
+      operationId: documents_accept_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - documents
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+          description: ''
+  /api/v1/documents/{id}/approve:
+    post:
+      operationId: documents_approve_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - documents
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+          description: ''
+  /api/v1/evidence:
+    get:
+      operationId: evidence_list
+      tags:
+      - evidence
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Evidence'
+          description: ''
+    post:
+      operationId: evidence_create
+      tags:
+      - evidence
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EvidenceUpload'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evidence'
+          description: ''
+  /api/v1/evidence/{id}:
+    get:
+      operationId: evidence_retrieve
+      description: 'Read one record. Evidence is write-once: PUT, PATCH and DELETE
+        are not allowed (405).'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - evidence
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evidence'
+          description: ''
+  /api/v1/evidence/{id}/download:
+    get:
+      operationId: evidence_download_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - evidence
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/evidence/{id}/file:
+    get:
+      operationId: evidence_file_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - evidence
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/exceptions:
+    get:
+      operationId: exceptions_list
+      tags:
+      - exceptions
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TestException'
+          description: ''
+    post:
+      operationId: exceptions_create
+      tags:
+      - exceptions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TestException'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TestException'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TestException'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestException'
+          description: ''
+  /api/v1/exceptions/{id}/approve:
+    post:
+      operationId: exceptions_approve_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - exceptions
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestException'
+          description: ''
   /api/v1/invites:
     get:
       operationId: invites_list
@@ -713,6 +1136,99 @@ paths:
               schema:
                 type: object
                 additionalProperties: {}
+          description: ''
+  /api/v1/tasks:
+    get:
+      operationId: tasks_list
+      tags:
+      - tasks
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+          description: ''
+    post:
+      operationId: tasks_create
+      tags:
+      - tasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Task'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Task'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Task'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+          description: ''
+  /api/v1/tasks/{id}:
+    get:
+      operationId: tasks_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tasks
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+          description: ''
+    patch:
+      operationId: tasks_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTask'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTask'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTask'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
           description: ''
   /api/v1/users:
     get:
@@ -1009,6 +1525,268 @@ components:
     BlankEnum:
       enum:
       - ''
+    Document:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        type:
+          $ref: '#/components/schemas/TypeEnum'
+        title:
+          type: string
+          maxLength: 255
+        version:
+          type: string
+          maxLength: 30
+        status:
+          allOf:
+          - $ref: '#/components/schemas/DocumentStatusEnum'
+          readOnly: true
+        control_codes:
+          type: array
+          items:
+            type: string
+        approved_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        approved_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        file:
+          type: string
+          format: uri
+          nullable: true
+          writeOnly: true
+        file_name:
+          type: string
+          readOnly: true
+        hash:
+          type: string
+          readOnly: true
+        requires_acceptance:
+          type: boolean
+        accepted_by_me:
+          type: boolean
+          readOnly: true
+        acceptance_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - acceptance_count
+      - accepted_by_me
+      - approved_at
+      - approved_by
+      - created_at
+      - file_name
+      - hash
+      - id
+      - status
+      - title
+      - type
+      - updated_at
+    DocumentStatusEnum:
+      enum:
+      - draft
+      - approved
+      - retired
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `approved` - Approved
+        * `retired` - Retired
+    Evidence:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        file_name:
+          type: string
+          readOnly: true
+        file_size:
+          type: integer
+          readOnly: true
+        mime_type:
+          type: string
+          readOnly: true
+        hash:
+          type: string
+          readOnly: true
+        captured_at:
+          type: string
+          format: date-time
+          readOnly: true
+        retention_until:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+        control_code:
+          type: string
+          readOnly: true
+          default: ''
+        requirement:
+          type: string
+          readOnly: true
+          nullable: true
+        assessment:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        task:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        uploaded_by_name:
+          type: string
+          readOnly: true
+      required:
+      - assessment
+      - captured_at
+      - control_code
+      - file_name
+      - file_size
+      - hash
+      - id
+      - mime_type
+      - requirement
+      - retention_until
+      - source
+      - task
+      - title
+      - uploaded_by_name
+    EvidenceUpload:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+        title:
+          type: string
+          default: ''
+          maxLength: 255
+        control_code:
+          type: string
+          default: ''
+        requirement_id:
+          type: string
+          default: ''
+        assessment_id:
+          type: string
+          format: uuid
+          nullable: true
+        question_code:
+          type: string
+          default: ''
+        task_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - file
+    Finding:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        requirement_id:
+          type: string
+        ref:
+          type: string
+        title:
+          type: string
+        area:
+          type: string
+        penalty_tier:
+          type: string
+        status:
+          $ref: '#/components/schemas/FindingStatusEnum'
+        impact:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        likelihood:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        exposure:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,1})?$
+        risk_score:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,1})?$
+        risk_band:
+          $ref: '#/components/schemas/RiskBandEnum'
+        rationale:
+          type: string
+        mismatch:
+          type: boolean
+        evaluated_at:
+          type: string
+          format: date-time
+        recommendation:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          readOnly: true
+      required:
+      - area
+      - exposure
+      - id
+      - impact
+      - likelihood
+      - penalty_tier
+      - recommendation
+      - ref
+      - requirement_id
+      - risk_band
+      - risk_score
+      - status
+      - title
+    FindingStatusEnum:
+      enum:
+      - pass
+      - partial
+      - needs_evidence
+      - fail
+      - pending_commission
+      type: string
+      description: |-
+        * `pass` - Pass
+        * `partial` - Partial
+        * `needs_evidence` - Needs evidence
+        * `fail` - Fail
+        * `pending_commission` - Pending Commission
     Invite:
       type: object
       properties:
@@ -1130,6 +1908,35 @@ components:
         recovery_code:
           type: string
           maxLength: 32
+    Mismatch:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        requirement:
+          type: string
+        question:
+          type: string
+        claimed_value:
+          type: string
+          maxLength: 20
+        observed_status:
+          type: string
+          maxLength: 20
+        observed_summary:
+          type: string
+        resolved_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - claimed_value
+      - id
+      - observed_status
+      - question
+      - requirement
     OrgRoleEnum:
       enum:
       - controller
@@ -1269,6 +2076,66 @@ components:
           format: email
       required:
       - email
+    PatchedDocument:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        type:
+          $ref: '#/components/schemas/TypeEnum'
+        title:
+          type: string
+          maxLength: 255
+        version:
+          type: string
+          maxLength: 30
+        status:
+          allOf:
+          - $ref: '#/components/schemas/DocumentStatusEnum'
+          readOnly: true
+        control_codes:
+          type: array
+          items:
+            type: string
+        approved_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        approved_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        file:
+          type: string
+          format: uri
+          nullable: true
+          writeOnly: true
+        file_name:
+          type: string
+          readOnly: true
+        hash:
+          type: string
+          readOnly: true
+        requires_acceptance:
+          type: boolean
+        accepted_by_me:
+          type: boolean
+          readOnly: true
+        acceptance_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
     PatchedOrganisation:
       type: object
       description: The organisation's basic details. Scoping flags are edited through
@@ -1298,6 +2165,54 @@ components:
           readOnly: true
           nullable: true
         created_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedTask:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        source_type:
+          type: string
+          readOnly: true
+        source_id:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+        assignee:
+          type: string
+          format: uuid
+          nullable: true
+        assignee_name:
+          type: string
+          readOnly: true
+        due_at:
+          type: string
+          format: date-time
+          nullable: true
+        status:
+          $ref: '#/components/schemas/TaskStatusEnum'
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+        external_ticket_ref:
+          type: string
+          maxLength: 100
+        exception:
+          type: string
+          format: uuid
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
           type: string
           format: date-time
           readOnly: true
@@ -1347,6 +2262,16 @@ components:
         * `T3` - T3: unlawful processing (s.48(1))
         * `T4` - T4: sensitive data (s.48(2))
         * `T5` - T5: critical data (s.48(3))
+    PriorityEnum:
+      enum:
+      - high
+      - medium
+      - low
+      type: string
+      description: |-
+        * `high` - High
+        * `medium` - Medium
+        * `low` - Low
     RegisterOrganisation:
       type: object
       properties:
@@ -1368,6 +2293,18 @@ components:
       - name
       - organisation_name
       - password
+    RiskBandEnum:
+      enum:
+      - low
+      - medium
+      - high
+      - critical
+      type: string
+      description: |-
+        * `low` - Low
+        * `medium` - Medium
+        * `high` - High
+        * `critical` - Critical
     Rule:
       type: object
       properties:
@@ -1519,6 +2456,146 @@ components:
         * `51-250` - 51-250 staff
         * `251-1000` - 251-1000 staff
         * `1000+` - More than 1000 staff
+    SourceEnum:
+      enum:
+      - auto
+      - upload
+      type: string
+      description: |-
+        * `auto` - Automated Collection
+        * `upload` - Manual Upload
+    Task:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        source_type:
+          type: string
+          readOnly: true
+        source_id:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+        assignee:
+          type: string
+          format: uuid
+          nullable: true
+        assignee_name:
+          type: string
+          readOnly: true
+        due_at:
+          type: string
+          format: date-time
+          nullable: true
+        status:
+          $ref: '#/components/schemas/TaskStatusEnum'
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+        external_ticket_ref:
+          type: string
+          maxLength: 100
+        exception:
+          type: string
+          format: uuid
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - assignee_name
+      - created_at
+      - id
+      - source_id
+      - source_type
+      - title
+      - updated_at
+    TaskStatusEnum:
+      enum:
+      - open
+      - in_progress
+      - done
+      - accepted_risk
+      type: string
+      description: |-
+        * `open` - Open
+        * `in_progress` - In Progress
+        * `done` - Done
+        * `accepted_risk` - Accepted risk
+    TestException:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        test_code:
+          type: string
+        resource_id:
+          type: string
+          maxLength: 100
+        reason:
+          type: string
+        requested_by:
+          type: string
+          format: uuid
+          readOnly: true
+        approved_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        approved_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        expires_at:
+          type: string
+          format: date-time
+        active:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - active
+      - approved_at
+      - approved_by
+      - created_at
+      - expires_at
+      - id
+      - reason
+      - requested_by
+      - test_code
+    TypeEnum:
+      enum:
+      - policy
+      - notice
+      - contract
+      - training
+      - procedure
+      - report
+      type: string
+      description: |-
+        * `policy` - Policy
+        * `notice` - Notice
+        * `contract` - Contract
+        * `training` - Training
+        * `procedure` - Procedure
+        * `report` - Report
     User:
       type: object
       description: Users as shown to an organisation's admins. Never includes secrets.

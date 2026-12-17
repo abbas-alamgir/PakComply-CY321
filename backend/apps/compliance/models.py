@@ -357,6 +357,7 @@ class Task(models.Model):
         ('open', 'Open'),
         ('in_progress', 'In Progress'),
         ('done', 'Done'),
+        ('accepted_risk', 'Accepted risk'),
     ]
 
     PRIORITY_CHOICES = [
@@ -382,6 +383,10 @@ class Task(models.Model):
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='open')
     priority = models.CharField(max_length=20, choices=PRIORITY_CHOICES, default='medium')
     external_ticket_ref = models.CharField(max_length=100, blank=True, default='')
+    # Set when the task is closed as an accepted risk (BUILD_SPEC 10.1).
+    exception = models.ForeignKey(
+        'compliance.TestException', on_delete=models.SET_NULL, null=True, blank=True, related_name='tasks',
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -560,3 +565,183 @@ class RecommendationTemplate(models.Model):
 
     def __str__(self):
         return self.code
+
+
+# -----------------------------------------------------------------------------
+# Phase 2: findings, risk, recommendations, exceptions, documents (BUILD_SPEC 6.7, 6.8)
+# -----------------------------------------------------------------------------
+
+FINDING_STATUS_CHOICES = [
+    ('pass', 'Pass'),
+    ('partial', 'Partial'),
+    ('needs_evidence', 'Needs evidence'),
+    ('fail', 'Fail'),
+    ('pending_commission', 'Pending Commission'),
+]
+RISK_BAND_CHOICES = [('low', 'Low'), ('medium', 'Medium'), ('high', 'High'), ('critical', 'Critical')]
+
+
+class Finding(models.Model):
+    """One applicable requirement's status and risk in one assessment (rule engine output)."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    tenant = models.ForeignKey('tenancy.Tenant', on_delete=models.CASCADE, related_name='findings')
+    assessment = models.ForeignKey(Assessment, on_delete=models.CASCADE, related_name='findings')
+    requirement = models.ForeignKey(Requirement, on_delete=models.PROTECT, related_name='findings')
+    status = models.CharField(max_length=20, choices=FINDING_STATUS_CHOICES)
+    impact = models.PositiveSmallIntegerField()
+    likelihood = models.PositiveSmallIntegerField()
+    exposure = models.DecimalField(max_digits=3, decimal_places=1)
+    risk_score = models.DecimalField(max_digits=4, decimal_places=1)
+    risk_band = models.CharField(max_length=10, choices=RISK_BAND_CHOICES)
+    rationale = models.TextField(blank=True, default='')
+    mismatch = models.BooleanField(default=False)
+    evaluated_at = models.DateTimeField(default=timezone.now)
+
+    objects = TenantManager()
+    all_objects = models.Manager()
+
+    class Meta:
+        ordering = ['-risk_score', 'requirement__order']
+        constraints = [
+            models.UniqueConstraint(fields=['assessment', 'requirement'], name='finding_one_per_requirement'),
+        ]
+
+
+    def __str__(self):
+        return f'{self.requirement_id}: {self.status} ({self.risk_band})'
+
+class Recommendation(models.Model):
+    PRIORITY_CHOICES = [('p1', 'P1'), ('p2', 'P2'), ('p3', 'P3')]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    tenant = models.ForeignKey('tenancy.Tenant', on_delete=models.CASCADE, related_name='recommendations')
+    finding = models.OneToOneField(Finding, on_delete=models.CASCADE, related_name='recommendation')
+    text = models.TextField()
+    bill_reference = models.CharField(max_length=100)
+    priority = models.CharField(max_length=2, choices=PRIORITY_CHOICES)
+    effort = models.CharField(max_length=10, choices=RecommendationTemplate.EFFORT_CHOICES, default='medium')
+    suggested_due_days = models.PositiveIntegerField()
+
+    objects = TenantManager()
+    all_objects = models.Manager()
+
+
+    def __str__(self):
+        return f'{self.priority} {self.bill_reference}'
+
+class Mismatch(models.Model):
+    """An answer that claims more than an automatic check observed (BUILD_SPEC 9.2 step 5)."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    tenant = models.ForeignKey('tenancy.Tenant', on_delete=models.CASCADE, related_name='mismatches')
+    assessment = models.ForeignKey(Assessment, on_delete=models.CASCADE, related_name='mismatches')
+    requirement = models.ForeignKey(Requirement, on_delete=models.PROTECT, related_name='+')
+    question = models.ForeignKey(Question, on_delete=models.PROTECT, related_name='+')
+    claimed_value = models.CharField(max_length=20)
+    observed_status = models.CharField(max_length=20)
+    observed_summary = models.TextField(blank=True, default='')
+    source_test_results = models.ManyToManyField(TestResult, related_name='+', blank=True)
+    resolved_at = models.DateTimeField(null=True, blank=True)
+
+    objects = TenantManager()
+    all_objects = models.Manager()
+
+
+    def __str__(self):
+        return f'{self.question_id}: claimed {self.claimed_value}, observed {self.observed_status}'
+
+class TestException(models.Model):
+    """
+    An approved, time-limited exception: while active, matching results count as
+    ``snoozed``. Approved by an admin or DPO who is not the requester; at most 12 months.
+    """
+    MAX_DAYS = 366
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    tenant = models.ForeignKey('tenancy.Tenant', on_delete=models.CASCADE, related_name='test_exceptions')
+    test = models.ForeignKey(TestDefinition, on_delete=models.CASCADE, related_name='exceptions')
+    resource_id = models.CharField(max_length=100, blank=True, default='')  # blank: every resource
+    reason = models.TextField()
+    requested_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+')
+    approved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name='+',
+    )
+    approved_at = models.DateTimeField(null=True, blank=True)
+    expires_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = TenantManager()
+    all_objects = models.Manager()
+
+    def is_active(self, at=None) -> bool:
+        at = at or timezone.now()
+        return self.approved_at is not None and self.expires_at > at
+
+
+    def __str__(self):
+        return f'Exception for {self.test_id} until {self.expires_at:%Y-%m-%d}'
+
+class Document(models.Model):
+    TYPE_CHOICES = [
+        ('policy', 'Policy'), ('notice', 'Notice'), ('contract', 'Contract'),
+        ('training', 'Training'), ('procedure', 'Procedure'), ('report', 'Report'),
+    ]
+    STATUS_CHOICES = [('draft', 'Draft'), ('approved', 'Approved'), ('retired', 'Retired')]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    tenant = models.ForeignKey('tenancy.Tenant', on_delete=models.CASCADE, related_name='documents')
+    type = models.CharField(max_length=20, choices=TYPE_CHOICES)
+    title = models.CharField(max_length=255)
+    version = models.CharField(max_length=30, default='1.0')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft')
+    controls = models.ManyToManyField(Control, related_name='documents', blank=True)
+    approved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+',
+    )
+    approved_at = models.DateTimeField(null=True, blank=True)
+    file = models.FileField(upload_to='documents/%Y/%m/', null=True, blank=True)
+    file_name = models.CharField(max_length=255, blank=True, default='')
+    hash = models.CharField(max_length=64, blank=True, default='')
+    requires_acceptance = models.BooleanField(default=False)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    objects = TenantManager()
+    all_objects = models.Manager()
+
+    class Meta:
+        ordering = ['title', '-created_at']
+
+
+    def __str__(self):
+        return f'{self.title} v{self.version} [{self.status}]'
+
+class PolicyAcceptance(models.Model):
+    """A user's acceptance of an approved document. Insert only."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    tenant = models.ForeignKey('tenancy.Tenant', on_delete=models.CASCADE, related_name='policy_acceptances')
+    document = models.ForeignKey(Document, on_delete=models.PROTECT, related_name='acceptances')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+')
+    accepted_at = models.DateTimeField(default=timezone.now)
+
+    objects = TenantManager()
+    all_objects = models.Manager()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['document', 'user'], name='acceptance_once_per_user')]
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise ValidationError('Policy acceptances cannot be changed.')
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError('Policy acceptances cannot be deleted.')
+
+    def __str__(self):
+        return f'{self.user_id} accepted {self.document_id}'

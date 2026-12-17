@@ -40,7 +40,7 @@ BYPASS_SETTING = 'app.bypass_rls'
 PURGE_SETTING = 'app.allow_purge'
 
 # Tables whose rows are never updated or deleted in normal operation.
-APPEND_ONLY_TABLES = ('tenancy_auditlog', 'evidence_evidence')
+APPEND_ONLY_TABLES = ('tenancy_auditlog', 'evidence_evidence', 'compliance_policyacceptance')
 
 # Tables with a tenant column that must stay readable before login.
 # tenancy_user: login looks a user up by email before the tenant is known.

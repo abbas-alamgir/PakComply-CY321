@@ -10,6 +10,7 @@ import {
   QuestionnairePayload,
   YesNoValue,
   complianceApi,
+  resultsApi,
 } from '../api/compliance';
 import { ApiProblem, toProblem } from '../api/http';
 import { Role } from '../types';
@@ -89,6 +90,17 @@ const QuestionItem: React.FC<QuestionItemProps> = ({ question, assessmentId, rea
     },
   });
 
+  const attach = useMutation({
+    mutationFn: (file: File) =>
+      resultsApi.uploadEvidence({ file, assessment_id: assessmentId, question_code: question.code }),
+    onSuccess: () => {
+      setProblem(null);
+      queryClient.invalidateQueries({ queryKey: questionsKey(assessmentId) });
+      queryClient.invalidateQueries({ queryKey: ['evidence'] });
+    },
+    onError: (err) => setProblem(toProblem(err)),
+  });
+
   const needsComment = (v: string, c: string) => v === 'na' && !c.trim();
 
   const onChoose = (v: string) => {
@@ -115,7 +127,9 @@ const QuestionItem: React.FC<QuestionItemProps> = ({ question, assessmentId, rea
     problem?.fields.comment?.[0] ??
     (waitingForReason ? t('questionnaire.naReason', 'Explain why this question does not apply to you, then leave the box to save.') : null);
   const valueError = problem?.fields.value?.[0];
-  const generalError = problem && !problem.fields.comment && !problem.fields.value ? problem.message : null;
+  const generalError = problem && !problem.fields.comment && !problem.fields.value
+    ? (problem.fields.file?.[0] ?? problem.message)
+    : null;
 
   const hintId = `${id}-hint`;
   const commentId = `${id}-comment`;
@@ -207,8 +221,28 @@ const QuestionItem: React.FC<QuestionItemProps> = ({ question, assessmentId, rea
         )}
       </fieldset>
 
+      {question.evidence_required && saved && !readOnly && (
+        <label className={`${ui.field} ${styles.attach}`}>
+          <span className={ui.fieldLabel}>
+            {saved.result_status === 'needs_evidence'
+              ? t('questionnaire.attachNeeded', 'Attach evidence to turn "needs evidence" into a pass')
+              : t('questionnaire.attach', 'Attach more evidence')}
+          </span>
+          <input
+            type="file"
+            accept=".pdf,.png,.jpg,.jpeg,.docx"
+            disabled={attach.isPending}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) attach.mutate(file);
+              e.target.value = '';
+            }}
+          />
+        </label>
+      )}
+
       <div className={styles.status} aria-live="polite">
-        {save.isPending ? (
+        {save.isPending || attach.isPending ? (
           <span className={ui.fieldHint}>{t('questionnaire.saving', 'Saving…')}</span>
         ) : (
           saved && <ResultBadge status={saved.result_status} />

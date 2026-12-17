@@ -41,6 +41,19 @@ class Evidence(models.Model):
         blank=True,
         related_name='evidence_items'
     )
+    requirement = models.ForeignKey(
+        'compliance.Requirement', on_delete=models.RESTRICT, null=True, blank=True, related_name='evidence_records',
+    )
+    assessment = models.ForeignKey(
+        'compliance.Assessment', on_delete=models.RESTRICT, null=True, blank=True, related_name='evidence_records',
+    )
+    task = models.ForeignKey(
+        'compliance.Task', on_delete=models.RESTRICT, null=True, blank=True, related_name='evidence_records',
+    )
+    title = models.CharField(max_length=255, blank=True, default='')
+    uploaded_by = models.ForeignKey(
+        'tenancy.User', on_delete=models.PROTECT, null=True, blank=True, related_name='+',
+    )
     document_id = models.CharField(max_length=100, blank=True, default='')
     file = models.FileField(upload_to='evidence/%Y/%m/%d/', null=True, blank=True)
     file_name = models.CharField(max_length=255, blank=True, default='')
