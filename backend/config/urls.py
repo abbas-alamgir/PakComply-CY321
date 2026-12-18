@@ -18,6 +18,8 @@ api_v1 = [
     path('', include('apps.inventory.urls')),
     path('', include('apps.privacy_ops.urls')),
     path('', include('apps.reporting.urls')),
+    path('', include('apps.agent.urls')),
+    path('', include('apps.website.urls')),
     path('schema/', SpectacularAPIView.as_view(), name='api-schema'),
     path('docs/', SpectacularSwaggerSplitView.as_view(url_name='api-schema'), name='api-docs'),
 ]

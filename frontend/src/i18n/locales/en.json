@@ -21,7 +21,9 @@
     "policy": "Privacy notice",
     "breaches": "Breaches",
     "requests": "Requests",
-    "alerts": "Alerts"
+    "alerts": "Alerts",
+    "devices": "Devices",
+    "website": "Website"
   },
   "common": {
     "close": "Close",
@@ -712,5 +714,59 @@
     "device_stale": "Stale device",
     "connector_error": "Connector error",
     "evidence_expiring": "Evidence expiring"
+  },
+  "devices": {
+    "title": "Devices",
+    "description": "Staff computers checked by the PakComply agent: disk encryption, firewall, antivirus, updates and screen lock (s.9(2)(b)).",
+    "enrol": "Enrol a computer",
+    "maxUses": "Number of computers",
+    "createCode": "Create enrolment code",
+    "code": "Enrolment code",
+    "codeHint": "Valid until {{when}} for {{n}} computers. It is shown only once. On each computer run: install_windows.ps1 -Server <address> -Code <code>",
+    "noAccess": "Your role cannot view devices.",
+    "none": "No computers are enrolled yet.",
+    "device": "Computer",
+    "lastSeen": "Last report",
+    "actions": "Actions",
+    "retired": "Retired",
+    "never": "Never",
+    "retire": "Retire",
+    "retireFor": "Retire {{name}}",
+    "retireConfirm": "Retire {{name}}? Its agent token stops working."
+  },
+  "deviceTest": {
+    "T-DEV-DISK-ENC": "Disk encryption",
+    "T-DEV-FIREWALL": "Firewall",
+    "T-DEV-AV": "Antivirus",
+    "T-DEV-PATCH-30": "Updates",
+    "T-DEV-SCREENLOCK": "Screen lock",
+    "T-DEV-STALE": "Reporting"
+  },
+  "website": {
+    "title": "Website",
+    "description": "Checks HTTPS, the privacy policy link, the consent banner, trackers before consent, pre-ticked boxes and a contact link.",
+    "scan": "Scan your website",
+    "urls": "Web addresses (one per line, up to 5)",
+    "childLabel": "This site is aimed at children",
+    "scanNow": "Scan now",
+    "scanning": "Scanning…",
+    "urlRequired": "Enter at least one web address.",
+    "noAccess": "Your role cannot view website scans.",
+    "none": "No scans yet.",
+    "childDirected": "Child-directed",
+    "scanOf": "Scan of {{when}}"
+  },
+  "webTest": {
+    "T-WEB-HTTPS": "HTTPS",
+    "T-WEB-POLICY-LINK": "Privacy policy link",
+    "T-WEB-CONSENT-BANNER": "Consent banner",
+    "T-WEB-TRACKERS-PRECONSENT": "Trackers before consent",
+    "T-WEB-PRETICKED": "Pre-ticked boxes",
+    "T-WEB-CONTACT": "Contact link"
+  },
+  "scanStatus": {
+    "running": "Running",
+    "done": "Done",
+    "failed": "Failed"
   }
 }

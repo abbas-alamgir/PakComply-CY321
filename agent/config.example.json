@@ -1,0 +1,5 @@
+{
+  "server": "https://pakcomply.example.pk",
+  "device_id": "filled in by: pakcomply-agent enroll",
+  "token": "filled in by: pakcomply-agent enroll (never commit a real token)"
+}

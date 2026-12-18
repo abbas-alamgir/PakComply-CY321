@@ -73,6 +73,8 @@ LOCAL_APPS = [
     'apps.evidence',
     'apps.privacy_ops',
     'apps.reporting',
+    'apps.agent',
+    'apps.website',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -239,6 +241,8 @@ REST_FRAMEWORK = {
         'anon': '120/minute',
         'user': '600/minute',
         'auth': '10/minute',
+        'agent_report': '12/hour',
+        'scan': '20/hour',
     },
     'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
 }
@@ -324,5 +328,9 @@ LLM_MODEL = env('LLM_MODEL', '')
 
 # Deadline clocks (BUILD_SPEC 11.1). Leave unset to use apps.privacy_ops.clocks.DEFAULT_CLOCKS.
 PRIVACY_CLOCKS = None
+
 # Alert emails go out only when SMTP is configured.
 ALERT_EMAILS_ENABLED = bool(env('EMAIL_HOST'))
+
+# Phase 6: device tests (BUILD_SPEC 8.9).
+DEVICE_PATCH_MAX_DAYS = int(env('DEVICE_PATCH_MAX_DAYS', '30'))
