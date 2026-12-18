@@ -23,3 +23,6 @@ FERNET_KEYS = env_list('FERNET_KEYS') or [derived_fernet_key(SECRET_KEY)]
 LOGGING['formatters']['json'] = {  # noqa: F405
     'format': '%(asctime)s %(levelname)s %(name)s [%(request_id)s] %(message)s',
 }
+
+# No Redis needed locally: connector runs execute inline unless a broker is configured.
+CELERY_TASK_ALWAYS_EAGER = env('CELERY_TASK_ALWAYS_EAGER', '1') != '0'  # noqa: F405

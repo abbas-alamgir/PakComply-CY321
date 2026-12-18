@@ -36,10 +36,30 @@ class TenantSerializer(serializers.ModelSerializer):
 class OrganisationSerializer(serializers.ModelSerializer):
     """The organisation's basic details. Scoping flags are edited through /org/scope."""
 
+    # Phase 8: optional AI rewording of recommendations, stored in settings_json.
+    ai_rewording = serializers.BooleanField(required=False, write_only=True)
+    ai_available = serializers.SerializerMethodField()
+
     class Meta:
         model = Tenant
-        fields = ['id', 'name', 'sector', 'size', 'approx_data_subjects', 'onboarded_at', 'created_at']
+        fields = ['id', 'name', 'sector', 'size', 'approx_data_subjects', 'onboarded_at', 'created_at',
+                  'ai_rewording', 'ai_available']
         read_only_fields = ['id', 'onboarded_at', 'created_at']
+
+    def get_ai_available(self, tenant) -> bool:
+        from django.conf import settings
+        return bool(getattr(settings, 'LLM_PROVIDER', ''))
+
+    def to_representation(self, tenant):
+        data = super().to_representation(tenant)
+        data['ai_rewording'] = bool((tenant.settings_json or {}).get('ai_rewording'))
+        return data
+
+    def update(self, tenant, validated_data):
+        if 'ai_rewording' in validated_data:
+            tenant.settings_json = {**(tenant.settings_json or {}),
+                                    'ai_rewording': validated_data.pop('ai_rewording')}
+        return super().update(tenant, validated_data)
 
 
 class MeSerializer(serializers.ModelSerializer):

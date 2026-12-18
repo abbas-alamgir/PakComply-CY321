@@ -23,6 +23,7 @@ from rest_framework.views import APIView
 from apps.compliance.models import Assessment
 from apps.core import audit
 from apps.core.permissions import ADMIN, AUDITOR, DPO, ENGINEER, AuditorReadOnly, IsTenantMember
+from apps.portal.access import allowed_assessment_ids, scope_assessments
 
 from . import pdf, queries
 from .models import Report
@@ -47,6 +48,13 @@ class ReportSerializer(serializers.ModelSerializer):
 
 class ReportRequestSerializer(serializers.Serializer):
     language = serializers.ChoiceField(choices=Report.LANGUAGE_CHOICES, default='en')
+
+
+def _reports(request):
+    """Reports of the assessments the user may see (an auditor: only those the grant covers)."""
+    qs = Report.objects.for_tenant(request.user.tenant_id)
+    ids = allowed_assessment_ids(request.user)
+    return qs if ids is None else qs.filter(assessment_id__in=ids)
 
 
 class DashboardView(APIView):
@@ -88,7 +96,8 @@ class ReportCreateView(APIView):
     @extend_schema(request=ReportRequestSerializer, responses={201: ReportSerializer})
     def post(self, request, pk):
         _check(request, LEADS)
-        assessment = get_object_or_404(Assessment.objects.for_tenant(request.user.tenant_id), pk=pk)
+        assessment = get_object_or_404(
+        scope_assessments(request.user, Assessment.objects.for_tenant(request.user.tenant_id)), pk=pk)
         s = ReportRequestSerializer(data=request.data)
         s.is_valid(raise_exception=True)
         report = Report.objects.create(tenant_id=request.user.tenant_id, assessment=assessment,
@@ -104,7 +113,7 @@ class ReportListView(APIView):
     @extend_schema(operation_id='reports_list', responses=ReportSerializer(many=True))
     def get(self, request):
         _check(request, READERS)
-        return Response(ReportSerializer(Report.objects.for_tenant(request.user.tenant_id), many=True).data)
+        return Response(ReportSerializer(_reports(request), many=True).data)
 
 
 class ReportDownloadView(APIView):
@@ -113,7 +122,7 @@ class ReportDownloadView(APIView):
     @extend_schema(responses={(200, 'application/pdf'): OpenApiTypes.BINARY})
     def get(self, request, pk):
         _check(request, READERS)
-        report = get_object_or_404(Report.objects.for_tenant(request.user.tenant_id), pk=pk, status='ready')
+        report = get_object_or_404(_reports(request), pk=pk, status='ready')
         audit.record(request, 'report_downloaded', obj=report)
         return FileResponse(report.file.open('rb'), as_attachment=True, content_type='application/pdf',
                             filename=f'pakcomply-report-{report.language}-{report.created_at:%Y%m%d}.pdf')

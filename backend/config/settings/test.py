@@ -27,5 +27,10 @@ LOGGING['root']['level'] = 'CRITICAL'  # noqa: F405
 REST_FRAMEWORK = {
     **REST_FRAMEWORK,  # noqa: F405
     'DEFAULT_THROTTLE_RATES': {'anon': '10000/minute', 'user': '10000/minute', 'auth': '10000/minute',
-                               'agent_report': '10000/minute', 'scan': '10000/minute'},
+                               'agent_report': '10000/minute', 'scan': '10000/minute',
+                               'connector_run': '10000/minute',
+                               'trust_public': '10000/minute', 'tenant_export': '10000/minute'},
 }
+
+CELERY_TASK_ALWAYS_EAGER = True
+CELERY_BROKER_URL = 'memory://'

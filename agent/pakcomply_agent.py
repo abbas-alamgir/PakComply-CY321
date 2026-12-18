@@ -23,7 +23,7 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
 
-VERSION = '1.0.0'
+VERSION = '1.1.0'
 TIMEOUT = 30
 LOCAL_HOSTS = {'localhost', '127.0.0.1', '::1'}
 
@@ -79,10 +79,17 @@ def os_name() -> str:
 
 
 def collect() -> dict:
-    if platform.system() == 'Windows':
+    system = platform.system()
+    if system == 'Windows':
         import checks_windows
         return checks_windows.collect()
-    raise SystemExit('This agent version supports Windows only. macOS and Linux follow in a later release.')
+    if system == 'Darwin':
+        import checks_macos
+        return checks_macos.collect()
+    if system == 'Linux':
+        import checks_linux
+        return checks_linux.collect()
+    raise SystemExit(f'This agent does not support {system}. Supported: Windows, macOS and Linux.')
 
 
 def build_report(checks: dict) -> dict:

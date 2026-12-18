@@ -48,6 +48,11 @@ class IsTenantMember(BasePermission):
             self.message = 'Set up multi-factor authentication to continue.'
             self.code = 'mfa_setup_required'
             return False
+        from apps.portal.access import auditor_blocked
+        if auditor_blocked(user):
+            self.message = 'Your auditor access has not started, has expired or was revoked.'
+            self.code = 'auditor_grant_inactive'
+            return False
         return True
 
 

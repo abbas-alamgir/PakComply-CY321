@@ -75,6 +75,7 @@ LOCAL_APPS = [
     'apps.reporting',
     'apps.agent',
     'apps.website',
+    'apps.portal',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -243,6 +244,9 @@ REST_FRAMEWORK = {
         'auth': '10/minute',
         'agent_report': '12/hour',
         'scan': '20/hour',
+        'connector_run': '30/hour',
+        'trust_public': '60/minute',
+        'tenant_export': '5/hour',
     },
     'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
 }
@@ -334,3 +338,41 @@ ALERT_EMAILS_ENABLED = bool(env('EMAIL_HOST'))
 
 # Phase 6: device tests (BUILD_SPEC 8.9).
 DEVICE_PATCH_MAX_DAYS = int(env('DEVICE_PATCH_MAX_DAYS', '30'))
+
+# Phase 7: identity connectors (BUILD_SPEC 8.7). An organisation can override it
+# per integration (config_json.max_admins).
+IDP_MAX_ADMINS = int(env('IDP_MAX_ADMINS') or '4')
+
+# Celery (BUILD_SPEC 4.2): connector runs every day, deadline clocks every 15 minutes.
+# Without a broker (local development) tasks run inline: CELERY_TASK_ALWAYS_EAGER=1.
+from celery.schedules import crontab  # noqa: E402
+
+CELERY_BROKER_URL = env('CELERY_BROKER_URL') or REDIS_URL or 'redis://localhost:6379/0'
+CELERY_TASK_ALWAYS_EAGER = env('CELERY_TASK_ALWAYS_EAGER', '0') == '1'
+CELERY_TASK_EAGER_PROPAGATES = True
+CELERY_TASK_IGNORE_RESULT = True
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_TASK_ACKS_LATE = True
+CELERY_WORKER_HIJACK_ROOT_LOGGER = False
+CELERY_BEAT_SCHEDULE = {
+    'connectors-daily': {
+        'task': 'apps.integrations.tasks.run_scheduled',
+        'schedule': crontab(hour=2, minute=0),
+    },
+    'clocks-every-15-minutes': {
+        'task': 'apps.integrations.tasks.check_clocks',
+        'schedule': crontab(minute='*/15'),
+    },
+    'tenant-purge-daily': {
+        'task': 'apps.portal.tasks.purge_tenants',
+        'schedule': crontab(hour=3, minute=0),
+    },
+}
+
+# Phase 8 portals. Auditors see nothing without an active, time-limited grant.
+# Not read from the environment on purpose: it cannot be switched off in production.
+AUDITOR_GRANTS_REQUIRED = True
+
+# Optional AI rewording of recommendations (BUILD_SPEC 9.5). Also needs LLM_PROVIDER and the
+# organisation setting "ai_rewording". The legal reference and fine amounts are always checked.
+LLM_REWORD_TIMEOUT = 20

@@ -15,6 +15,8 @@ def check_storage_encryption(tenant: Tenant, resource: Resource) -> tuple[str, d
     state = resource.state_json or {}
     encrypted = state.get("encrypted", False)
     enc_type = state.get("encryption_type", "None")
+    if encrypted is None:
+        return "needs_evidence", {"message": f"Could not read the encryption setting of '{resource.name}'."}
 
     if encrypted:
         return "pass", {
@@ -38,6 +40,13 @@ def check_storage_no_public(tenant: Tenant, resource: Resource) -> tuple[str, di
     state = resource.state_json or {}
     blocked = state.get("public_access_blocked", False)
 
+    if state.get("policy_public"):
+        return "fail", {
+            "message": f"Storage bucket '{resource.name}' has a bucket policy that makes it public.",
+            "remediation": "Remove the public statements from the bucket policy and turn on Block Public Access.",
+        }
+    if blocked is None:
+        return "needs_evidence", {"message": f"Could not read the public access settings of '{resource.name}'."}
     if blocked:
         return "pass", {
             "message": f"Storage bucket '{resource.name}' has public access block enforced.",
@@ -80,6 +89,10 @@ def check_mfa_enforcement(tenant: Tenant, resource: Resource) -> tuple[str, dict
 
     state = resource.state_json or {}
     mfa = state.get("mfa_enabled", False)
+    if state.get("status", "active") != "active":
+        return "not_applicable", {"reason": "Suspended accounts cannot sign in"}
+    if mfa is None:
+        return "needs_evidence", {"message": f"MFA registration of '{resource.owner_user_id}' is unknown."}
 
     if mfa:
         return "pass", {
@@ -105,6 +118,10 @@ def check_offboarding(tenant: Tenant, resource: Resource) -> tuple[str, dict[str
 
     if status != "active":
         return "pass", {"message": f"Inactive account '{resource.owner_user_id}' is deactivated."}
+    if days_inactive is None:  # never signed in: judge by account age
+        days_inactive = state.get("created_days_ago")
+        if days_inactive is None:
+            return "needs_evidence", {"message": f"Last sign-in of '{resource.owner_user_id}' is unknown."}
 
     if days_inactive > 90:
         return "fail", {
@@ -183,7 +200,17 @@ def check_critical_data_residency(tenant: Tenant, resource: Resource) -> tuple[s
     if not region:
         return "needs_evidence", {"message": "Resource region is unknown."}
 
-    in_pakistan = region in ("pk", "pakistan", "ap-south-pk")
+    provider = state.get("provider")
+    if provider:  # live connector: look the region up in seed/region_country_map.yaml
+        from apps.inventory.models import ProviderRegion
+
+        country = (ProviderRegion.objects.filter(provider=provider, region=region)
+                   .values_list("country", flat=True).first())
+        if not country:
+            return "needs_evidence", {"message": f"Region '{region}' is not in the region map; attest its country."}
+        in_pakistan = country == "PK"
+    else:
+        in_pakistan = region in ("pk", "pakistan", "ap-south-pk")
     if in_pakistan:
         return "pass", {
             "message": f"Critical data store '{resource.name}' is hosted inside Pakistan ({region}).",
@@ -191,4 +218,64 @@ def check_critical_data_residency(tenant: Tenant, resource: Resource) -> tuple[s
     return "fail", {
         "message": f"Critical data store '{resource.name}' is located in '{region}' outside Pakistan.",
         "remediation": "Migrate store to local Pakistan cloud region or on-premises facility under s.31(2).",
+    }
+
+
+def check_database_public(tenant: Tenant, resource: Resource) -> tuple[str, dict[str, Any]]:
+    """T-CLD-RDS-PUBLIC (PDPB s.9(2)(a)): the database is not reachable from the internet."""
+    if resource.type != "database":
+        return "not_applicable", {"reason": "Resource is not a database"}
+    public = (resource.state_json or {}).get("publicly_accessible")
+    if public is None:
+        return "needs_evidence", {"message": f"Could not read whether '{resource.name}' is public."}
+    if public:
+        return "fail", {
+            "message": f"Database '{resource.name}' is publicly accessible.",
+            "remediation": "Turn off public accessibility and restrict the security group.",
+        }
+    return "pass", {"message": f"Database '{resource.name}' is not publicly accessible."}
+
+
+def _active_admin(resource: Resource) -> bool:
+    state = resource.state_json or {}
+    return state.get("is_admin") is True and state.get("status", "active") == "active"
+
+
+def check_admin_mfa(tenant: Tenant, resource: Resource) -> tuple[str, dict[str, Any]]:
+    """T-IDP-ADMIN-MFA (PDPB s.9(2)(c)): every active administrator has MFA."""
+    if resource.type != "user_account" or not _active_admin(resource):
+        return "not_applicable", {"reason": "Not an active administrator account"}
+    mfa = (resource.state_json or {}).get("mfa_enabled")
+    if mfa is None:
+        return "needs_evidence", {"message": f"MFA registration of admin '{resource.owner_user_id}' is unknown."}
+    if mfa:
+        return "pass", {"message": f"Administrator '{resource.owner_user_id}' has MFA."}
+    return "fail", {
+        "message": f"Administrator '{resource.owner_user_id}' does NOT have MFA.",
+        "remediation": "Turn on MFA for every administrator account first.",
+    }
+
+
+def check_admin_count(tenant: Tenant, resource: Resource) -> tuple[str, dict[str, Any]]:
+    """
+    T-IDP-ADMIN-COUNT (PDPB s.9(2)(c)): the identity provider has no more
+    active administrators than the configured maximum. Reported on each admin.
+    """
+    from django.conf import settings
+
+    if resource.type != "user_account" or not _active_admin(resource):
+        return "not_applicable", {"reason": "Not an active administrator account"}
+    accounts = Resource.objects.for_tenant(tenant).filter(type="user_account")
+    limit = settings.IDP_MAX_ADMINS
+    if resource.integration_id:
+        accounts = accounts.filter(integration_id=resource.integration_id)
+        limit = int((resource.integration.config_json or {}).get("max_admins") or limit)
+    count = sum(1 for r in accounts.only("state_json") if _active_admin(r))
+    detail = {"admin_count": count, "max_admins": limit}
+    if count <= limit:
+        return "pass", {**detail, "message": f"{count} administrators (limit {limit})."}
+    return "fail", {
+        **detail,
+        "message": f"{count} administrators exceed the limit of {limit}.",
+        "remediation": "Remove administrator rights from accounts that do not need them.",
     }
