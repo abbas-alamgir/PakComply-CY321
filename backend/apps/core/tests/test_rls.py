@@ -111,3 +111,19 @@ class AppendOnlyTriggerTests(TestCase):
         with rls.allow_purge():
             AuditLog.objects.filter(pk=self.entry.pk)._raw_delete(connection.alias)
         self.assertFalse(AuditLog.all_objects.filter(pk=self.entry.pk).exists())
+
+
+class MigrationHookTests(TestCase):
+    """Runs on every database: without a models module Django never calls core's hooks."""
+
+    def test_core_receives_migrate_signals(self):
+        from django.apps import apps
+        self.assertIsNotNone(apps.get_app_config('core').models_module)
+
+    def test_post_migrate_applies_protections(self):
+        from unittest import mock
+
+        from django.core.management import call_command
+        with mock.patch.object(rls, 'apply_database_protections') as apply:
+            call_command('migrate', verbosity=0)
+        apply.assert_called()
