@@ -1,0 +1,76 @@
+# Production-style stack: PostgreSQL (row-level security), Redis, Django API,
+# Celery worker + scheduler, and nginx with HTTPS in front.
+#
+#   cp deploy/prod.env.example deploy/prod.env   # fill in every value
+#   docker compose -f docker-compose.prod.yml up -d --build
+#   docker compose -f docker-compose.prod.yml exec backend python manage.py seed_demo --force   # demo only
+#
+# See docs/runbooks/deploy.md.
+name: pakcomply-prod
+
+x-app: &app
+  build: ./backend
+  env_file: deploy/prod.env
+  depends_on:
+    db: { condition: service_healthy }
+    redis: { condition: service_healthy }
+  volumes:
+    - media:/app/media
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:17-alpine
+    env_file: deploy/prod.env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/postgres/init-app-role.sh:/docker-entrypoint-initdb.d/10-init-app-role.sh:ro
+      - ./backups:/backups
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  migrate:
+    <<: *app
+    command: sh -c "python manage.py migrate --noinput && python manage.py load_rulebook"
+    restart: "no"
+
+  backend:
+    <<: *app
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    volumes:
+      - media:/app/media
+      - static:/app/staticfiles
+
+  worker:
+    <<: *app
+    command: celery -A config worker -B -l info
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  nginx:
+    build: ./frontend
+    depends_on: [backend]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx/certs:/etc/nginx/certs:ro
+      - static:/srv/static:ro
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  media:
+  static:

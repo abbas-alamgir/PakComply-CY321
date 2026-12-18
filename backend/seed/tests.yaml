@@ -25,6 +25,7 @@ tests:
     name: All administrators have multi-factor authentication
     kind: config
     target_type: user_account
+    logic_ref: apps.compliance.engine.checks.s9_security.check_admin_mfa
     severity: critical
     freshness_hours: 24
     remediation: Turn on MFA for every administrator account first.
@@ -40,6 +41,7 @@ tests:
     name: Number of administrators within the limit
     kind: config
     target_type: user_account
+    logic_ref: apps.compliance.engine.checks.s9_security.check_admin_count
     severity: medium
     freshness_hours: 24
     remediation: Remove administrator rights from accounts that do not need them.
@@ -73,6 +75,7 @@ tests:
     name: Database not publicly accessible
     kind: config
     target_type: database
+    logic_ref: apps.compliance.engine.checks.s9_security.check_database_public
     severity: critical
     freshness_hours: 24
     remediation: Turn off public accessibility and restrict the security group.
@@ -90,7 +93,7 @@ tests:
     name: Disk encryption on
     kind: device
     target_type: device
-    logic_ref: apps.compliance.engine.checks.s9_security.check_laptop_disk_encryption
+    logic_ref: apps.compliance.engine.checks.devices.check_disk_encryption
     severity: high
     freshness_hours: 168
     remediation: Turn on BitLocker or Device Encryption (Windows), FileVault (macOS) or LUKS (Linux).
@@ -98,7 +101,7 @@ tests:
     name: Screen locks within 15 minutes
     kind: device
     target_type: device
-    logic_ref: apps.compliance.engine.checks.s9_security.check_laptop_screen_lock
+    logic_ref: apps.compliance.engine.checks.devices.check_screen_lock
     severity: medium
     freshness_hours: 168
     remediation: Set the screen to lock after at most 15 minutes and require a password to unlock.
@@ -106,6 +109,7 @@ tests:
     name: Firewall on for every profile
     kind: device
     target_type: device
+    logic_ref: apps.compliance.engine.checks.devices.check_firewall
     severity: medium
     freshness_hours: 168
     remediation: Turn the firewall on for all network profiles.
@@ -113,6 +117,7 @@ tests:
     name: Antivirus on and up to date
     kind: device
     target_type: device
+    logic_ref: apps.compliance.engine.checks.devices.check_antivirus
     severity: high
     freshness_hours: 168
     remediation: Turn on antivirus with real-time protection and make sure signatures update.
@@ -120,6 +125,7 @@ tests:
     name: Security updates within 30 days
     kind: device
     target_type: device
+    logic_ref: apps.compliance.engine.checks.devices.check_patch_age
     severity: high
     freshness_hours: 168
     remediation: Install pending operating system updates.
@@ -127,6 +133,7 @@ tests:
     name: Device reported in the last 7 days
     kind: device
     target_type: device
+    logic_ref: apps.compliance.engine.checks.devices.check_stale
     severity: low
     freshness_hours: 168
     remediation: Check that the PakComply agent is still installed and running on the device.
@@ -136,6 +143,7 @@ tests:
     name: Website uses HTTPS with a valid certificate and HSTS
     kind: website
     target_type: website
+    logic_ref: apps.compliance.engine.checks.website.check_web_https
     severity: high
     freshness_hours: 168
     remediation: Redirect all HTTP traffic to HTTPS, renew the certificate if needed, and send an HSTS header.
@@ -143,6 +151,7 @@ tests:
     name: Privacy policy linked from the website
     kind: website
     target_type: website
+    logic_ref: apps.compliance.engine.checks.website.check_web_policy_link
     severity: medium
     freshness_hours: 168
     remediation: Link your privacy notice from every page, for example in the footer.
@@ -150,6 +159,7 @@ tests:
     name: Consent banner present
     kind: website
     target_type: website
+    logic_ref: apps.compliance.engine.checks.website.check_web_consent_banner
     severity: medium
     freshness_hours: 168
     remediation: Ask for consent before setting non-essential cookies or trackers.
@@ -157,6 +167,7 @@ tests:
     name: No trackers load before consent
     kind: website
     target_type: website
+    logic_ref: apps.compliance.engine.checks.website.check_web_trackers_preconsent
     severity: high
     freshness_hours: 168
     remediation: Load analytics, advertising and social trackers only after the visitor consents.
@@ -164,6 +175,7 @@ tests:
     name: No pre-ticked consent boxes
     kind: website
     target_type: website
+    logic_ref: apps.compliance.engine.checks.website.check_web_preticked
     severity: medium
     freshness_hours: 168
     remediation: Leave consent and marketing checkboxes unticked by default.
@@ -171,6 +183,7 @@ tests:
     name: Contact or grievance link present
     kind: website
     target_type: website
+    logic_ref: apps.compliance.engine.checks.website.check_web_contact
     severity: low
     freshness_hours: 168
     remediation: Publish a way to raise a privacy complaint, such as an email address or form.

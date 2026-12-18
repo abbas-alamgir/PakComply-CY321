@@ -1,0 +1,13 @@
+{
+  "kind": "admin#directory#users",
+  "users": [
+    {"kind": "admin#directory#user", "id": "1003", "primaryEmail": "old.contractor@demo-fintech.pk",
+     "name": {"fullName": "Old Contractor"}, "isAdmin": false, "suspended": false,
+     "isEnrolledIn2Sv": true, "isEnforcedIn2Sv": false, "lastLoginTime": "1970-01-01T00:00:00.000Z",
+     "creationTime": "2020-01-15T09:00:00.000Z"},
+    {"kind": "admin#directory#user", "id": "1004", "primaryEmail": "leaver@demo-fintech.pk",
+     "name": {"fullName": "Former Staff"}, "isAdmin": true, "suspended": true,
+     "isEnrolledIn2Sv": false, "isEnforcedIn2Sv": false, "lastLoginTime": "2023-02-01T09:00:00.000Z",
+     "creationTime": "2019-05-01T09:00:00.000Z"}
+  ]
+}

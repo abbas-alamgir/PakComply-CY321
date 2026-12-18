@@ -1,0 +1,7 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users",
+  "value": [
+    {"id": "aaaa-3", "displayName": "Disabled Account", "userPrincipalName": "gone@demofintech.onmicrosoft.com",
+     "accountEnabled": false, "createdDateTime": "2020-01-10T08:00:00Z", "signInActivity": null}
+  ]
+}

@@ -22,6 +22,7 @@ from rest_framework.views import APIView
 
 from apps.core import audit
 from apps.core.permissions import ADMIN, AUDITOR, DPO, ENGINEER, AuditorReadOnly, IsTenantMember, role_required
+from apps.portal.access import scope_assessments
 from apps.tenancy.models import Tenant
 
 from . import questionnaire
@@ -208,7 +209,8 @@ class RuleDetailView(APIView):
 
 def _assessment(request, pk) -> Assessment:
     # Another tenant's assessment ID is a 404, never a 403 (AGENTS.md rule 3).
-    return get_object_or_404(Assessment.objects.for_tenant(request.user.tenant_id), pk=pk)
+    return get_object_or_404(
+        scope_assessments(request.user, Assessment.objects.for_tenant(request.user.tenant_id)), pk=pk)
 
 
 def _questionnaire_payload(assessment: Assessment, only: Question | None = None) -> dict:
@@ -243,7 +245,8 @@ class AssessmentListView(APIView):
 
     @extend_schema(operation_id='assessments_list', responses=AssessmentSerializer(many=True))
     def get(self, request):
-        assessments = Assessment.objects.for_tenant(request.user.tenant_id).select_related('created_by')
+        assessments = scope_assessments(
+            request.user, Assessment.objects.for_tenant(request.user.tenant_id)).select_related("created_by")
         return Response(AssessmentSerializer(assessments, many=True).data)
 
     @extend_schema(request=None, responses={201: AssessmentSerializer})

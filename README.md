@@ -13,16 +13,32 @@ It connects read-only to cloud, identity and device systems, runs automated secu
 
 ## Project status
 
-The full plan is in [docs/BUILD_SPEC.md](docs/BUILD_SPEC.md) (phases 0–9). Progress is tracked in [docs/PHASE0_HANDOFF.md](docs/PHASE0_HANDOFF.md) [docs/PHASE1_HANDOFF.md](docs/PHASE1_HANDOFF.md) and [docs/PHASE2_HANDOFF.md](docs/PHASE2_HANDOFF.md). How the rule engine, risk scoring and evidence vault work: [docs/architecture.md](docs/architecture.md).
+All ten phases of [docs/BUILD_SPEC.md](docs/BUILD_SPEC.md) are built. Each phase has a handoff note in `docs/PHASE*_HANDOFF.md`; the last one is [docs/PHASE9_HANDOFF.md](docs/PHASE9_HANDOFF.md). How the rule engine, risk scoring and evidence vault work: [docs/architecture.md](docs/architecture.md).
 
-| Phase | Scope | Status |
-|---|---|---|
-| 0. Foundation and repairs | Auth + MFA, roles, tenancy, PostgreSQL row-level security, audit log, safe condition evaluator, Vite proxy, CI | Built. Waiting for the first green CI run, which is the first time the row-level security tests run on PostgreSQL. |
-| 1. Rulebook, scoping, questionnaire | YAML rulebook loader, onboarding, bilingual questionnaire, assessments, Rulebook page | Built. Waiting for green CI. |
-| 2. Rule engine, risk, evidence | Findings ranked by risk, recommendations, tasks, exceptions, checklist, evidence upload, documents | Built. Waiting for green CI. |
-| 3–9 | Inventory, privacy operations, reports, agent, connectors, auditor portal, hardening | Not started |
+| Phase | Scope |
+|---|---|
+| 0. Foundation | Auth + MFA, roles, tenancy, PostgreSQL row-level security, audit log, safe condition evaluator, CI |
+| 1. Rulebook and scoping | YAML rulebook loader, onboarding, bilingual questionnaire, assessments, Rulebook page |
+| 2. Rule engine and evidence | Findings ranked by risk, recommendations, tasks, exceptions, checklist, write-once evidence, documents |
+| 3. Inventory | ROPA, data stores, vendors, cross-border transfers, privacy notice analyzer |
+| 4. Privacy operations | Breaches (72-hour clock), data subject requests (30/14/21-day clocks), 50%/80% alerts |
+| 5. Dashboard and reports | Dashboard, PDF report, alert centre |
+| 6. Scanner and agent | Website scanner, Windows agent, device checks, answer-vs-reality mismatches |
+| 7. Connectors | Google Workspace, Microsoft 365, AWS; Celery scheduler, Run now, health and retries |
+| 8. Portals | Auditor grants, public trust page, tenant export and deletion, AI rewording, macOS/Linux agents |
+| 9. Hardening and release | `seed_demo`, production Docker + nginx, Playwright E2E, load test, restore drill, threat model, runbooks |
 
-Sign-in, registration, MFA, invites, password reset, onboarding (scope), the questionnaire and the Rulebook page use the real Django API. The Findings, Checklist and Evidence pages also use the real API. The Overview, Reports and Integrations screens still show mock data in development until Phases 5 and 7.
+## Quick demo
+
+```bash
+cd backend
+python manage.py migrate
+python manage.py seed_demo        # creates "Demo Fintech (Pvt) Ltd" and prints one login per role
+python manage.py runserver
+cd ../frontend && npm run dev     # open http://localhost:5173 and sign in with a printed login
+```
+
+`seed_demo --reset` recreates the demo. `--password X` gives every demo account the same password (used by the E2E tests).
 
 ## Tech stack
 
@@ -105,7 +121,7 @@ The app connects as the `pakcomply` role, which is not a superuser and has no `B
 
 `manage.py` uses `config.settings.dev` by default. Production uses `config.settings.prod`, which refuses to start without the variables marked required in `backend/.env.example`.
 
-Run the automated check pipeline (connectors → normalizer → test engine). Connectors still return sample data; live provider APIs come in Phase 7.
+Run the sample check pipeline (connectors → normalizer → test engine) with built-in sample data. Live Google Workspace, Microsoft 365 and AWS connectors are set up on the Integrations page.
 
 ```bash
 python manage.py run_checks --tenant "Tenant name"
@@ -160,16 +176,24 @@ In development, MSW serves mock data for the older `/api/*` paths that have no D
 ```bash
 cd backend  && pytest             # SQLite; the row-level security tests are skipped
 cd frontend && npm test
+cd frontend && npm run e2e        # Playwright: starts Django on a throwaway SQLite DB with seed_demo
 ```
+
+Load test (dashboard p95 < 500 ms with 10,000 resources): `python manage.py seed_demo --reset --resources 10000`, start the server, then `python scripts/load_test.py --email it@demofintech.pk --password <printed>`.
+
+## Production
+
+`docker compose -f docker-compose.prod.yml up -d --build` runs PostgreSQL, Redis, the Django API (gunicorn), a Celery worker and nginx with HTTPS. Step by step: [docs/runbooks/deploy.md](docs/runbooks/deploy.md). Backups and the restore drill: [docs/runbooks/backup_restore.md](docs/runbooks/backup_restore.md). Security: [docs/threat_model.md](docs/threat_model.md), [docs/security_requirements.md](docs/security_requirements.md). PakComply's own privacy notice: [docs/pakcomply_privacy.md](docs/pakcomply_privacy.md).
 
 To run the row-level security tests locally, start `docker compose up -d` and run `pytest` with `DATABASE_URL` set as above. CI always runs the backend suite on both PostgreSQL and SQLite, plus ruff, bandit, pip-audit, migration and OpenAPI checks; the frontend job runs tsc, oxlint, Vitest, the build and `npm audit`.
 
 ## Known issues
 
-- The Overview, Reports and Integrations screens show mock data until their endpoints exist (Phases 5 and 7), and their TypeScript types do not match the backend models yet (spec Section 18).
-- Every rule is marked "Unverified" until someone checks it against the Bill text in `docs/legal/` (spec Section 7.1). The Urdu questionnaire text needs review by a native speaker.
-- Connectors return sample data (spec Section 18; real connectors in Phase 7).
-- Tenant deletion with evidence purge (spec Section 13.9) is not built. On PostgreSQL the append-only trigger blocks deleting a tenant that has evidence or audit-log rows; on SQLite there is no trigger, and the delete cascades.
+- Every rule is marked "Unverified" until someone checks it against the Bill text (spec Section 7.1). The Urdu text needs review by a native speaker.
+- The PDPB is still a draft. Rules that wait for the Commission show "pending Commission".
+- macOS/Linux agent binaries must be built on each OS; macOS signing needs a Developer ID.
+- The production Docker files have not been run on this team's machines yet (no Docker here); CI covers PostgreSQL, the restore drill and E2E.
+- `mypy` is not set up yet; ruff, bandit and tsc are.
 
 ## Contributing
 

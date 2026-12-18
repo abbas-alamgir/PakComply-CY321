@@ -11,11 +11,13 @@ from apps.evidence.models import Evidence
 from apps.inventory.models import Resource
 from apps.tenancy.models import Tenant
 
+from .checks import devices, website
 from .checks.s9_security import (
+    check_admin_count,
+    check_admin_mfa,
     check_critical_data_residency,
     check_database_encryption,
-    check_laptop_disk_encryption,
-    check_laptop_screen_lock,
+    check_database_public,
     check_mfa_enforcement,
     check_offboarding,
     check_storage_encryption,
@@ -29,10 +31,23 @@ CHECK_REGISTRY: dict[str, Callable[[Tenant, Resource], tuple[str, dict[str, Any]
     "T-CLD-S3-ENC": check_storage_encryption,
     "T-CLD-S3-PUBLIC": check_storage_no_public,
     "T-CLD-RDS-ENC": check_database_encryption,
+    "T-CLD-RDS-PUBLIC": check_database_public,
     "T-IDP-MFA-ALL": check_mfa_enforcement,
+    "T-IDP-ADMIN-MFA": check_admin_mfa,
+    "T-IDP-ADMIN-COUNT": check_admin_count,
     "T-IDP-INACTIVE-90": check_offboarding,
-    "T-DEV-DISK-ENC": check_laptop_disk_encryption,
-    "T-DEV-SCREENLOCK": check_laptop_screen_lock,
+    "T-DEV-DISK-ENC": devices.check_disk_encryption,
+    "T-DEV-SCREENLOCK": devices.check_screen_lock,
+    "T-DEV-FIREWALL": devices.check_firewall,
+    "T-DEV-AV": devices.check_antivirus,
+    "T-DEV-PATCH-30": devices.check_patch_age,
+    "T-DEV-STALE": devices.check_stale,
+    "T-WEB-HTTPS": website.check_web_https,
+    "T-WEB-POLICY-LINK": website.check_web_policy_link,
+    "T-WEB-CONSENT-BANNER": website.check_web_consent_banner,
+    "T-WEB-TRACKERS-PRECONSENT": website.check_web_trackers_preconsent,
+    "T-WEB-PRETICKED": website.check_web_preticked,
+    "T-WEB-CONTACT": website.check_web_contact,
     "T-XB-01": check_critical_data_residency,
 }
 

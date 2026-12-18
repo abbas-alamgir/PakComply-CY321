@@ -21,7 +21,10 @@
     "policy": "Privacy notice",
     "breaches": "Breaches",
     "requests": "Requests",
-    "alerts": "Alerts"
+    "alerts": "Alerts",
+    "devices": "Devices",
+    "website": "Website",
+    "portal": "Portals & data"
   },
   "common": {
     "close": "Close",
@@ -215,7 +218,8 @@
       "submitting": "Signing in…",
       "forgot": "Forgot your password?",
       "noAccount": "New to PakComply?",
-      "register": "Register your organisation"
+      "register": "Register your organisation",
+      "privacy": "Privacy notice"
     },
     "mfa": {
       "title": "Confirm it’s you",
@@ -712,5 +716,137 @@
     "device_stale": "Stale device",
     "connector_error": "Connector error",
     "evidence_expiring": "Evidence expiring"
+  },
+  "devices": {
+    "title": "Devices",
+    "description": "Staff computers checked by the PakComply agent: disk encryption, firewall, antivirus, updates and screen lock (s.9(2)(b)).",
+    "enrol": "Enrol a computer",
+    "maxUses": "Number of computers",
+    "createCode": "Create enrolment code",
+    "code": "Enrolment code",
+    "codeHint": "Valid until {{when}} for {{n}} computers. It is shown only once. On each computer run: install_windows.ps1 -Server <address> -Code <code>",
+    "noAccess": "Your role cannot view devices.",
+    "none": "No computers are enrolled yet.",
+    "device": "Computer",
+    "lastSeen": "Last report",
+    "actions": "Actions",
+    "retired": "Retired",
+    "never": "Never",
+    "retire": "Retire",
+    "retireFor": "Retire {{name}}",
+    "retireConfirm": "Retire {{name}}? Its agent token stops working."
+  },
+  "deviceTest": {
+    "T-DEV-DISK-ENC": "Disk encryption",
+    "T-DEV-FIREWALL": "Firewall",
+    "T-DEV-AV": "Antivirus",
+    "T-DEV-PATCH-30": "Updates",
+    "T-DEV-SCREENLOCK": "Screen lock",
+    "T-DEV-STALE": "Reporting"
+  },
+  "website": {
+    "title": "Website",
+    "description": "Checks HTTPS, the privacy policy link, the consent banner, trackers before consent, pre-ticked boxes and a contact link.",
+    "scan": "Scan your website",
+    "urls": "Web addresses (one per line, up to 5)",
+    "childLabel": "This site is aimed at children",
+    "scanNow": "Scan now",
+    "scanning": "Scanning…",
+    "urlRequired": "Enter at least one web address.",
+    "noAccess": "Your role cannot view website scans.",
+    "none": "No scans yet.",
+    "childDirected": "Child-directed",
+    "scanOf": "Scan of {{when}}"
+  },
+  "webTest": {
+    "T-WEB-HTTPS": "HTTPS",
+    "T-WEB-POLICY-LINK": "Privacy policy link",
+    "T-WEB-CONSENT-BANNER": "Consent banner",
+    "T-WEB-TRACKERS-PRECONSENT": "Trackers before consent",
+    "T-WEB-PRETICKED": "Pre-ticked boxes",
+    "T-WEB-CONTACT": "Contact link"
+  },
+  "scanStatus": {
+    "running": "Running",
+    "done": "Done",
+    "failed": "Failed"
+  },
+  "connectors": {
+    "title": "Connectors",
+    "description": "Read-only connections to Google Workspace, Microsoft 365 and AWS. They run every day; results feed the security checks (s.9).",
+    "add": "Add a connector",
+    "type": "Service",
+    "credential": "Read-only credential (JSON)",
+    "credentialHint": "Stored encrypted. It is never shown again.",
+    "adminEmail": "Super admin email (delegation subject)",
+    "regions": "Regions (comma separated; empty = all enabled)",
+    "schedule": "Schedule",
+    "daily": "Every day",
+    "manual": "Only when I press Run now",
+    "save": "Save connector",
+    "badJson": "Paste the credential as JSON.",
+    "noAccess": "Your role cannot view connectors.",
+    "none": "No connectors yet.",
+    "service": "Service",
+    "healthCol": "Health",
+    "lastSuccess": "Last successful run",
+    "resources": "Resources",
+    "actions": "Actions",
+    "run": "Run now",
+    "runFor": "Run {{name}} now",
+    "disable": "Disable",
+    "disableFor": "Disable {{name}}",
+    "disableConfirm": "Disable {{name}} and delete its stored credential?",
+    "never": "Never",
+    "health": {
+      "ok": "Healthy",
+      "stale": "Out of date",
+      "error": "Error",
+      "disabled": "Disabled",
+      "not_run": "Not run yet"
+    }
+  },
+  "portal": {
+    "title": "Portals and data",
+    "grants": "Auditor access",
+    "auditor": "Auditor",
+    "until": "Access until",
+    "stateCol": "State",
+    "actions": "Actions",
+    "revoke": "Revoke",
+    "grant": "Grant access",
+    "noGrants": "No auditor has access. An auditor without an active grant sees nothing.",
+    "trust": "Public trust page",
+    "enabled": "Publish the trust page",
+    "headline": "Headline",
+    "contact": "Privacy contact email",
+    "saveTrust": "Save trust page",
+    "data": "Your organisation's data",
+    "export": "Download all data (JSON and CSV)",
+    "delete": "Delete the organisation",
+    "scheduleDelete": "Delete in 30 days",
+    "cancelDelete": "Cancel the deletion",
+    "confirmName": "Type the organisation name to confirm",
+    "ai": "Tailor recommendation wording with AI",
+    "state": {
+      "active": "Active",
+      "scheduled": "Scheduled",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    }
+  },
+  "trust": {
+    "controls": "Published controls",
+    "control": "Control",
+    "statusCol": "Status",
+    "contact": "Privacy contact:",
+    "notFound": "There is no trust page at this address.",
+    "status": {
+      "met": "Met",
+      "in_progress": "In progress",
+      "pending_commission": "Awaiting the Commission",
+      "not_applicable": "Not applicable",
+      "not_assessed": "Not assessed"
+    }
   }
 }

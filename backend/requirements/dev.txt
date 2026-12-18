@@ -9,3 +9,5 @@ bandit==1.9.4
 pip-audit==2.10.1
 # PostgreSQL driver, for running the suite against PostgreSQL (row-level security tests)
 psycopg[binary]==3.3.10
+# Mocked AWS for the Phase 7 connector tests
+moto==5.2.7

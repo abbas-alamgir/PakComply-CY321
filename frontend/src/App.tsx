@@ -17,7 +17,7 @@ import styles from './App.module.css';
 
 // Signed-in screens load on demand, so the sign-in page stays small.
 const AssessmentView = lazy(() => import('./views/AssessmentView').then((m) => ({ default: m.AssessmentView })));
-const IntegrationsView = lazy(() => import('./views/IntegrationsView').then((m) => ({ default: m.IntegrationsView })));
+const ConnectorsView = lazy(() => import('./views/ConnectorsView').then((m) => ({ default: m.ConnectorsView })));
 const GapsView = lazy(() => import('./views/GapsView').then((m) => ({ default: m.GapsView })));
 const EvidenceView = lazy(() => import('./views/EvidenceView').then((m) => ({ default: m.EvidenceView })));
 const ReportsView = lazy(() => import('./views/ReportsView').then((m) => ({ default: m.ReportsView })));
@@ -31,7 +31,11 @@ const BreachesView = lazy(() => import('./views/BreachesView').then((m) => ({ de
 const RequestsView = lazy(() => import('./views/RequestsView').then((m) => ({ default: m.RequestsView })));
 const DashboardView = lazy(() => import('./views/DashboardView').then((m) => ({ default: m.DashboardView })));
 const AlertsView = lazy(() => import('./views/AlertsView').then((m) => ({ default: m.AlertsView })));
+const DevicesView = lazy(() => import('./views/DevicesView').then((m) => ({ default: m.DevicesView })));
+const WebsiteView = lazy(() => import('./views/WebsiteView').then((m) => ({ default: m.WebsiteView })));
 const ChecklistView = lazy(() => import('./views/ChecklistView').then((m) => ({ default: m.ChecklistView })));
+const PortalView = lazy(() => import('./views/PortalView').then((m) => ({ default: m.PortalView })));
+const PublicTrustView = lazy(() => import('./views/PublicTrustView').then((m) => ({ default: m.PublicTrustView })));
 const RulebookView = lazy(() => import('./views/RulebookView').then((m) => ({ default: m.RulebookView })));
 
 const createQueryClient = () =>
@@ -81,6 +85,7 @@ const PublicRoutes: React.FC = () => {
       <Route path="/forgot-password" element={<ForgotPasswordView />} />
       <Route path="/reset-password" element={<ResetPasswordView />} />
       <Route path="/accept-invite" element={<AcceptInviteView />} />
+      <Route path="/trust/:slug" element={<Suspense fallback={null}><PublicTrustView /></Suspense>} />
       <Route path="*" element={<Navigate to="/login" replace state={{ from: location.pathname }} />} />
     </Routes>
   );
@@ -124,7 +129,7 @@ const AppShell: React.FC<{ me: Me }> = ({ me }) => {
           <Route path="/onboarding" element={<OnboardingView currentRole={currentRole} />} />
           <Route path="/questionnaire" element={<QuestionnaireView currentRole={currentRole} />} />
           <Route path="/rulebook" element={<RulebookView />} />
-          <Route path="/integrations" element={<IntegrationsView currentRole={currentRole} />} />
+          <Route path="/integrations" element={<ConnectorsView currentRole={currentRole} />} />
           <Route path="/gaps" element={<GapsView currentRole={currentRole} currentUserId={me.id} />} />
           <Route path="/checklist" element={<ChecklistView />} />
           <Route path="/dashboard" element={<DashboardView />} />
@@ -133,9 +138,13 @@ const AppShell: React.FC<{ me: Me }> = ({ me }) => {
           <Route path="/policy" element={<PolicyView currentRole={currentRole} />} />
           <Route path="/breaches" element={<BreachesView currentRole={currentRole} />} />
           <Route path="/requests" element={<RequestsView currentRole={currentRole} />} />
+          <Route path="/devices" element={<DevicesView currentRole={currentRole} />} />
+          <Route path="/website" element={<WebsiteView currentRole={currentRole} />} />
           <Route path="/evidence" element={<EvidenceView currentRole={currentRole} />} />
           <Route path="/reports" element={<ReportsView currentRole={currentRole} />} />
           <Route path="/security" element={<MfaSetupView />} />
+          <Route path="/portal" element={<PortalView currentRole={currentRole} />} />
+          <Route path="/trust/:slug" element={<PublicTrustView />} />
           {/* Signed-in users who land on an auth page go back where they were heading. */}
           {['/login', '/register', '/forgot-password', '/reset-password', '/accept-invite'].map((path) => (
             <Route key={path} path={path} element={<Navigate to={from && from !== path ? from : '/'} replace />} />

@@ -26,6 +26,7 @@ from rest_framework.views import APIView
 from apps.core import audit
 from apps.core.permissions import ADMIN, AUDITOR, DPO, EMPLOYEE, ENGINEER, AuditorReadOnly, IsTenantMember
 from apps.evidence.services import UploadError, check_upload
+from apps.portal.access import scope_assessments
 from apps.tenancy.models import User
 
 from . import rule_engine
@@ -57,11 +58,12 @@ def _require(request, roles) -> None:
 
 
 def _assessment(request, pk) -> Assessment:
-    return get_object_or_404(Assessment.objects.for_tenant(request.user.tenant_id), pk=pk)
+    return get_object_or_404(
+        scope_assessments(request.user, Assessment.objects.for_tenant(request.user.tenant_id)), pk=pk)
 
 
 def _latest_assessment(request) -> Assessment | None:
-    qs = Assessment.objects.for_tenant(request.user.tenant_id)
+    qs = scope_assessments(request.user, Assessment.objects.for_tenant(request.user.tenant_id))
     return qs.filter(findings__isnull=False).distinct().order_by('-started_at').first() or qs.order_by(
         '-started_at').first()
 

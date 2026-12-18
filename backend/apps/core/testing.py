@@ -104,4 +104,20 @@ def make_member(tenant, role, email=None, **overrides):
     )
     if role in ("admin", "dpo"):
         enable_mfa(user)
+    if role == "auditor":
+        grant_auditor(user)
     return user
+
+
+def grant_auditor(user, scope=None, days=30, **overrides):
+    """An active auditor grant (Phase 8): without one an auditor sees nothing."""
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from apps.portal.models import AuditorGrant
+
+    fields = dict(tenant_id=user.tenant_id, user=user, scope=scope or ["all"],
+                  starts_at=timezone.now() - timedelta(minutes=1), expires_at=timezone.now() + timedelta(days=days))
+    fields.update(overrides)
+    return AuditorGrant.all_objects.create(**fields)

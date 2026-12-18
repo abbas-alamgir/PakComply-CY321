@@ -156,6 +156,8 @@ export const LoginView: React.FC = () => {
           <span>
             {t('auth.login.noAccount', 'New to PakComply?')}{' '}
             <Link to="/register">{t('auth.login.register', 'Register your organisation')}</Link>
+            {' · '}
+            <a href="/privacy.html">{t('auth.login.privacy', 'Privacy notice')}</a>
           </span>
         ) : (
           <button type="button" className={`${ui.secondaryButton} ${ui.compact}`} onClick={() => backToPassword()}>

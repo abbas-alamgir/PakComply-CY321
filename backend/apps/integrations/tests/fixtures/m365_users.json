@@ -1,0 +1,14 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users(id,displayName,userPrincipalName,accountEnabled,signInActivity,createdDateTime)",
+  "@odata.nextLink": "https://graph.microsoft.com/v1.0/users?$skiptoken=page2",
+  "value": [
+    {"id": "aaaa-1", "displayName": "Sara Malik", "userPrincipalName": "sara@demofintech.onmicrosoft.com",
+     "accountEnabled": true, "createdDateTime": "2022-01-10T08:00:00Z",
+     "signInActivity": {"lastSignInDateTime": "{{RECENT}}", "lastNonInteractiveSignInDateTime": "{{RECENT}}",
+                        "lastSuccessfulSignInDateTime": "{{RECENT}}"}},
+    {"id": "aaaa-2", "displayName": "Usman Tariq", "userPrincipalName": "usman@demofintech.onmicrosoft.com",
+     "accountEnabled": true, "createdDateTime": "2021-01-10T08:00:00Z",
+     "signInActivity": {"lastSignInDateTime": "2024-01-02T08:00:00Z", "lastNonInteractiveSignInDateTime": null,
+                        "lastSuccessfulSignInDateTime": "2024-01-02T08:00:00Z"}}
+  ]
+}
