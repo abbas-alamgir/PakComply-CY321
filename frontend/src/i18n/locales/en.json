@@ -218,7 +218,8 @@
       "submitting": "Signing in…",
       "forgot": "Forgot your password?",
       "noAccount": "New to PakComply?",
-      "register": "Register your organisation"
+      "register": "Register your organisation",
+      "privacy": "Privacy notice"
     },
     "mfa": {
       "title": "Confirm it’s you",
