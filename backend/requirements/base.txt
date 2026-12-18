@@ -21,3 +21,7 @@ langdetect==1.0.9
 # Phase 5 PDF report (BUILD_SPEC 10.3); fonts in assets/fonts (SIL OFL)
 fpdf2==2.9.0
 uharfbuzz==0.57.0
+# Phase 7 connectors and scheduler (BUILD_SPEC 8.7, 8.8, 4.2)
+celery==5.7.0
+redis==8.2.1
+boto3==1.45.3

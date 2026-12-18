@@ -47,4 +47,34 @@ py agent\pakcomply_agent.py report
 ```
 
 Plain `http://` is accepted only for a server on the same computer.
-macOS and Linux agents come in Phase 7.
+## macOS and Linux (Phase 8)
+
+Build on each operating system (PyInstaller does not cross-compile):
+
+```sh
+pip install pyinstaller
+pyinstaller --onefile --name pakcomply-agent pakcomply_agent.py \
+  --hidden-import checks_macos --hidden-import checks_linux --hidden-import checks_posix
+```
+
+Install with `sudo ./install_macos.sh --server URL --code CODE` (a launchd job,
+every 6 hours) or `sudo ./install_linux.sh --server URL --code CODE` (a
+systemd timer, every 6 hours). Both show `agent_privacy.md` first and keep the
+token in a folder only root can read. `--uninstall` removes everything.
+
+Release builds for macOS are signed with a Developer ID certificate that the
+owner provides (`codesign --sign "Developer ID Application: ..." --options runtime`)
+and notarised with `xcrun notarytool`.
+
+| Check | macOS | Linux |
+|---|---|---|
+| disk_encryption | `fdesetup status` (FileVault) | `lsblk --json` (root inside LUKS/crypt) |
+| os | `sw_vers` | `/etc/os-release` |
+| last_patch_date | `softwareupdate --history` | dpkg, rpm or pacman database time |
+| firewall | `socketfilterfw --getglobalstate` | `ufw status`, else `firewall-cmd --state` |
+| antivirus | XProtect (built in) + `spctl --status` | ClamAV daemon and database age |
+| screen_lock | `sysadminctl -screenLock status` + screen saver idle time | GNOME `idle-delay` + `lock-enabled` |
+| local_admins | `dscl . -read /Groups/admin` | `getent group sudo` / `wheel` |
+
+A check that needs more rights, or a tool that is missing, is sent as
+`{"status": "unknown"}` and becomes `needs_evidence`, never `fail`.

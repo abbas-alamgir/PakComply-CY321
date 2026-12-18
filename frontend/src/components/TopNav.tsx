@@ -28,6 +28,7 @@ const NAV_ITEMS = [
   { to: '/reports', key: 'nav.reports', fallback: 'Reports', end: false },
   { to: '/alerts', key: 'nav.alerts', fallback: 'Alerts', end: false },
   { to: '/rulebook', key: 'nav.rulebook', fallback: 'Rulebook', end: false },
+  { to: '/portal', key: 'nav.portal', fallback: 'Portals & data', end: false },
 ];
 
 export const TopNav: React.FC<TopNavProps> = ({ me, onSignOut }) => {

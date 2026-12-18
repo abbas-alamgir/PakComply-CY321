@@ -11,6 +11,11 @@ from .models import DataStore, Device, Resource
 logger = logging.getLogger(__name__)
 
 
+def _extra(raw_item: dict[str, Any], *keys: str) -> dict[str, Any]:
+    """Optional fields the live connectors (Phase 7) add; absent from sample data."""
+    return {k: raw_item[k] for k in keys if k in raw_item}
+
+
 class CanonicalNormalizer:
     """
     Layer 2: Normalizer.
@@ -36,6 +41,7 @@ class CanonicalNormalizer:
                     "public_access_blocked": raw_item.get("public_access_blocked", False),
                     "versioning_enabled": raw_item.get("versioning_enabled", False),
                     "logging_enabled": raw_item.get("logging_enabled", False),
+                    **_extra(raw_item, "provider", "policy_public"),
                 },
             }
 
@@ -54,6 +60,7 @@ class CanonicalNormalizer:
                     "backup_retention_days": raw_item.get("backup_retention_days", 0),
                     "publicly_accessible": raw_item.get("publicly_accessible", False),
                     "holds_critical": raw_item.get("tags", {}).get("HoldsCritical") == "true",
+                    **_extra(raw_item, "provider"),
                 },
             }
 
@@ -71,6 +78,7 @@ class CanonicalNormalizer:
                     "is_admin": raw_item.get("is_admin", False),
                     "status": raw_item.get("status", "active"),
                     "days_since_last_login": raw_item.get("days_since_last_login", 0),
+                    **_extra(raw_item, "provider", "mfa_enforced", "created_days_ago"),
                 },
             }
 

@@ -18,6 +18,13 @@ changes nothing on the computer.
 | The names of the accounts in the local Administrators group | `Get-LocalGroupMember` |
 | The agent version | the agent |
 
+On **macOS** the same items come from `sw_vers`, `fdesetup status`
+(FileVault), `softwareupdate --history`, the application firewall state,
+Gatekeeper and the XProtect bundle date, the screen-lock settings, and the
+`admin` group. On **Linux** they come from `/etc/os-release`, `lsblk` (LUKS),
+the package database's last change time, `ufw` or `firewalld`, ClamAV if
+installed, GNOME screen-lock settings, and the `sudo` / `wheel` groups.
+
 If you gave one at installation, your work email address is stored with the
 device so tasks can be assigned to you.
 
@@ -32,7 +39,7 @@ device so tasks can be assigned to you.
 
 - Data is sent over HTTPS only.
 - The computer authenticates with its own token. PakComply stores only a hash
-  of it. The token file can be read only by SYSTEM and Administrators.
+  of it. The token file can be read only by SYSTEM and Administrators (Windows) or root (macOS, Linux).
 - When your organisation retires the device, the token stops working.
 
 ## Seeing and removing it

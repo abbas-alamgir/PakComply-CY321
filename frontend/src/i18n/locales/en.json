@@ -23,7 +23,8 @@
     "requests": "Requests",
     "alerts": "Alerts",
     "devices": "Devices",
-    "website": "Website"
+    "website": "Website",
+    "portal": "Portals & data"
   },
   "common": {
     "close": "Close",
@@ -768,5 +769,83 @@
     "running": "Running",
     "done": "Done",
     "failed": "Failed"
+  },
+  "connectors": {
+    "title": "Connectors",
+    "description": "Read-only connections to Google Workspace, Microsoft 365 and AWS. They run every day; results feed the security checks (s.9).",
+    "add": "Add a connector",
+    "type": "Service",
+    "credential": "Read-only credential (JSON)",
+    "credentialHint": "Stored encrypted. It is never shown again.",
+    "adminEmail": "Super admin email (delegation subject)",
+    "regions": "Regions (comma separated; empty = all enabled)",
+    "schedule": "Schedule",
+    "daily": "Every day",
+    "manual": "Only when I press Run now",
+    "save": "Save connector",
+    "badJson": "Paste the credential as JSON.",
+    "noAccess": "Your role cannot view connectors.",
+    "none": "No connectors yet.",
+    "service": "Service",
+    "healthCol": "Health",
+    "lastSuccess": "Last successful run",
+    "resources": "Resources",
+    "actions": "Actions",
+    "run": "Run now",
+    "runFor": "Run {{name}} now",
+    "disable": "Disable",
+    "disableFor": "Disable {{name}}",
+    "disableConfirm": "Disable {{name}} and delete its stored credential?",
+    "never": "Never",
+    "health": {
+      "ok": "Healthy",
+      "stale": "Out of date",
+      "error": "Error",
+      "disabled": "Disabled",
+      "not_run": "Not run yet"
+    }
+  },
+  "portal": {
+    "title": "Portals and data",
+    "grants": "Auditor access",
+    "auditor": "Auditor",
+    "until": "Access until",
+    "stateCol": "State",
+    "actions": "Actions",
+    "revoke": "Revoke",
+    "grant": "Grant access",
+    "noGrants": "No auditor has access. An auditor without an active grant sees nothing.",
+    "trust": "Public trust page",
+    "enabled": "Publish the trust page",
+    "headline": "Headline",
+    "contact": "Privacy contact email",
+    "saveTrust": "Save trust page",
+    "data": "Your organisation's data",
+    "export": "Download all data (JSON and CSV)",
+    "delete": "Delete the organisation",
+    "scheduleDelete": "Delete in 30 days",
+    "cancelDelete": "Cancel the deletion",
+    "confirmName": "Type the organisation name to confirm",
+    "ai": "Tailor recommendation wording with AI",
+    "state": {
+      "active": "Active",
+      "scheduled": "Scheduled",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    }
+  },
+  "trust": {
+    "controls": "Published controls",
+    "control": "Control",
+    "statusCol": "Status",
+    "contact": "Privacy contact:",
+    "notFound": "There is no trust page at this address.",
+    "status": {
+      "met": "Met",
+      "in_progress": "In progress",
+      "pending_commission": "Awaiting the Commission",
+      "not_applicable": "Not applicable",
+      "not_assessed": "Not assessed"
+    }
   }
 }

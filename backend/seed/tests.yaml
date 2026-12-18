@@ -25,6 +25,7 @@ tests:
     name: All administrators have multi-factor authentication
     kind: config
     target_type: user_account
+    logic_ref: apps.compliance.engine.checks.s9_security.check_admin_mfa
     severity: critical
     freshness_hours: 24
     remediation: Turn on MFA for every administrator account first.
@@ -40,6 +41,7 @@ tests:
     name: Number of administrators within the limit
     kind: config
     target_type: user_account
+    logic_ref: apps.compliance.engine.checks.s9_security.check_admin_count
     severity: medium
     freshness_hours: 24
     remediation: Remove administrator rights from accounts that do not need them.
@@ -73,6 +75,7 @@ tests:
     name: Database not publicly accessible
     kind: config
     target_type: database
+    logic_ref: apps.compliance.engine.checks.s9_security.check_database_public
     severity: critical
     freshness_hours: 24
     remediation: Turn off public accessibility and restrict the security group.

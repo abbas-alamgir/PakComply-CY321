@@ -1,0 +1,13 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#reports/authenticationMethods/userRegistrationDetails",
+  "value": [
+    {"id": "aaaa-1", "userPrincipalName": "sara@demofintech.onmicrosoft.com", "userDisplayName": "Sara Malik",
+     "userType": "member", "isAdmin": true, "isSsprRegistered": true, "isSsprEnabled": true,
+     "isSsprCapable": true, "isMfaRegistered": true, "isMfaCapable": true, "isPasswordlessCapable": false,
+     "methodsRegistered": ["microsoftAuthenticatorPush"], "defaultMfaMethod": "microsoftAuthenticatorPush"},
+    {"id": "aaaa-2", "userPrincipalName": "usman@demofintech.onmicrosoft.com", "userDisplayName": "Usman Tariq",
+     "userType": "member", "isAdmin": false, "isSsprRegistered": false, "isSsprEnabled": false,
+     "isSsprCapable": false, "isMfaRegistered": false, "isMfaCapable": false, "isPasswordlessCapable": false,
+     "methodsRegistered": [], "defaultMfaMethod": "none"}
+  ]
+}

@@ -27,7 +27,7 @@ from django.db import transaction
 from django.db.models import Prefetch
 from django.utils import timezone
 
-from . import risk
+from . import rewording, risk
 from .models import (
     Answer,
     Assessment,
@@ -207,6 +207,7 @@ def evaluate(assessment: Assessment, now=None) -> EvaluationSummary:
     Mismatch.objects.for_tenant(tenant).filter(assessment=assessment, resolved_at__isnull=True).delete()
 
     scored: list[tuple[str, risk.Risk]] = []
+    reword_on, reworded = rewording.enabled(tenant), 0
     failing = tasks_created = mismatch_count = 0
     for req in applicable:
         ev = _evaluate_requirement(req, ctx)
@@ -237,8 +238,12 @@ def evaluate(assessment: Assessment, now=None) -> EvaluationSummary:
             if templates:
                 template = templates[0]
                 priority, days = risk.PRIORITY[r.band]
+                text = _recommendation_text(template, ev)
+                if reword_on and reworded < rewording.MAX_PER_RUN:
+                    text, _ = rewording.reword(text, template.bill_reference, tenant)
+                    reworded += 1
                 Recommendation.objects.create(
-                    tenant=tenant, finding=finding, text=_recommendation_text(template, ev),
+                    tenant=tenant, finding=finding, text=text,
                     bill_reference=template.bill_reference, priority=priority, effort=template.effort,
                     suggested_due_days=days,
                 )

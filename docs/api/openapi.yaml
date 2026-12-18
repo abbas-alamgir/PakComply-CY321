@@ -629,6 +629,90 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedAuditLogList'
           description: ''
+  /api/v1/auditor-grants:
+    get:
+      operationId: auditor_grants_list
+      description: CRUD /auditor-grants. DELETE revokes (the row is kept for the record).
+      tags:
+      - auditor-grants
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AuditorGrant'
+          description: ''
+    post:
+      operationId: auditor_grants_create
+      description: CRUD /auditor-grants. DELETE revokes (the row is kept for the record).
+      tags:
+      - auditor-grants
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuditorGrant'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AuditorGrant'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AuditorGrant'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditorGrant'
+          description: ''
+  /api/v1/auditor-grants/{id}:
+    get:
+      operationId: auditor_grants_retrieve
+      description: CRUD /auditor-grants. DELETE revokes (the row is kept for the record).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this auditor grant.
+        required: true
+      tags:
+      - auditor-grants
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditorGrant'
+          description: ''
+    delete:
+      operationId: auditor_grants_destroy
+      description: CRUD /auditor-grants. DELETE revokes (the row is kept for the record).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this auditor grant.
+        required: true
+      tags:
+      - auditor-grants
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/auth/csrf:
     get:
       operationId: auth_csrf_retrieve
@@ -1741,6 +1825,185 @@ paths:
               schema:
                 $ref: '#/components/schemas/TestException'
           description: ''
+  /api/v1/integrations:
+    get:
+      operationId: integrations_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - integrations
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedIntegrationList'
+          description: ''
+    post:
+      operationId: integrations_create
+      tags:
+      - integrations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Integration'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Integration'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Integration'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Integration'
+          description: ''
+  /api/v1/integrations/{id}:
+    get:
+      operationId: integrations_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this integration.
+        required: true
+      tags:
+      - integrations
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Integration'
+          description: ''
+    patch:
+      operationId: integrations_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this integration.
+        required: true
+      tags:
+      - integrations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedIntegration'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedIntegration'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedIntegration'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Integration'
+          description: ''
+    delete:
+      operationId: integrations_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this integration.
+        required: true
+      tags:
+      - integrations
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/integrations/{id}/run:
+    post:
+      operationId: integrations_run_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this integration.
+        required: true
+      tags:
+      - integrations
+      security:
+      - sessionAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Integration'
+          description: ''
+  /api/v1/integrations/{id}/runs:
+    get:
+      operationId: integrations_runs_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this integration.
+        required: true
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - integrations
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedConnectorRunList'
+          description: ''
   /api/v1/invites:
     get:
       operationId: invites_list
@@ -1893,6 +2156,79 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/org/deletion:
+    get:
+      operationId: org_deletion_retrieve
+      description: 'GET/POST/DELETE /org/deletion: schedule (30 days), check or cancel
+        the organisation''s deletion.'
+      tags:
+      - org
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    post:
+      operationId: org_deletion_create
+      description: 'GET/POST/DELETE /org/deletion: schedule (30 days), check or cancel
+        the organisation''s deletion.'
+      tags:
+      - org
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeletionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DeletionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeletionRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    delete:
+      operationId: org_deletion_destroy
+      description: 'GET/POST/DELETE /org/deletion: schedule (30 days), check or cancel
+        the organisation''s deletion.'
+      tags:
+      - org
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/org/export:
+    get:
+      operationId: org_export_retrieve
+      description: 'GET /org/export: every tenant table as JSON and CSV in one zip
+        (admin only).'
+      tags:
+      - org
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/org/scope:
     get:
       operationId: org_scope_retrieve
@@ -2039,6 +2375,29 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PolicyAnalysis'
+          description: ''
+  /api/v1/public/trust/{slug}:
+    get:
+      operationId: public_trust_page
+      description: 'GET /public/trust/{slug}: no login. Only the published controls;
+        never evidence.'
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - public
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
           description: ''
   /api/v1/reports:
     get:
@@ -2565,6 +2924,47 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/trust-page:
+    get:
+      operationId: trust_page_retrieve
+      description: 'GET/PUT /trust-page: the organisation''s public page settings.'
+      tags:
+      - trust-page
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrustPage'
+          description: ''
+    put:
+      operationId: trust_page_update
+      description: 'GET/PUT /trust-page: the organisation''s public page settings.'
+      tags:
+      - trust-page
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrustPage'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TrustPage'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TrustPage'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrustPage'
+          description: ''
   /api/v1/users:
     get:
       operationId: users_list
@@ -3174,6 +3574,60 @@ components:
       - object_id
       - object_type
       - request_id
+    AuditorGrant:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        user:
+          type: string
+          format: uuid
+        user_email:
+          type: string
+          format: email
+          readOnly: true
+        scope:
+          type: array
+          items:
+            type: string
+            maxLength: 40
+          maxItems: 50
+          minItems: 1
+        starts_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+        granted_by_email:
+          type: string
+          format: email
+          readOnly: true
+          default: ''
+        revoked_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        state:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - expires_at
+      - granted_by_email
+      - id
+      - revoked_at
+      - scope
+      - state
+      - user
+      - user_email
     BasisEnum:
       enum:
       - adequacy
@@ -3315,6 +3769,53 @@ components:
           maximum: 500
           minimum: 1
           default: 10
+    ConnectorRun:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        trigger:
+          allOf:
+          - $ref: '#/components/schemas/TriggerEnum'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ConnectorRunStatusEnum'
+          readOnly: true
+        started_at:
+          type: string
+          format: date-time
+          readOnly: true
+        finished_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        summary_json:
+          readOnly: true
+        error:
+          type: string
+          readOnly: true
+      required:
+      - error
+      - finished_at
+      - id
+      - started_at
+      - status
+      - summary_json
+      - trigger
+    ConnectorRunStatusEnum:
+      enum:
+      - running
+      - success
+      - error
+      type: string
+      description: |-
+        * `running` - Running
+        * `success` - Success
+        * `error` - Error
     DataCategory:
       type: object
       properties:
@@ -3409,6 +3910,14 @@ components:
       - location_attested_by
       - name
       - resource
+    DeletionRequest:
+      type: object
+      properties:
+        confirm_name:
+          type: string
+          maxLength: 255
+      required:
+      - confirm_name
     Device:
       type: object
       properties:
@@ -3819,6 +4328,116 @@ components:
         * `needs_evidence` - Needs evidence
         * `fail` - Fail
         * `pending_commission` - Pending Commission
+    Integration:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        type:
+          $ref: '#/components/schemas/IntegrationTypeEnum'
+        type_display:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/IntegrationStatusEnum'
+          readOnly: true
+        status_display:
+          type: string
+          readOnly: true
+        health:
+          type: string
+          readOnly: true
+        schedule:
+          $ref: '#/components/schemas/ScheduleEnum'
+        has_credential:
+          type: boolean
+          readOnly: true
+        credential:
+          writeOnly: true
+        enabled:
+          type: boolean
+          writeOnly: true
+        config_json: {}
+        scopes:
+          readOnly: true
+        last_sync_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          description: Last successful run.
+        last_run_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          description: Last attempt, successful or not.
+        last_error:
+          type: string
+          readOnly: true
+        consecutive_failures:
+          type: integer
+          readOnly: true
+        resources_count:
+          type: integer
+          readOnly: true
+        last_run:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - consecutive_failures
+      - created_at
+      - has_credential
+      - health
+      - id
+      - last_error
+      - last_run
+      - last_run_at
+      - last_sync_at
+      - resources_count
+      - scopes
+      - status
+      - status_display
+      - type
+      - type_display
+      - updated_at
+    IntegrationStatusEnum:
+      enum:
+      - active
+      - inactive
+      - error
+      - pending
+      - disabled
+      type: string
+      description: |-
+        * `active` - Active
+        * `inactive` - Inactive
+        * `error` - Error
+        * `pending` - Pending Setup
+        * `disabled` - Disabled
+    IntegrationTypeEnum:
+      enum:
+      - aws
+      - google_workspace
+      - microsoft365
+      type: string
+      description: |-
+        * `aws` - Amazon Web Services
+        * `google_workspace` - Google Workspace
+        * `microsoft365` - Microsoft 365
     Invite:
       type: object
       properties:
@@ -4065,7 +4684,14 @@ components:
           type: string
           format: date-time
           readOnly: true
+        ai_rewording:
+          type: boolean
+          writeOnly: true
+        ai_available:
+          type: boolean
+          readOnly: true
       required:
+      - ai_available
       - created_at
       - id
       - name
@@ -4099,6 +4725,44 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AuditLog'
+    PaginatedConnectorRunList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConnectorRun'
+    PaginatedIntegrationList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Integration'
     PaginatedInviteList:
       type: object
       required:
@@ -4388,6 +5052,75 @@ components:
           type: string
           format: date-time
           readOnly: true
+    PatchedIntegration:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        type:
+          $ref: '#/components/schemas/IntegrationTypeEnum'
+        type_display:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/IntegrationStatusEnum'
+          readOnly: true
+        status_display:
+          type: string
+          readOnly: true
+        health:
+          type: string
+          readOnly: true
+        schedule:
+          $ref: '#/components/schemas/ScheduleEnum'
+        has_credential:
+          type: boolean
+          readOnly: true
+        credential:
+          writeOnly: true
+        enabled:
+          type: boolean
+          writeOnly: true
+        config_json: {}
+        scopes:
+          readOnly: true
+        last_sync_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          description: Last successful run.
+        last_run_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          description: Last attempt, successful or not.
+        last_error:
+          type: string
+          readOnly: true
+        consecutive_failures:
+          type: integer
+          readOnly: true
+        resources_count:
+          type: integer
+          readOnly: true
+        last_run:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
     PatchedOrganisation:
       type: object
       description: The organisation's basic details. Scoping flags are edited through
@@ -4419,6 +5152,12 @@ components:
         created_at:
           type: string
           format: date-time
+          readOnly: true
+        ai_rewording:
+          type: boolean
+          writeOnly: true
+        ai_available:
+          type: boolean
           readOnly: true
     PatchedProcessingActivity:
       type: object
@@ -5287,6 +6026,14 @@ components:
           default: false
       required:
       - urls
+    ScheduleEnum:
+      enum:
+      - daily
+      - manual
+      type: string
+      description: |-
+        * `daily` - Daily
+        * `manual` - Only when run by hand
     Scope:
       type: object
       description: The onboarding answers (BUILD_SPEC 8.1). ``in_scope`` is derived,
@@ -5518,6 +6265,49 @@ components:
       - created_at
       - destination_country
       - id
+    TriggerEnum:
+      enum:
+      - schedule
+      - manual
+      type: string
+      description: |-
+        * `schedule` - Schedule
+        * `manual` - Run now
+    TrustPage:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        slug:
+          type: string
+          pattern: ^[a-z0-9](?:[a-z0-9-]{1,48}[a-z0-9])$
+          maxLength: 50
+        headline:
+          type: string
+          maxLength: 200
+        contact_email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        published_controls:
+          type: array
+          items:
+            type: string
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        public_url:
+          type: string
+          readOnly: true
+      required:
+      - public_url
+      - published_controls
+      - slug
+      - updated_at
     User:
       type: object
       description: Users as shown to an organisation's admins. Never includes secrets.

@@ -1,0 +1,14 @@
+{
+  "kind": "admin#directory#users",
+  "nextPageToken": "page-2",
+  "users": [
+    {"kind": "admin#directory#user", "id": "1001", "primaryEmail": "ayesha@demo-fintech.pk",
+     "name": {"fullName": "Ayesha Khan"}, "isAdmin": true, "isDelegatedAdmin": false, "suspended": false,
+     "isEnrolledIn2Sv": true, "isEnforcedIn2Sv": true, "lastLoginTime": "{{RECENT}}",
+     "creationTime": "2021-03-01T09:00:00.000Z"},
+    {"kind": "admin#directory#user", "id": "1002", "primaryEmail": "bilal@demo-fintech.pk",
+     "name": {"fullName": "Bilal Ahmed"}, "isAdmin": false, "isDelegatedAdmin": false, "suspended": false,
+     "isEnrolledIn2Sv": false, "isEnforcedIn2Sv": false, "lastLoginTime": "{{RECENT}}",
+     "creationTime": "2022-06-01T09:00:00.000Z"}
+  ]
+}
