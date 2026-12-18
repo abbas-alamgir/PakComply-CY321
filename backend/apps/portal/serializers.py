@@ -4,6 +4,7 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from apps.compliance.models import Assessment, Control
+from apps.core import rls
 from apps.tenancy.models import User
 
 from .models import AuditorGrant, TrustPage
@@ -84,7 +85,11 @@ class TrustPageSerializer(serializers.ModelSerializer):
         qs = TrustPage.all_objects.filter(slug=value)
         if self.instance is not None:
             qs = qs.exclude(pk=self.instance.pk)
-        if qs.exists():
+        # Slugs are unique across all organisations and public anyway, so this yes/no
+        # check looks past row-level security (which would hide other tenants' pages).
+        with rls.rls_bypass():
+            taken = qs.exists()
+        if taken:
             raise serializers.ValidationError('This address is taken.')
         return value
 

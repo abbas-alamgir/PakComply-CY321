@@ -1,5 +1,5 @@
 """Auditor grants, trust page, tenant export and deletion (BUILD_SPEC 12.2 Portal, 13.9)."""
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -69,7 +69,11 @@ class TrustPageView(APIView):
         page = self._page(request)
         ser = TrustPageSerializer(page, data=request.data, context={'request': request})
         ser.is_valid(raise_exception=True)
-        page = ser.save(tenant=request.user.tenant)
+        try:
+            with transaction.atomic():  # two organisations saving the same slug at once
+                page = ser.save(tenant=request.user.tenant)
+        except IntegrityError:
+            raise ValidationError({'slug': ['This address is taken.']}) from None
         audit.record(request, 'trust_page_updated', obj=page,
                      details={'enabled': page.enabled, 'controls': len(ser.validated_data['published_controls'])})
         return Response(TrustPageSerializer(page, context={'request': request}).data)
